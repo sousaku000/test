@@ -2656,6 +2656,119 @@
     }
   }
 
+
+
+  /* 2026-12-07: プレイ画面の左側メニュー・全画面レイアウト調整 */
+  @media (max-width: 1200px), (pointer: coarse) {
+    /* 探索者メニューは通常時・全画面時とも左側に常時表示 */
+    #play-stage-game .mobile-explorer-drawer {
+      position: fixed !important;
+      z-index: 10060 !important;
+      top: 50% !important;
+      bottom: auto !important;
+      left: 0 !important;
+      right: auto !important;
+      width: clamp(190px, 30vw, 330px) !important;
+      max-width: 46vw !important;
+      max-height: 78dvh !important;
+      box-sizing: border-box !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      padding: 12px 10px !important;
+      border: 1px solid var(--border) !important;
+      border-left: 0 !important;
+      border-radius: 0 14px 14px 0 !important;
+      background: rgba(255,255,255,.98) !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2) !important;
+      transform: translateY(-50%) !important;
+      transition: none !important;
+    }
+    #play-stage-game .mobile-explorer-drawer-toggle { display: none !important; }
+    body:not(.mobile-story-fullscreen) #play-stage-game > .card {
+      padding-left: clamp(190px, 30vw, 330px) !important;
+    }
+    #play-stage-game .mobile-explorer-drawer .play-header,
+    #play-stage-game .mobile-explorer-drawer .row { flex-wrap: wrap; }
+
+    /* 記録タブは通常時から左下に統一 */
+    #play-log-drawer {
+      position: fixed !important;
+      z-index: 10070 !important;
+      left: 10px !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: max(12px, env(safe-area-inset-bottom)) !important;
+      width: auto !important;
+      max-height: none !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    #play-log-drawer .play-log-tab {
+      margin: 0 !important;
+      border-radius: 999px !important;
+    }
+    #play-log-drawer .play-log-panel {
+      left: 10px !important;
+      right: auto !important;
+      bottom: 66px !important;
+      width: min(380px, calc(100vw - 20px)) !important;
+      max-height: 72dvh !important;
+    }
+
+    /* 全画面時はシナリオ詳細タブと行数表示を隠す */
+    body.mobile-story-fullscreen #subtab-detail { display: none !important; }
+    body.mobile-story-fullscreen #line-progress-label { display: none !important; }
+
+    /* 左側の探索者メニュー分だけストーリー領域を確保 */
+    body.mobile-story-fullscreen #panel-story {
+      padding-left: max(46vw, 198px) !important;
+    }
+
+    /* 背景画像は切り抜かず、縦横比を保って表示 */
+    body.mobile-story-fullscreen .novel-stage {
+      background-size: contain !important;
+      background-position: center center !important;
+      background-repeat: no-repeat !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      flex: 1 1 auto !important;
+    }
+
+    /* 記録タブは全画面中も左下。下部ナビと重ならない位置に置く */
+    body.mobile-story-fullscreen #play-log-drawer {
+      left: 10px !important;
+      right: auto !important;
+      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
+      z-index: 10075 !important;
+    }
+    body.mobile-story-fullscreen #play-log-drawer .play-log-panel {
+      left: 10px !important;
+      right: auto !important;
+      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 58px) !important;
+    }
+
+    /* 横画面では高さを優先し、ステージを大きく確保 */
+    @media (orientation: landscape) {
+      body.mobile-story-fullscreen #panel-story {
+        padding-top: max(4px, env(safe-area-inset-top)) !important;
+        padding-right: max(8px, env(safe-area-inset-right)) !important;
+        padding-bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 5px) !important;
+        padding-left: clamp(205px, 30vw, 330px) !important;
+        gap: 5px !important;
+      }
+      body.mobile-story-fullscreen .novel-stage {
+        background-size: contain !important;
+        max-height: none !important;
+      }
+      body.mobile-story-fullscreen .novel-dialogue-outside {
+        max-height: 28dvh !important;
+      }
+      body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble {
+        font-size: clamp(.9rem, 1.7vw, 1.15rem) !important;
+      }
+    }
+  }
+
 </style>
 </head>
 <body>
