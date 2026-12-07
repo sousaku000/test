@@ -1598,14 +1598,18 @@
     padding: 10px 12px;
     margin-bottom: 12px;
   }
-  .editor-chapter-list { display:flex; flex-wrap:wrap; gap:6px; }
+  .editor-chapter-list { display:flex; flex-direction:column; gap:8px; }
+  .editor-chapter-row { display:flex; align-items:center; gap:8px; min-width:0; padding:8px; border:1px solid var(--border); border-radius:9px; background:var(--bg); }
   .editor-chapter-choice {
-    flex:0 1 auto; min-width:0; max-width:100%; padding:7px 10px;
-    border:1px solid var(--border); border-radius:8px; background:var(--bg);
-    color:var(--subtext); font-size:.82rem; font-weight:700; cursor:pointer;
-    overflow-wrap:anywhere;
+    flex:1 1 auto; min-width:0; max-width:100%; padding:7px 10px;
+    border:1px solid transparent; border-radius:8px; background:transparent;
+    color:var(--text); font-size:.88rem; font-weight:700; cursor:pointer;
+    overflow-wrap:anywhere; text-align:left;
   }
   .editor-chapter-choice.active { background:rgba(108,140,255,.18); border-color:var(--accent); color:#fff; }
+  .editor-chapter-row-actions { display:flex; flex:0 0 auto; gap:5px; }
+  .editor-chapter-row-actions .btn { padding:6px 8px; font-size:.74rem; }
+  .editor-chapter-list-view, .editor-chapter-edit-view { min-width:0; }
 
   .story-editor-drawer-tab { display:none; }
   .scene-tree-drawer-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
@@ -1621,6 +1625,10 @@
       transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.28));
     }
     #edpanel-story .story-editor-left-pane.is-open { transform:translateX(0); }
+    #edpanel-story .story-editor-left-pane:not(.is-open) .story-editor-drawer-content,
+    #edpanel-story .story-editor-left-pane:not(.is-open) #scene-group-toolbar {
+      visibility:hidden; pointer-events:none;
+    }
     .story-editor-drawer-tab {
       display:flex; position:absolute; top:0; left:calc(100% - 112px);
       width:112px; height:46px; min-height:0; box-sizing:border-box;
@@ -3958,25 +3966,26 @@
         </div>
 
         <div id="edpanel-story" class="ed-panel">
-          <div class="scene-editor-block" style="border-color: var(--plaza);">
-            <strong style="color:#7ee0c3;">1. 最初に編集する章を作成・選択・複製</strong>
-            <div class="row" style="align-items:flex-end; margin-top:6px;">
-              <div class="col">
-                <label style="margin-top:0;">新しい章を作成</label>
-                <input type="text" id="new-chapter-title" placeholder="例：第3章 遺跡の最奥">
+          <section id="editor-chapter-list-view" class="editor-chapter-list-view">
+            <div class="scene-editor-block" style="border-color: var(--plaza);">
+              <strong style="color:#7ee0c3;">章の一覧</strong>
+              <div class="row" style="align-items:flex-end; margin-top:10px;">
+                <div class="col">
+                  <label style="margin-top:0;">新しい章のタイトル</label>
+                  <input type="text" id="new-chapter-title" placeholder="例：第3章 遺跡の最奥">
+                </div>
+                <button type="button" class="btn btn-plaza" onclick="addEditorChapter()">＋ 新規作成</button>
               </div>
-              <button type="button" class="btn btn-plaza" onclick="addEditorChapter()">＋ 章を作成して選択</button>
+              <div id="editor-chapter-list" class="editor-chapter-list" aria-label="章の一覧" style="margin-top:12px;"></div>
             </div>
-            <div style="margin-top:10px;">
-              <label style="margin-top:0;">編集する章を選択</label>
-              <div id="editor-chapter-list" class="editor-chapter-list" aria-label="編集する章を選択"></div>
-            </div>
-            <div id="editor-selected-chapter-controls" style="margin-top:10px;"></div>
-          </div>
+          </section>
 
-          <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;">
-            <h3 id="editor-story-scenes-heading" style="margin:0;">2. 選択中の章のシーン編集</h3>
-          </div>
+          <section id="editor-chapter-edit-view" class="editor-chapter-edit-view" style="display:none;">
+            <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;">
+              <button type="button" class="btn btn-sub" onclick="showEditorChapterList()">← 章の一覧へ戻る</button>
+              <h3 id="editor-story-scenes-heading" style="margin:0;">選択中の章のシーン編集</h3>
+            </div>
+            <div id="editor-selected-chapter-controls" style="margin:0 0 10px;"></div>
 
           <div class="story-editor-workspace">
             <aside class="story-editor-left-pane" id="story-hierarchy-drawer">
@@ -3995,6 +4004,7 @@
               <button type="button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
             </div>
           </div>
+          </section>
         </div>
 
         <div id="edpanel-event" class="ed-panel">
@@ -6439,6 +6449,7 @@ function switchPlaySubtab(subName) {
 
 function switchEditorSubtab(subName) {
   activeEditorSubtab = subName;
+  if (subName === "story") showEditorChapterList();
   const hierarchyDrawer = document.getElementById("story-hierarchy-drawer");
   const groupDrawer = document.getElementById("scene-group-toolbar");
   if (hierarchyDrawer) hierarchyDrawer.classList.remove("is-open");
@@ -10413,23 +10424,47 @@ function renderEditorChaptersSelect() {
   }
 
   if (chapterList) {
-    chapterList.innerHTML = chs.map(c =>
-      `<button type="button" class="editor-chapter-choice ${c.id === activeEditorChapterId ? "active" : ""}" onclick="selectEditorChapter('${escapeAttr(c.id)}')" aria-pressed="${c.id === activeEditorChapterId ? "true" : "false"}">${escapeHTML(c.title)}</button>`
-    ).join("");
+    chapterList.innerHTML = chs.map(c => `
+      <div class="editor-chapter-row">
+        <button type="button" class="editor-chapter-choice ${c.id === activeEditorChapterId ? "active" : ""}" onclick="selectEditorChapter('${escapeAttr(c.id)}')" aria-pressed="${c.id === activeEditorChapterId ? "true" : "false"}">${escapeHTML(c.title)}</button>
+        <div class="editor-chapter-row-actions">
+          <button type="button" class="btn btn-sub" onclick="duplicateEditorChapter('${escapeAttr(c.id)}')">複製</button>
+          <button type="button" class="btn btn-danger" onclick="deleteEditorChapter('${escapeAttr(c.id)}')" ${chs.length <= 1 ? "disabled" : ""}>削除</button>
+        </div>
+      </div>
+    `).join("");
   }
   const activeCh = getChapterById(activeEditorChapterId);
   if (ctrlBox && activeCh) {
     ctrlBox.innerHTML = `
       <div class="row" style="align-items:flex-end;">
         <div class="col">
-          <label style="margin-top:0;">選択中の章タイトル</label>
+          <label style="margin-top:0;">章タイトル</label>
           <input type="text" value="${escapeAttr(activeCh.title)}" oninput="renameEditorChapter('${escapeAttr(activeCh.id)}', this.value)">
         </div>
-        <button type="button" class="btn btn-plaza" onclick="duplicateEditorChapter('${escapeAttr(activeCh.id)}')">この章を複製</button>
-        ${chs.length > 1 ? `<button type="button" class="btn btn-danger" onclick="deleteEditorChapter('${escapeAttr(activeCh.id)}')">この章を削除</button>` : ""}
       </div>
     `;
   }
+}
+
+function showEditorChapterList() {
+  const listView = document.getElementById("editor-chapter-list-view");
+  const editView = document.getElementById("editor-chapter-edit-view");
+  if (listView) listView.style.display = "block";
+  if (editView) editView.style.display = "none";
+  const hierarchy = document.getElementById("story-hierarchy-drawer");
+  const groups = document.getElementById("scene-group-toolbar");
+  if (hierarchy) hierarchy.classList.remove("is-open");
+  if (groups) groups.classList.remove("is-open");
+  renderEditorChaptersSelect();
+}
+
+function showEditorChapterEdit() {
+  const listView = document.getElementById("editor-chapter-list-view");
+  const editView = document.getElementById("editor-chapter-edit-view");
+  if (listView) listView.style.display = "none";
+  if (editView) editView.style.display = "block";
+  renderEditorChaptersSelect();
 }
 
 function addEditorChapter() {
@@ -10442,7 +10477,7 @@ function addEditorChapter() {
   activeEditorChapterId = id;
   focusedEditorSceneIdx = null;
   if (inp) inp.value = "";
-  renderEditorChaptersSelect();
+  showEditorChapterList();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
@@ -10452,7 +10487,7 @@ function selectEditorChapter(chId) {
   if (!chId) return;
   activeEditorChapterId = chId;
   focusedEditorSceneIdx = null;
-  renderEditorChaptersSelect();
+  showEditorChapterEdit();
   renderEditorScenes();
   scheduleEditorDraftSave();
 }
@@ -10528,7 +10563,7 @@ function duplicateEditorChapter(chId) {
 
   activeEditorChapterId = newChId;
   focusedEditorSceneIdx = null;
-  renderEditorChaptersSelect();
+  showEditorChapterList();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
@@ -10568,7 +10603,7 @@ function deleteEditorChapter(chId) {
   }
   activeEditorChapterId = currentScenario.chapters[0].id;
   focusedEditorSceneIdx = null;
-  renderEditorChaptersSelect();
+  showEditorChapterList();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
@@ -11738,6 +11773,8 @@ function toggleStoryEditorDrawer(which) {
   if (!target) return;
   const willOpen = !target.classList.contains("is-open");
   target.classList.toggle("is-open", willOpen);
+  if (which === "hierarchy" && !willOpen && groups) groups.classList.remove("is-open");
+  if (which === "groups" && willOpen && hierarchy) hierarchy.classList.add("is-open");
   document.querySelectorAll(".story-editor-drawer-tab,.story-group-drawer-tab").forEach(btn => {
     btn.setAttribute("aria-expanded", btn.parentElement && btn.parentElement.classList.contains("is-open") ? "true" : "false");
   });
