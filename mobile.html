@@ -2742,8 +2742,36 @@
       left: auto !important;
       z-index: 10065 !important;
     }
-    /* 全画面中はメインストーリータブを表示しない */
-    body.mobile-story-fullscreen #subtab-story { display: none !important; }
+    /* 全画面中は下部ナビゲーション全体を非表示 */
+    body.mobile-story-fullscreen #play-top-subnav { display: none !important; }
+
+    /* 行数表示をなくし、記録タブを「すすむ」と同じ行の左側へ */
+    #panel-story .dialogue-controls-row {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+    }
+    #panel-story #line-progress-label { display: none !important; }
+    #panel-story .play-log-inline-tab {
+      display: none;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 1px solid #9273B8;
+      border-radius: 999px;
+      background: #9273B8;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(72,55,92,.2);
+      cursor: pointer;
+    }
+    body.mobile-show-play-log #panel-story .play-log-inline-tab { display: inline-flex; }
+    #play-log-drawer .play-log-tab { display: none !important; }
+    #panel-story .dialogue-nav-btns { margin-left: auto; flex: 0 0 auto; }
 
     /* どちらかの上部メニューを開いている間は全画面ボタンを隠す */
     body.mobile-explorer-drawer-open #story-fullscreen-toggle,
@@ -3167,7 +3195,8 @@
                 </div>
                 <div id="stage-chat-stream" class="chat-stream"></div>
                 <div class="dialogue-controls-row">
-                  <span class="hint" id="line-progress-label"></span>
+                  <button type="button" class="play-log-inline-tab" aria-label="冒険の記録を開く" onclick="togglePlayLogDrawer()">記録</button>
+                  <span class="hint" id="line-progress-label" aria-hidden="true"></span>
                   <div class="dialogue-nav-btns">
                     <button type="button" class="btn nav-step-btn" id="next-line-btn" onclick="nextStoryLine()">すすむ →</button>
                   </div>
