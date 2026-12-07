@@ -2342,6 +2342,10 @@
     }
     #play-log-drawer .play-log-tab { margin-left:0 !important; }
     #play-log-drawer .play-log-panel { right:10px !important; left:10px !important; }
+    /* 通常時：記録パネルを開いたら上部操作ボタンより前面に表示 */
+    body:not(.mobile-story-fullscreen) #play-log-drawer.is-open {
+      z-index:10055 !important;
+    }
 
     /* マップ：初期表示はエリア一覧のみ。選択後に詳細を表示 */
     #panel-map #map-detail-box { display:none !important; }
