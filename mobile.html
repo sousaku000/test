@@ -2222,16 +2222,24 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
     }
+    /* シナリオ編集メニューは縦並びリスト */
     #top-global-bar.mobile-top-nav .editor-top-subnav {
-      display: flex !important;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      gap: 6px;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 7px;
+      overflow: visible;
+      padding-top: 8px;
     }
     #top-global-bar.mobile-top-nav .editor-top-subnav .subtab-btn {
-      width: auto;
-      min-width: max-content;
-      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      flex: none;
+      text-align: left;
+      padding: 11px 14px;
     }
     #top-global-bar.mobile-top-nav .mode-tab-btn,
     #top-global-bar.mobile-top-nav .subtab-btn {
@@ -2951,9 +2959,9 @@
     <!-- シナリオ編集内タブ：プレイ画面と同じく最上部メニュー内に配置 -->
     <div id="editor-top-subnav" class="editor-top-subnav" style="display:none;">
       <button type="button" class="subtab-btn active" id="edtab-basic" onclick="switchEditorSubtab('basic')">基本・キャラ設定</button>
-      <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC</button>
+      <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC設定</button>
       <button type="button" class="subtab-btn" id="edtab-map" onclick="switchEditorSubtab('map')">マップ探索エリア</button>
-      <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">メインストーリー</button>
+      <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">ストーリー設定</button>
       <button type="button" class="subtab-btn" id="edtab-event" onclick="switchEditorSubtab('event')">イベント</button>
       <button type="button" class="subtab-btn" id="edtab-glossary" onclick="switchEditorSubtab('glossary')">用語集</button>
       <button type="button" class="subtab-btn" id="edtab-qa" onclick="switchEditorSubtab('qa')">Q&amp;A</button>
