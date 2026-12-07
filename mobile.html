@@ -2327,6 +2327,40 @@
     #play-log-drawer.is-open .play-log-panel { display:block; }
     body:not(.mobile-show-play-log) #play-log-drawer { display:none !important; }
 
+    /* 探索者情報は画面左側に重ねて常時表示。メイン画面の幅は変更しない */
+    #play-stage-game .mobile-explorer-drawer-toggle { display:none !important; }
+    #play-stage-game .mobile-explorer-drawer {
+      position:fixed !important;
+      z-index:10020 !important;
+      top: max(58px, calc(env(safe-area-inset-top) + 50px)) !important;
+      right:auto !important;
+      bottom:auto !important;
+      left:8px !important;
+      width:min(280px, 72vw) !important;
+      max-width:calc(100vw - 16px) !important;
+      max-height:calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
+      overflow:auto !important;
+      box-sizing:border-box !important;
+      padding:10px !important;
+      border:1px solid var(--border) !important;
+      border-radius:12px !important;
+      background:rgba(255,255,255,.97) !important;
+      box-shadow:0 4px 18px rgba(0,0,0,.18) !important;
+      transform:none !important;
+      transition:none !important;
+    }
+    #play-stage-game .mobile-explorer-drawer .play-header,
+    #play-stage-game .mobile-explorer-drawer .row { flex-wrap:wrap; }
+
+    /* 記録タブは通常時から左下に配置 */
+    #play-log-drawer {
+      right:auto !important;
+      left:10px !important;
+      bottom:max(12px, env(safe-area-inset-bottom)) !important;
+    }
+    #play-log-drawer .play-log-tab { margin-left:0 !important; }
+    #play-log-drawer .play-log-panel { right:10px !important; left:10px !important; }
+
     /* マップ：初期表示はエリア一覧のみ。選択後に詳細を表示 */
     #panel-map #map-detail-box { display:none !important; }
     #panel-map #map-detail-box.mobile-area-open { display:block !important; }
@@ -2654,111 +2688,23 @@
     body.mobile-story-fullscreen #play-log-drawer .play-log-panel {
       bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 58px) !important;
     }
-  }
-
-
-  /* 2026-12-07: 探索者メニュー・記録タブの位置調整（ストーリー幅は変更しない） */
-  @media (max-width: 1200px), (pointer: coarse) {
-    /* 探索者メニューは固定表示にし、親カードやストーリーの幅を押し縮めない */
-    #play-stage-game .mobile-explorer-drawer {
-      position: fixed !important;
-      z-index: 10060 !important;
-      top: 50% !important;
-      bottom: auto !important;
-      left: max(8px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      width: min(340px, calc(100vw - 24px)) !important;
-      max-width: min(340px, calc(100vw - 24px)) !important;
-      max-height: 78dvh !important;
-      box-sizing: border-box !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      padding: 12px !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 14px !important;
-      background: rgba(255,255,255,.98) !important;
-      box-shadow: 0 8px 24px rgba(72,55,92,.2) !important;
-      transform: translateY(-50%) !important;
-      transition: none !important;
-    }
-    #play-stage-game .mobile-explorer-drawer-toggle { display: none !important; }
-    /* 親カードの幅・余白は変更せず、メニューだけを重ねて配置する */
-    #play-stage-game .mobile-explorer-drawer .play-header,
-    #play-stage-game .mobile-explorer-drawer .row { flex-wrap: wrap; }
-
-    /* 記録タブは通常時から左下 */
-    #play-log-drawer {
-      position: fixed !important;
-      z-index: 10070 !important;
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      top: auto !important;
-      bottom: max(12px, env(safe-area-inset-bottom)) !important;
-      width: auto !important;
-      max-height: none !important;
-      transform: none !important;
-      filter: none !important;
-    }
-    #play-log-drawer .play-log-tab { margin: 0 !important; border-radius: 999px !important; }
-    #play-log-drawer .play-log-panel {
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      bottom: 66px !important;
-      width: min(380px, calc(100vw - 20px)) !important;
-      max-height: 72dvh !important;
-    }
-
-    /* 全画面時のタブ・行数表示 */
-    body.mobile-story-fullscreen #subtab-detail { display: none !important; }
-    body.mobile-story-fullscreen #line-progress-label { display: none !important; }
-
-    /* 全画面時も左メニューは同じ位置。ストーリー領域には左余白を追加しない */
-    body.mobile-story-fullscreen #panel-story { padding-left: 10px !important; }
-    body.mobile-story-fullscreen #play-stage-game .mobile-explorer-drawer {
-      top: 50% !important;
-      left: max(8px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      transform: translateY(-50%) !important;
-    }
-
-    /* シーン画像は切り抜かず、縦横比を維持して全体表示 */
-    body.mobile-story-fullscreen .novel-stage {
-      min-width: 0 !important;
-      min-height: 0 !important;
-      flex: 1 1 auto !important;
-      background-size: contain !important;
-      background-position: center center !important;
-      background-repeat: no-repeat !important;
-    }
-
-    /* 全画面中の記録タブは左下、下部ナビより上 */
     body.mobile-story-fullscreen #play-log-drawer {
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
-      z-index: 10075 !important;
+      left:10px !important;
+      right:auto !important;
+      bottom:calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
     }
-    body.mobile-story-fullscreen #play-log-drawer .play-log-panel {
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 58px) !important;
+    body.mobile-story-fullscreen #chapter-start-bar,
+    body.mobile-story-fullscreen #subtab-detail { display:none !important; }
+    body.mobile-story-fullscreen #stage-scene-image img,
+    body.mobile-story-fullscreen #stage-image-wrap img {
+      max-width:100% !important;
+      max-height:100% !important;
+      object-fit:contain !important;
     }
-
-    @media (orientation: landscape) {
-      #play-stage-game .mobile-explorer-drawer {
-        width: min(340px, 34vw) !important;
-        max-width: 34vw !important;
-      }
-      body.mobile-story-fullscreen #panel-story {
-        padding-top: max(4px, env(safe-area-inset-top)) !important;
-        padding-right: max(8px, env(safe-area-inset-right)) !important;
-        padding-bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 5px) !important;
-        gap: 5px !important;
-      }
-      body.mobile-story-fullscreen .novel-dialogue-outside { max-height: 28dvh !important; }
-      body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble {
-        font-size: clamp(.9rem, 1.7vw, 1.15rem) !important;
-      }
+    body.mobile-story-fullscreen .novel-stage {
+      background-size:contain !important;
+      background-repeat:no-repeat !important;
+      background-position:center !important;
     }
   }
 
