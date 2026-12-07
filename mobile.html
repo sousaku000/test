@@ -2402,6 +2402,259 @@
     #panel-map.mobile-area-open #map-detail-box .mobile-map-back { display:inline-flex; }
   }
 
+
+
+  /* プレイ画面：セリフ枠をステージと分離した構造の通常表示 */
+  .novel-stage-shell { position:relative; width:100%; }
+  .novel-dialogue-outside {
+    position:absolute; left:0; right:0; bottom:0; z-index:2;
+    box-sizing:border-box; width:100%; padding:clamp(10px,1.8vw,18px);
+  }
+  .novel-dialogue-outside .chat-bubble-wrap {
+    position:relative; width:100%; box-sizing:border-box;
+    padding:clamp(10px,1.8vw,18px); border:1px solid rgba(255,255,255,.55);
+    border-radius:12px; background:rgba(10,14,28,.91); color:#fff;
+    box-shadow:0 8px 28px rgba(0,0,0,.38); backdrop-filter:blur(7px);
+  }
+  .novel-dialogue-outside .chat-speaker-meta {
+    display:table; margin:-30px 0 8px; padding:5px 14px;
+    border:1px solid rgba(255,255,255,.55); border-radius:8px 8px 0 0;
+    background:rgba(20,30,52,.96); color:#ffe49a;
+    font-size:clamp(.82rem,1.4vw,1rem); text-shadow:none;
+  }
+  .novel-dialogue-outside .chat-bubble {
+    padding:0; border:0; border-radius:0; background:transparent;
+    box-shadow:none; color:#fff; font-size:clamp(1rem,2vw,1.35rem); line-height:1.7;
+  }
+
+  /* メインストーリー全画面：プレビューとテキストボックスを分離 */
+  @media (max-width: 1200px), (pointer: coarse) {
+    body.mobile-story-fullscreen {
+      --story-bottom-nav-height: 56px;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+    }
+    body.mobile-story-fullscreen #panel-story {
+      position: fixed !important;
+      inset: 0;
+      z-index: 10040;
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      box-sizing: border-box;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: max(6px, env(safe-area-inset-top)) 10px calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    body.mobile-story-fullscreen #story-fullscreen-toggle {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 10055;
+      margin: 0;
+      min-height: 36px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.35);
+    }
+    body.mobile-story-fullscreen #top-global-bar {
+      display: block !important;
+      position: fixed !important;
+      top: auto !important;
+      right: 0;
+      bottom: 0 !important;
+      left: 0;
+      z-index: 10045;
+      width: 100%;
+      max-height: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      transform: none !important;
+      border-radius: 0;
+      background: var(--panel);
+      box-shadow: 0 -3px 14px rgba(0,0,0,.22);
+    }
+    body.mobile-story-fullscreen #top-global-bar .top-mode-row,
+    body.mobile-story-fullscreen #top-global-bar .mobile-display-mode-row,
+    body.mobile-story-fullscreen #mobile-top-nav-toggle {
+      display: none !important;
+    }
+    body.mobile-story-fullscreen #top-global-bar .top-global-inner {
+      padding: 0;
+    }
+    body.mobile-story-fullscreen #play-top-subnav {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      margin: 0;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 0;
+      border-radius: 0;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    body.mobile-story-fullscreen #play-top-subnav::-webkit-scrollbar { display: none; }
+    body.mobile-story-fullscreen #play-top-subnav .subtab-btn {
+      flex: 0 0 auto;
+      min-width: 72px;
+      min-height: 40px;
+      margin: 0;
+      padding: 7px 9px;
+      font-size: .72rem;
+      white-space: nowrap;
+    }
+    body.mobile-story-fullscreen #panel-story > #chapter-start-bar {
+      flex: 0 0 auto;
+      max-height: 44px;
+      min-height: 0;
+      margin: 0;
+      padding: 2px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border: 0;
+      background: transparent;
+    }
+    body.mobile-story-fullscreen #panel-story > #chapter-start-bar:empty { display: none; }
+    body.mobile-story-fullscreen #stage-dialogue-box,
+    body.mobile-story-fullscreen #stage-dialogue-box > .dialogue-content-layer,
+    body.mobile-story-fullscreen #stage-chat-stream,
+    body.mobile-story-fullscreen #stage-chat-stream > .novel-stage-shell {
+      display: contents !important;
+    }
+    body.mobile-story-fullscreen #stage-dialogue-box > .dialogue-content-layer > div:first-child,
+    body.mobile-story-fullscreen #stage-image-wrap {
+      display: none !important;
+    }
+    body.mobile-story-fullscreen .novel-stage-shell { display: contents !important; }
+    body.mobile-story-fullscreen .novel-stage {
+      flex: 1 1 0;
+      min-height: 110px;
+      width: 100%;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: auto;
+      margin: 0;
+      border-radius: 10px;
+      box-sizing: border-box;
+    }
+    body.mobile-story-fullscreen .novel-stage-content {
+      padding: 8px;
+    }
+    body.mobile-story-fullscreen .novel-stage-characters {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    body.mobile-story-fullscreen .novel-stage .chat-avatar {
+      max-height: 90%;
+    }
+    body.mobile-story-fullscreen .novel-dialogue-outside {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      max-height: 24dvh;
+      min-height: 0;
+      box-sizing: border-box;
+      margin: 0;
+      overflow: auto;
+      z-index: 2;
+    }
+    body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble-wrap {
+      position: relative;
+      inset: auto;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 12px;
+      background: rgba(10,14,28,.96);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(0,0,0,.25);
+      backdrop-filter: blur(7px);
+    }
+    body.mobile-story-fullscreen .novel-dialogue-outside .chat-speaker-meta {
+      display: table;
+      margin: 0 0 6px;
+      padding: 4px 10px;
+    }
+    body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      color: #fff;
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      line-height: 1.65;
+    }
+    body.mobile-story-fullscreen .novel-dialogue-outside .inline-choice-prompt-box {
+      box-sizing: border-box;
+      width: 100%;
+      max-height: 24dvh;
+      overflow: auto;
+      margin: 0;
+    }
+    body.mobile-story-fullscreen .dialogue-controls-row {
+      display: flex;
+      flex: 0 0 auto;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      padding: 2px 0;
+    }
+    body.mobile-story-fullscreen .dialogue-nav-btns {
+      display: flex;
+      flex: 0 0 auto;
+      width: auto;
+    }
+    body.mobile-story-fullscreen #next-line-btn {
+      display: block;
+      min-width: 112px;
+      min-height: 44px;
+      margin: 0;
+      padding: 8px 16px;
+      touch-action: manipulation;
+    }
+    body.mobile-story-fullscreen #stage-choices {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 18dvh;
+      margin: 0;
+      padding: 0 0 2px;
+      overflow: auto;
+    }
+    body.mobile-story-fullscreen #stage-choices .choice-btn {
+      flex: 1 1 calc(50% - 6px);
+      width: auto;
+      min-width: 0;
+      min-height: 40px;
+      margin: 0;
+      padding: 7px 9px;
+      text-align: center;
+      touch-action: manipulation;
+    }
+    body.mobile-story-fullscreen #play-log-drawer {
+      z-index: 10052 !important;
+      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
+    }
+    body.mobile-story-fullscreen #play-log-drawer .play-log-panel {
+      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 58px) !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -7695,7 +7948,24 @@ function buildNovelStageHTML(scene, contentHTML, activeLine) {
   const sceneImage = scene && scene.image ? String(scene.image).trim() : "";
   const backgroundImage = lineImage || sceneImage;
   const bg = backgroundImage ? `background-image:url('${escapeAttr(backgroundImage)}');` : "";
-  return `<div class="novel-stage" style="${bg}"><div class="novel-stage-shade"></div><div class="novel-stage-content">${contentHTML}</div></div>`;
+
+  // 立ち絵はプレビュー内、セリフ枠はプレビュー外に分離する。
+  // 通常表示では従来どおりプレビュー下部に重ね、全画面表示時だけ外側へ配置する。
+  const parsed = document.createElement("div");
+  parsed.innerHTML = contentHTML || "";
+  const row = parsed.querySelector(".chat-msg-row");
+  const avatar = row ? row.querySelector(".chat-avatar") : null;
+  const bubble = row ? row.querySelector(".chat-bubble-wrap") : null;
+  const avatarHTML = avatar ? avatar.outerHTML : "";
+  const dialogueHTML = bubble ? bubble.outerHTML : parsed.innerHTML;
+
+  return `<div class="novel-stage-shell">
+    <div class="novel-stage" style="${bg}">
+      <div class="novel-stage-shade"></div>
+      <div class="novel-stage-content"><div class="novel-stage-characters">${avatarHTML}</div></div>
+    </div>
+    <div class="novel-dialogue-outside">${dialogueHTML}</div>
+  </div>`;
 }
 
 function renderScene() {
