@@ -3,6 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+(function () {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const key = "async_rp_display_mode_v1";
+    if (params.get("view") === "mobile") {
+      localStorage.setItem(key, "mobile");
+      params.delete("view");
+      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+      history.replaceState(null, "", cleanUrl);
+    }
+    const savedMode = localStorage.getItem(key);
+    const isTouchDevice = window.matchMedia("(max-width: 600px)").matches || window.matchMedia("(pointer: coarse)").matches;
+    if (savedMode === "pc" || (!savedMode && !isTouchDevice)) {
+      if (!savedMode) localStorage.setItem(key, "pc");
+      window.location.replace(new URL("index.html", window.location.href).href);
+    } else if (!savedMode) {
+      localStorage.setItem(key, "mobile");
+    }
+  } catch (e) { /* 保存機能が使えない場合もスマホ版の表示を続行 */ }
+})();
+</script>
 <title>創作リアタイ風・非同期シナリオプレイヤー（スマホ版 試作）</title>
 <style>
   :root {
@@ -822,7 +844,7 @@
   .play-log-drawer .action-log-history { max-height:22vh; overflow-y:auto; }
   .play-log-drawer #ending-box { display:block !important; margin-top:0 !important; }
   .play-log-drawer #ending-box h3 { font-size:.88rem; margin:0 0 8px; }
-  @media (max-width:600px) {
+  @media (max-width:600px), (pointer: coarse) {
     .play-log-drawer { top:13%; width:min(94vw,390px); max-height:76vh; }
     .play-log-panel { max-height:76vh; }
     .play-log-text { max-height:30vh; }
@@ -1733,7 +1755,7 @@
   .line-insert-toolbar button { border:1px dashed var(--accent); color:var(--accent); background:var(--panel-light); border-radius:999px; padding:3px 10px; font-size:.72rem; cursor:pointer; }
   .line-insert-toolbar button:hover { background:var(--accent); color:white; }
   .line-drag-hint { color:var(--subtext); font-size:.7rem; margin-left:5px; }
-  @media (max-width:600px) { .line-insert-toolbar { gap:3px; } .line-insert-toolbar button { padding:4px 7px; font-size:.68rem; } }
+  @media (max-width:600px), (pointer: coarse) { .line-insert-toolbar { gap:3px; } .line-insert-toolbar button { padding:4px 7px; font-size:.68rem; } }
   .editor-global-layout { display: block; min-width: 0; }
   .editor-global-memo-pane { min-width: 0; }
   .editor-global-panels { min-width: 0; }
@@ -1781,7 +1803,7 @@
   }
   .scenario-memo-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .scenario-memo-collapsed-note { margin-top:7px; color:var(--subtext); font-size:.78rem; }
-  @media (max-width: 600px) {
+  @media (max-width: 600px), (pointer: coarse) {
     .scenario-memo-panel textarea { min-height: 110px; }
   }
   /* 十分な横幅がある場合だけ、行パレットをシーン編集の右側に独立配置 */
@@ -1923,7 +1945,7 @@
   }
 
   /* スマホ向け最適化 */
-  @media (max-width: 600px) {
+  @media (max-width: 600px), (pointer: coarse) {
     main { padding: 0 8px; margin-bottom: 40px; }
     .card { padding: 12px; border-radius: 10px; }
     .mode-tab-btn { flex: 1 1 calc(50% - 4px); font-size: 0.75rem; padding: 6px 6px; }
@@ -1975,13 +1997,13 @@
   .exchange-empty{padding:24px 12px;text-align:center;color:var(--subtext)}
   .exchange-hidden{display:none!important}
   @media(max-width:700px){.exchange-chat{max-height:55vh}.exchange-meta{grid-template-columns:1fr}.exchange-message{max-width:100%}.exchange-avatar{width:46px;height:46px;flex-basis:46px}}
-  @media(max-width:600px){.scene-line-palette{position:fixed;z-index:10010;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.35);transform:translateY(calc(100% - 42px));transition:transform .22s ease;padding-top:48px}.scene-line-palette.is-mobile-open{transform:translateY(0)}.scene-line-palette-mobile-tab{display:flex;position:absolute;top:0;left:0;right:0;height:42px;align-items:center;justify-content:center;background:var(--panel);border:0;border-bottom:1px solid var(--border);color:var(--text);font-weight:bold;cursor:pointer;border-radius:14px 14px 0 0}.scene-line-palette-mobile-tab:after{content:'行パレット';}.scene-line-palette-mobile-tab{display:flex}.scene-line-palette-buttons{flex-direction:row}.scene-line-palette-buttons .btn{flex:1 1 42%}}
+  @media(max-width:600px), (pointer: coarse){.scene-line-palette{position:fixed;z-index:10010;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.35);transform:translateY(calc(100% - 42px));transition:transform .22s ease;padding-top:48px}.scene-line-palette.is-mobile-open{transform:translateY(0)}.scene-line-palette-mobile-tab{display:flex;position:absolute;top:0;left:0;right:0;height:42px;align-items:center;justify-content:center;background:var(--panel);border:0;border-bottom:1px solid var(--border);color:var(--text);font-weight:bold;cursor:pointer;border-radius:14px 14px 0 0}.scene-line-palette-mobile-tab:after{content:'行パレット';}.scene-line-palette-mobile-tab{display:flex}.scene-line-palette-buttons{flex-direction:row}.scene-line-palette-buttons .btn{flex:1 1 42%}}
   .scene-line-palette-mobile-tab{display:none}
 
 
   /* スマホ版：上部ナビゲーションを上から開閉 */
   .mobile-top-nav-toggle { display:none; }
-  @media (max-width: 600px) {
+  @media (max-width: 600px), (pointer: coarse) {
     #top-global-bar.mobile-top-nav {
       position:fixed;
       top:0; left:0; right:0;
@@ -2144,9 +2166,10 @@
      スマホ版 試作レイヤー
      元の機能・DOM・保存処理には手を加えず、表示と操作感だけを調整。
      ========================================================== */
-  @media (max-width: 600px) {
+  @media (max-width: 600px), (pointer: coarse) {
     :root { color-scheme: dark; }
     html { -webkit-text-size-adjust: 100%; scroll-padding-top: 12px; }
+    body.mobile-nav-toggle-visible main { padding-top:56px !important; }
     body {
       padding-bottom: max(12px, env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
@@ -2248,7 +2271,7 @@
      スマホ版 v2：ホワイト＆ラベンダーUI / 独立スライドパネル
      既存のデータ処理・保存ロジックは変更しない。
      ========================================================== */
-  @media (max-width: 600px) {
+  @media (max-width: 600px), (pointer: coarse) {
     :root {
       color-scheme: light;
       --bg: #FAF8FC;
@@ -2322,6 +2345,19 @@
     #chara-content-wrapper .mobile-chara-section { padding:10px 4px 14px; border-bottom:1px solid var(--border); }
     #chara-content-wrapper > h2 { color:#604879; }
 
+    .mobile-display-mode-row { display:flex; justify-content:flex-end; margin-top:10px; padding-top:9px; border-top:1px solid rgba(220,207,234,.35); }
+    .mobile-display-mode-switch { min-height:40px; }
+    .mobile-event-switcher { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 10px; }
+    .mobile-event-category-btn { min-height:44px; padding:9px 8px; border:1px solid #DCCFEA; border-radius:11px; background:#FFFFFF; color:#604879; font-weight:700; }
+    .mobile-event-category-btn.active { background:#9273B8; border-color:#9273B8; color:#FFFFFF; }
+    .mobile-event-list { display:grid; gap:8px; margin-top:8px; }
+    .mobile-event-list-item { display:block; width:100%; min-height:48px; padding:12px 14px; border:1px solid #E7DFEF; border-radius:10px; background:#FAF8FC; color:#40394A; text-align:left; font-weight:700; overflow-wrap:anywhere; }
+    .mobile-event-list-item:after { content:"›"; float:right; color:#9273B8; font-size:1.2rem; line-height:1; }
+    .mobile-event-detail { margin-top:10px; padding:12px; border:1px solid #DCCFEA; border-radius:12px; background:#FAF8FC; color:#40394A; }
+    .mobile-event-detail h3 { margin:10px 0 8px; color:#604879; }
+    .mobile-event-detail .scene-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+    .mobile-event-detail-back { margin-bottom:10px; }
+
     /* シナリオイベントは白背景＋濃い紫文字で視認性を確保 */
     #panel-event .event-section-box:not(.personal-box) {
       background:#FFFFFF !important; border:1px solid #DCCFEA; color:#40394A;
@@ -2337,6 +2373,9 @@
     #panel-event .event-section-box:not(.personal-box) .event-card {
       background:#FAF8FC; border-color:#E7DFEF;
     }
+
+    /* 交流チャット欄全体の背景のみ薄いラベンダーに変更 */
+    #panel-exchange .exchange-chat { background:#F1EAF8 !important; }
 
     /* 交流チャットはレイアウトを維持し、セリフ枠の色だけ変更 */
     #panel-exchange .exchange-message.mine .exchange-bubble {
@@ -2394,6 +2433,9 @@
       <button type="button" class="subtab-btn" id="subtab-relation" onclick="switchPlaySubtab('relation')">相関図</button>
       <button type="button" class="subtab-btn" id="subtab-exchange" onclick="switchPlaySubtab('exchange')">交流</button>
     </div>
+    <div class="mobile-display-mode-row">
+      <button type="button" class="btn btn-sub mobile-display-mode-switch" onclick="switchDisplayMode('pc')">PC版を開く</button>
+    </div>
   </div>
 </header>
 <button type="button" id="mobile-top-nav-toggle" class="mobile-top-nav-toggle" onclick="toggleMobileTopNav()" aria-expanded="false" style="display:none;">メニュー</button>
@@ -2444,6 +2486,14 @@
           <div>
             <span class="home-menu-title">3. シナリオ編集</span>
             <span class="home-menu-desc">基本/NPC/マップ/メインストーリー/イベント/用語集/Q&amp;Aをサブタブごとに作成します</span>
+          </div>
+          <span class="home-menu-arrow">→</span>
+        </button>
+
+        <button type="button" class="home-menu-btn" onclick="switchDisplayMode('pc')">
+          <div>
+            <span class="home-menu-title">PC版を開く</span>
+            <span class="home-menu-desc">PC向けのレイアウトに切り替えます。次回アクセス時もPC版を優先します</span>
           </div>
           <span class="home-menu-arrow">→</span>
         </button>
@@ -2824,6 +2874,11 @@
 
           <!-- サブタブ3：イベント -->
           <div id="panel-event" class="play-panel">
+            <div class="mobile-event-switcher" role="tablist" aria-label="イベントの種類">
+              <button type="button" id="mobile-event-main-tab" class="mobile-event-category-btn active" onclick="setMobileEventCategory('main')">メインイベント</button>
+              <button type="button" id="mobile-event-personal-tab" class="mobile-event-category-btn" onclick="setMobileEventCategory('personal')">個人イベント</button>
+            </div>
+            <div id="mobile-event-main-view">
             <div class="event-section-box">
               <div class="event-section-header">
                 <div>
@@ -2842,8 +2897,11 @@
                 </div>
               </div>
               <div id="event-list-container"></div>
+              <div id="mobile-event-main-detail" class="mobile-event-detail" style="display:none;"></div>
+            </div>
             </div>
 
+            <div id="mobile-event-personal-view" style="display:none;">
             <div class="event-section-box personal-box">
               <div class="event-section-header">
                 <div>
@@ -2896,6 +2954,8 @@
               </div>
 
               <div id="personal-event-list-container"></div>
+              <div id="mobile-event-personal-detail" class="mobile-event-detail" style="display:none;"></div>
+            </div>
             </div>
           </div>
 
@@ -5450,6 +5510,13 @@ function updateTopbarAndRailVisibility() {
   }
 }
 
+function switchDisplayMode(mode) {
+  const nextMode = mode === "pc" ? "pc" : "mobile";
+  try { localStorage.setItem("async_rp_display_mode_v1", nextMode); } catch (e) {}
+  const target = nextMode === "pc" ? "index.html" : "mobile.html?view=mobile";
+  window.location.href = new URL(target, window.location.href).href;
+}
+
 function isMobileStoryLayout() {
   return !!(window.matchMedia && (window.matchMedia("(max-width: 600px)").matches || window.matchMedia("(pointer: coarse)").matches));
 }
@@ -5494,6 +5561,7 @@ function syncMobileTopNavToggle() {
   const toggle = document.getElementById("mobile-top-nav-toggle");
   if (!bar || !toggle) return;
   const visible = isMobileStoryLayout() && getComputedStyle(bar).display !== "none" && !document.body.classList.contains("mobile-story-fullscreen");
+  document.body.classList.toggle("mobile-nav-toggle-visible", visible);
   toggle.style.display = visible ? "block" : "none";
   toggle.setAttribute("aria-expanded", bar.classList.contains("mobile-nav-open") ? "true" : "false");
 }
@@ -8744,6 +8812,9 @@ function deletePersonalEvent(eventId) {
   const next = before.filter(ev => String(ev && ev.id || "") !== targetId);
   if (next.length === before.length) return;
   personalEvents = next;
+  if (window.mobileEventDetail && window.mobileEventDetail.type === "personal" && String(window.mobileEventDetail.id) === targetId) {
+    window.mobileEventDetail = null;
+  }
   const saved = savePersonalEventsToStorage();
   if (!saved) {
     personalEvents = before;
@@ -8806,10 +8877,42 @@ function importPersonalEventsJSON(event) {
   event.target.value = "";
 }
 
+function setMobileEventCategory(category) {
+  window.mobileEventCategory = category === "personal" ? "personal" : "main";
+  window.mobileEventDetail = null;
+  renderEventTab();
+}
+
+function openMobileEventDetail(type, eventId) {
+  window.mobileEventCategory = type === "personal" ? "personal" : "main";
+  window.mobileEventDetail = { type: window.mobileEventCategory, id: String(eventId || "") };
+  renderEventTab();
+}
+
+function backToMobileEventList() {
+  window.mobileEventDetail = null;
+  renderEventTab();
+}
+
 function renderEventTab() {
+  const category = window.mobileEventCategory || "main";
+  const detail = window.mobileEventDetail || null;
+  const mainView = document.getElementById("mobile-event-main-view");
+  const personalView = document.getElementById("mobile-event-personal-view");
+  const mainTab = document.getElementById("mobile-event-main-tab");
+  const personalTab = document.getElementById("mobile-event-personal-tab");
+  if (mainView) mainView.style.display = category === "main" ? "block" : "none";
+  if (personalView) personalView.style.display = category === "personal" ? "block" : "none";
+  if (mainTab) mainTab.classList.toggle("active", category === "main");
+  if (personalTab) personalTab.classList.toggle("active", category === "personal");
+
   const container = document.getElementById("event-list-container");
+  const detailBox = document.getElementById("mobile-event-main-detail");
   const showEndedChk = document.getElementById("play-show-ended-events");
   const showEnded = showEndedChk ? !!showEndedChk.checked : false;
+  const mainDetailOpen = !!(detail && detail.type === "main");
+  if (container) container.style.display = mainDetailOpen ? "none" : "block";
+  if (detailBox) detailBox.style.display = mainDetailOpen ? "block" : "none";
 
   if (container) {
     container.innerHTML = "";
@@ -8820,7 +8923,6 @@ function renderEventTab() {
       const ended = !st.available && !notStarted;
       return st.available || (showEnded && ended);
     });
-
     if (visibleEvents.length === 0) {
       const p = document.createElement("p");
       p.className = "hint";
@@ -8829,34 +8931,46 @@ function renderEventTab() {
         : "現在参加可能なシナリオイベントはありません（「終了済み・開始前も表示する」をオンにすると一覧を確認できます）。";
       container.appendChild(p);
     } else {
+      const list = document.createElement("div");
+      list.className = "mobile-event-list";
       visibleEvents.forEach(ev => {
-        const st = getEventAvailability(ev);
-        const linkedPersonals = personalEvents.filter(pe => pe.parentEventId === ev.id);
-
-        const card = document.createElement("div");
-        card.className = "event-card" + (st.available ? "" : " ended");
-        const imgHtml = ev.image
-          ? `<div class="scene-image-box"><img src="${escapeAttr(ev.image)}" alt="${escapeAttr(ev.title)}"></div>`
-          : "";
-
-        const linkedHtml = linkedPersonals.length > 0
-          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.8rem; color:#7ee0c3;">
-               紐づく個人イベント（${linkedPersonals.length}件）：${linkedPersonals.map(lp => escapeHTML(lp.title)).join(" / ")}
-             </div>`
-          : "";
-
-        card.innerHTML = `
-          <div>
-            <strong>${escapeHTML(formatText(ev.title))}</strong>
-            <span class="event-status-badge ${st.available ? "active-ev" : "ended-ev"}">${st.available ? "開催中" : "終了"}</span>
-          </div>
-          ${ev.hashtag ? `<div class="hint" style="margin-top:4px;">指定タグ：${escapeHTML(ev.hashtag)}</div>` : ""}
-          ${imgHtml}
-          <div class="scene-text" style="margin-top:8px;">${escapeHTML(formatText(ev.content))}</div>
-          ${linkedHtml}
-        `;
-        container.appendChild(card);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mobile-event-list-item";
+        button.textContent = ev.title || "無題のイベント";
+        button.onclick = () => openMobileEventDetail("main", ev.id);
+        list.appendChild(button);
       });
+      container.appendChild(list);
+    }
+  }
+
+  if (mainDetailOpen && detailBox) {
+    const ev = (currentScenario.events || []).find(item => String(item.id) === detail.id);
+    if (!ev) {
+      window.mobileEventDetail = null;
+      detailBox.style.display = "none";
+      if (container) container.style.display = "block";
+    } else {
+      const status = getEventAvailability(ev);
+      const linked = personalEvents.filter(item => item.parentEventId === ev.id);
+      const conditions = [];
+      conditions.push(ev.startAfterSceneId ? `発生条件：${ev.startAfterSceneId} 到達後` : "発生条件：制限なし（最初から）");
+      conditions.push(ev.endAfterSceneId ? `終了条件：${ev.endAfterSceneId} 通過後まで` : "終了条件：制限なし（終了なし）");
+      if (ev.isLimited) {
+        conditions.push(`期間限定：${ev.startAt ? "開始 " + ev.startAt.replace("T", " ") : "開始日時未設定"} ／ ${ev.endAt ? "終了 " + ev.endAt.replace("T", " ") : "終了日時未設定"}`);
+      }
+      detailBox.innerHTML = `
+        <button type="button" class="btn btn-sub mobile-event-detail-back" onclick="backToMobileEventList()">← 一覧へ戻る</button>
+        <h3>${escapeHTML(formatText(ev.title || "無題のイベント"))}</h3>
+        <div><span class="event-status-badge ${status.available ? "active-ev" : "ended-ev"}">${escapeHTML(status.badgeText)}</span></div>
+        <div class="hint" style="margin-top:8px;">${conditions.map(escapeHTML).join("<br>")}</div>
+        <div class="hint" style="margin-top:6px;">現在の状態：${escapeHTML(status.reason)}</div>
+        ${ev.hashtag ? `<div class="hint" style="margin-top:8px;">指定タグ：${escapeHTML(ev.hashtag)}</div>` : ""}
+        ${ev.image ? `<div class="scene-image-box" style="margin-top:10px;"><img src="${escapeAttr(ev.image)}" alt="${escapeAttr(ev.title || "イベント画像")}"></div>` : ""}
+        <div class="scene-text" style="margin-top:10px;">${escapeHTML(formatText(ev.content || ""))}</div>
+        ${linked.length ? `<div class="hint" style="margin-top:12px; padding-top:9px; border-top:1px dashed #DCCFEA;">紐づく個人イベント：${linked.map(item => escapeHTML(item.title)).join(" / ")}</div>` : ""}
+      `;
     }
   }
 
@@ -8865,57 +8979,67 @@ function renderEventTab() {
 
 function renderPersonalEventsSection() {
   const listContainer = document.getElementById("personal-event-list-container");
-  if (!listContainer) return;
-
-  if (personalEvents.length === 0) {
-    listContainer.innerHTML = `<p class="hint" style="margin:4px 0 0;">個人イベントはまだありません。「＋ 個人イベントを作成」または「他プレイヤーのイベントJSONを追加読込」から追加できます。</p>`;
-    return;
-  }
+  const detailBox = document.getElementById("mobile-event-personal-detail");
+  if (!listContainer || !detailBox) return;
+  const detail = window.mobileEventDetail || null;
+  const detailOpen = !!(detail && detail.type === "personal");
+  listContainer.style.display = detailOpen ? "none" : "block";
+  detailBox.style.display = detailOpen ? "block" : "none";
 
   const showEnded = !!(document.getElementById("play-show-ended-events") || {}).checked;
-  listContainer.innerHTML = personalEvents.filter(pe => {
+  const visible = personalEvents.filter(pe => {
     const start = pe.startAt ? Date.parse(pe.startAt) : NaN;
     const end = pe.endAt ? Date.parse(pe.endAt) : NaN;
     const future = Number.isFinite(start) && Date.now() < start;
     const ended = Number.isFinite(end) && Date.now() > end;
     return !future && (showEnded || !ended);
-  }).map(pe => {
-    const parentEv = pe.parentEventId
-      ? (currentScenario.events || []).find(e => e.id === pe.parentEventId)
-      : null;
-    const parentLabel = parentEv
-      ? `連動：${parentEv.title}`
-      : (pe.parentEventTitle ? `連動：${pe.parentEventTitle}` : "");
+  });
 
-    const imgHtml = pe.image
-      ? `<div class="scene-image-box"><img src="${escapeAttr(pe.image)}" alt="${escapeAttr(pe.title)}"></div>`
-      : "";
-    const now = Date.now();
-    const peStart = pe.startAt ? Date.parse(pe.startAt) : NaN;
-    const peEnd = pe.endAt ? Date.parse(pe.endAt) : NaN;
-    const peStarted = !Number.isFinite(peStart) || now >= peStart;
-    const peEnded = Number.isFinite(peEnd) && now > peEnd;
-    const peStatus = peEnded ? "終了" : "開催中";
-    const peDateText = [pe.startAt ? `開始：${pe.startAt.replace("T", " ")}` : "", pe.endAt ? `終了：${pe.endAt.replace("T", " ")}` : ""].filter(Boolean).join(" / ");
+  if (detailOpen) {
+    const pe = personalEvents.find(item => String(item.id) === detail.id);
+    if (!pe) {
+      window.mobileEventDetail = null;
+      detailBox.style.display = "none";
+      listContainer.style.display = "block";
+    } else {
+      const parentEv = pe.parentEventId ? (currentScenario.events || []).find(e => e.id === pe.parentEventId) : null;
+      const parentLabel = parentEv ? parentEv.title : (pe.parentEventTitle || "");
+      const now = Date.now();
+      const start = pe.startAt ? Date.parse(pe.startAt) : NaN;
+      const end = pe.endAt ? Date.parse(pe.endAt) : NaN;
+      const ended = Number.isFinite(end) && now > end;
+      const dateText = [pe.startAt ? `開始：${pe.startAt.replace("T", " ")}` : "", pe.endAt ? `終了：${pe.endAt.replace("T", " ")}` : ""].filter(Boolean).join(" / ");
+      detailBox.innerHTML = `
+        <button type="button" class="btn btn-sub mobile-event-detail-back" onclick="backToMobileEventList()">← 一覧へ戻る</button>
+        <h3>${escapeHTML(formatText(pe.title || "無題の個人イベント"))}</h3>
+        <div><span class="event-status-badge ${ended ? "ended-ev" : "active-ev"}">${ended ? "終了" : "開催中"}</span> <span class="event-status-badge personal-ev">作成者：${escapeHTML(pe.creatorName || "不明")}</span></div>
+        ${parentLabel ? `<div class="hint" style="margin-top:8px;">連動イベント：${escapeHTML(parentLabel)}</div>` : ""}
+        ${dateText ? `<div class="hint" style="margin-top:6px;">${escapeHTML(dateText)}</div>` : ""}
+        ${pe.hashtag ? `<div class="hint" style="margin-top:6px;">指定タグ：${escapeHTML(pe.hashtag)}</div>` : ""}
+        ${pe.image ? `<div class="scene-image-box" style="margin-top:10px;"><img src="${escapeAttr(pe.image)}" alt="${escapeAttr(pe.title || "イベント画像")}"></div>` : ""}
+        <div class="scene-text" style="margin-top:10px;">${escapeHTML(formatText(pe.content || ""))}</div>
+        <div class="row" style="justify-content:flex-end; margin-top:14px;"><button type="button" class="btn btn-danger" onclick="deletePersonalEvent('${escapeAttr(pe.id)}')">この個人イベントを削除</button></div>
+      `;
+    }
+    return;
+  }
 
-    return `
-      <div class="event-card personal-ev-card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
-          <div>
-            <strong>${escapeHTML(formatText(pe.title))}</strong>
-            <span class="event-status-badge ${peEnded ? "ended-ev" : "active-ev"}">${peStatus}</span>
-            <span class="event-status-badge personal-ev">作成者：${escapeHTML(pe.creatorName)}</span>
-            ${parentLabel ? `<span class="event-status-badge parent-link-ev">${escapeHTML(parentLabel)}</span>` : ""}
-          </div>
-          <button type="button" class="btn btn-danger" style="padding:3px 9px; font-size:0.72rem;" onclick="deletePersonalEvent('${escapeAttr(pe.id)}')">削除</button>
-        </div>
-        ${peDateText ? `<div class="hint" style="margin-top:4px;">${escapeHTML(peDateText)}</div>` : ""}
-        ${pe.hashtag ? `<div class="hint" style="margin-top:4px;">指定タグ：${escapeHTML(pe.hashtag)}</div>` : ""}
-        ${imgHtml}
-        <div class="scene-text" style="margin-top:8px;">${escapeHTML(formatText(pe.content))}</div>
-      </div>
-    `;
-  }).join("");
+  if (visible.length === 0) {
+    listContainer.innerHTML = `<p class="hint" style="margin:4px 0 0;">${personalEvents.length === 0 ? "個人イベントはまだありません。「＋ 個人イベントを作成」または「他プレイヤーのイベントJSONを追加読込」から追加できます。" : "現在表示できる個人イベントはありません。終了済み・開始前も表示する場合はチェックをオンにしてください。"}</p>`;
+    return;
+  }
+  const list = document.createElement("div");
+  list.className = "mobile-event-list";
+  listContainer.innerHTML = "";
+  visible.forEach(pe => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "mobile-event-list-item";
+    button.textContent = pe.title || "無題の個人イベント";
+    button.onclick = () => openMobileEventDetail("personal", pe.id);
+    list.appendChild(button);
+  });
+  listContainer.appendChild(list);
 }
 
 // ==================== 用語集（ジャンルタブ・検索・作成者側編集＆別JSON管理） ====================
