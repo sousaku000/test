@@ -2242,6 +2242,85 @@
     .home-status-pill { max-width: 100%; white-space: normal; }
   }
 
+
+
+  /* ==========================================================
+     スマホ版 v2：ホワイト＆ラベンダーUI / 独立スライドパネル
+     既存のデータ処理・保存ロジックは変更しない。
+     ========================================================== */
+  @media (max-width: 600px) {
+    :root {
+      color-scheme: light;
+      --bg: #FAF8FC;
+      --panel: #FFFFFF;
+      --panel-light: #F1EAF8;
+      --text: #40394A;
+      --subtext: #81788D;
+      --accent: #A98BCB;
+      --accent-hover: #9273B8;
+      --border: #E7DFEF;
+      --danger: #C75C73;
+      --success: #648F7B;
+      --plaza: #9273B8;
+      --plaza-hover: #7E60A5;
+      --gold: #9476B2;
+    }
+    body { background:var(--bg); color:var(--text); }
+    .top-global-bar, #top-global-bar.mobile-top-nav { background:rgba(255,255,255,.97); box-shadow:0 8px 24px rgba(72,55,92,.12); }
+    .card, .dialogue-box, .exchange-editor, .exchange-list, .appearance-manager { background:#fff !important; border-color:var(--border) !important; color:var(--text); box-shadow:0 2px 12px rgba(91,70,115,.06); }
+    .mode-tab-btn, .subtab-btn, .btn-sub { background:#fff; color:#69577F; border-color:var(--border); }
+    .mode-tab-btn.active, .subtab-btn.active { background:#EDE4F6; color:#604879; border-color:#CBB7E0; }
+    .btn:not(.btn-sub):not(.btn-danger), .btn-plaza { background:var(--accent); border-color:var(--accent); color:#fff; }
+    input, select, textarea { background:#fff; color:var(--text); border-color:var(--border); }
+    .home-menu-btn, .entry-choice-card, .map-spot-btn, .exchange-list-item { background:#fff; border-color:var(--border); color:var(--text); }
+    .play-header, .now-status-bar { color:var(--text); }
+    .hint, .home-menu-desc { color:var(--subtext); }
+
+    /* 探索者情報・再開/開始操作をメニューとは別のスライドパネルに */
+    .mobile-explorer-drawer-toggle {
+      display:block; position:fixed; z-index:10022; top:max(54px, calc(env(safe-area-inset-top) + 48px)); right:10px;
+      border:1px solid #D8C8E8; border-radius:999px; padding:8px 13px; min-height:40px;
+      color:#624B7B; background:#F1EAF8; box-shadow:0 3px 12px rgba(72,55,92,.14); font-weight:700;
+    }
+    .mobile-explorer-drawer { position:fixed; z-index:10019; top:0; left:0; right:0; max-height:78dvh; overflow:auto;
+      padding: max(54px, calc(env(safe-area-inset-top) + 48px)) 14px 16px; background:rgba(255,255,255,.98);
+      border-bottom:1px solid var(--border); border-radius:0 0 18px 18px; box-shadow:0 12px 30px rgba(72,55,92,.18);
+      transform:translateY(-110%); transition:transform .24s ease; }
+    body.mobile-explorer-drawer-open .mobile-explorer-drawer { transform:translateY(0); }
+    body.mobile-explorer-drawer-open .mobile-explorer-drawer-toggle { top:auto; bottom:12px; right:12px; z-index:10023; }
+    .mobile-explorer-drawer-toggle { display:none; }
+    #play-stage-game .mobile-explorer-drawer-toggle { display:block; }
+    #play-stage-game .mobile-explorer-drawer .play-header { display:flex; flex-wrap:wrap; gap:8px; }
+    #play-stage-game .mobile-explorer-drawer .row { flex-wrap:wrap; }
+
+    /* 記録はメインストーリーだけで右下に表示 */
+    #play-log-drawer { position:fixed !important; z-index:10030; right:10px; bottom:max(12px, env(safe-area-inset-bottom)); left:auto; top:auto; width:auto; max-height:none; transform:none !important; filter:none; }
+    #play-log-drawer .play-log-tab { position:relative; display:none; min-height:44px; width:auto; writing-mode:horizontal-tb; border:1px solid #9273B8; border-radius:999px; background:#9273B8; color:#fff; box-shadow:0 4px 14px rgba(72,55,92,.2); }
+    body.mobile-show-play-log #play-log-drawer .play-log-tab { display:flex; margin-left:auto; }
+    #play-log-drawer .play-log-panel { display:none; position:fixed; right:10px; bottom:66px; left:10px; width:auto; max-height:72dvh; overflow:auto; background:#fff; color:var(--text); border:1px solid var(--border); border-radius:16px; box-shadow:0 8px 28px rgba(72,55,92,.2); }
+    #play-log-drawer.is-open .play-log-panel { display:block; }
+    body:not(.mobile-show-play-log) #play-log-drawer { display:none !important; }
+
+    /* マップ：初期表示はエリア一覧のみ。選択後に詳細を表示 */
+    #panel-map #map-detail-box { display:none !important; }
+    #panel-map #map-detail-box.mobile-area-open { display:block !important; }
+    #panel-map .map-grid { grid-template-columns:1fr; }
+    #panel-map .map-spot-btn { text-align:left; border-radius:12px; padding:13px; }
+
+    /* 交流：選択した交流はチャットを広く表示。編集メタ情報は折りたたみ可能 */
+    #panel-exchange .exchange-layout { display:block; }
+    #panel-exchange:has(.exchange-editor h3) .exchange-list { display:none; }
+    #panel-exchange:has(.exchange-editor h3) .exchange-editor { width:100%; max-width:none; min-height:65dvh; padding:10px; }
+    #panel-exchange .exchange-chat { max-height:none; min-height:48dvh; overflow:auto; }
+    #panel-exchange .exchange-editor .mobile-exchange-meta-toggle { width:100%; margin:8px 0; background:#F1EAF8; color:#624B7B; border:1px solid #D8C8E8; border-radius:10px; padding:9px; }
+    #panel-exchange .exchange-editor .exchange-edit-panel.mobile-meta-collapsed { display:none; }
+
+    /* キャラ設定：青文字の見出し単位で折りたたみタブ化 */
+    #chara-content-wrapper .mobile-chara-section-toggle { display:block; width:100%; text-align:left; margin:10px 0 0; padding:12px 14px; border:1px solid #DCCFEA; border-radius:11px; background:#F1EAF8; color:#624B7B; font-weight:700; }
+    #chara-content-wrapper .mobile-chara-section { padding:10px 4px 14px; border-bottom:1px solid var(--border); }
+    #chara-content-wrapper > h2 { color:#604879; }
+  }
+
 </style>
 </head>
 <body>
@@ -2519,6 +2598,8 @@
       <!-- 1D. 本編プレイ画面 -->
       <div id="play-stage-game" class="play-stage-panel">
         <div class="card">
+          <button type="button" id="mobile-explorer-drawer-toggle" class="mobile-explorer-drawer-toggle" onclick="toggleMobileExplorerDrawer()" aria-expanded="false">探索者メニュー</button>
+          <div id="mobile-explorer-drawer" class="mobile-explorer-drawer">
           <div class="play-header">
             <span>探索者：<strong id="hud-chara-name">アレン</strong>（一人称：<span id="hud-first-person">俺</span>）</span>
             <span id="hud-stats">筋力:5 / 知力:5 / 運:5</span>
@@ -2557,6 +2638,7 @@
               <button type="button" class="btn btn-sub" style="padding:5px 10px; font-size:0.78rem;" onclick="setPlayStage('entry')">最初から／つづきから選択へ</button>
             </div>
           </div>
+          </div><!-- /mobile-explorer-drawer -->
 
           <aside id="play-log-drawer" class="play-log-drawer" aria-label="プレイ記録パネル">
             <section class="play-log-panel">
@@ -3902,6 +3984,7 @@ let activeEditorSubtab = "basic";
 let activeEditorChapterId = currentScenario.chapters[0].id;
 let selectedMapSpotIdx = 0;
 let selectedMapTargetKey = "";
+let mobileMapAreaOpened = false;
 
 const guestAssignedSpotMap = new Map();
 const npcAssignedSpotMap = new Map();
@@ -5389,6 +5472,7 @@ function switchTab(tabName) {
     return;
   }
   activeTabName = tabName;
+  document.body.classList.toggle("mobile-show-play-log", tabName === "play" && activePlayStage === "game" && activePlaySubtab === "story");
   const topBar = document.getElementById("top-global-bar");
   const playSubnav = document.getElementById("play-top-subnav");
   const isViewLocked = !!(currentScenario && currentScenario.lock && currentScenario.lock.viewLocked);
@@ -5425,6 +5509,7 @@ function switchTab(tabName) {
     renderExpressionGrid();
     renderExportProfileEditor();
     updateStatTotalIndicator();
+    initMobileCharaSections();
   }
   if (tabName === "editor") renderEditor();
 
@@ -5517,7 +5602,8 @@ function openSavedCharacterSelect() {
 
 function setPlayStage(stageName) {
   activePlayStage = stageName;
-  if (stageName !== "game") document.body.classList.remove("mobile-story-fullscreen");
+  document.body.classList.toggle("mobile-show-play-log", stageName === "game" && activeTabName === "play" && activePlaySubtab === "story");
+  if (stageName !== "game") { document.body.classList.remove("mobile-story-fullscreen"); document.body.classList.remove("mobile-explorer-drawer-open"); }
   ["entry", "create-chara", "select-chara", "game"].forEach(st => {
     const el = document.getElementById("play-stage-" + st);
     if (el) el.classList.toggle("active", st === stageName);
@@ -5551,6 +5637,7 @@ function setPlayStage(stageName) {
 function switchPlaySubtab(subName) {
   closeMobileTopNav();
   activePlaySubtab = subName;
+  document.body.classList.toggle("mobile-show-play-log", activeTabName === "play" && activePlayStage === "game" && subName === "story");
   if (subName !== "story") document.body.classList.remove("mobile-story-fullscreen");
   ["detail", "story", "map", "event", "glossary", "qa", "relation", "exchange"].forEach(k => {
     const btn = document.getElementById("subtab-" + k);
@@ -5564,7 +5651,7 @@ function switchPlaySubtab(subName) {
     if (isStoryReviewMode) renderStoryReviewEntry();
     else { autoRouteTriggeredInCycle.clear(); renderScene(); }
   }
-  if (subName === "map") renderMapTab();
+  if (subName === "map") { mobileMapAreaOpened = false; renderMapTab(); }
   if (subName === "event") renderEventTab();
   if (subName === "glossary") renderGlossaryTab();
   if (subName === "qa") renderQATab();
@@ -7267,6 +7354,15 @@ function renderStoryTextLog() {
   if (bar && !isStoryReviewMode) renderChapterStartBar(null);
 }
 
+function toggleMobileExplorerDrawer() {
+  const open = document.body.classList.toggle("mobile-explorer-drawer-open");
+  const button = document.getElementById("mobile-explorer-drawer-toggle");
+  if (button) {
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+    button.textContent = open ? "探索者メニューを閉じる" : "探索者メニュー";
+  }
+}
+
 function togglePlayLogDrawer() {
   const drawer = document.getElementById("play-log-drawer");
   if (drawer) drawer.classList.toggle("is-open");
@@ -8334,12 +8430,15 @@ function renderMapTab() {
     btn.onclick = () => {
       selectedMapSpotIdx = idx;
       selectedMapTargetKey = "";
+      mobileMapAreaOpened = true;
       renderMapTab();
     };
     grid.appendChild(btn);
   });
 
   const curSpot = spots[selectedMapSpotIdx];
+  const mapDetailBox = document.getElementById("map-detail-box");
+  if (mapDetailBox) mapDetailBox.classList.toggle("mobile-area-open", mobileMapAreaOpened);
   document.getElementById("map-detail-name").textContent = formatText(curSpot.name);
   document.getElementById("map-detail-desc").textContent = formatText(curSpot.description || "");
 
@@ -12311,6 +12410,13 @@ function renderExchangeEditor(scrollBottom){
  const meta=editing?`<div class="exchange-edit-panel"><label>交流名<input class="exchange-select" value="${escapeAttr(r.name)}" onchange="updateExchangeName('${escapeAttr(r.id)}',this.value)"></label><div class="exchange-meta" style="margin:8px 0"><div><label>関連シーン</label><select class="exchange-select" onchange="updateExchangeMeta('sceneIds',this.value?[this.value]:[])" ><option value="">未設定</option>${sceneOptions}</select></div><div><label>関連エリア</label><select class="exchange-select" onchange="exchangeChooseArea(this.value)"><option value="">未設定</option>${areaOptions}<option value="__free__" ${areaFree?'selected':''}>自由入力</option></select><div id="exchange-free-area-wrap" style="margin-top:6px;${areaFree?'':'display:none'}"><input class="exchange-select" id="exchange-free-area" placeholder="エリア名を入力" value="${escapeAttr(areaFree?oldArea:"")}" onchange="updateExchangeMeta('areas',this.value?[this.value]:[])"></div></div></div><div><strong>参加キャラクター</strong><div>${participants||'<span class="hint">参加キャラクター未登録</span>'}</div><div class="row" style="gap:6px;align-items:center;margin-top:6px"><select class="exchange-select" style="max-width:260px" id="exchange-add-participant"><option value="">追加するキャラクターを選択</option>${exchangeAllCharacters().filter(c=>!(r.participants||[]).some(p=>String(p.id)===c.id)).map(c=>`<option value="${escapeAttr(c.id)}">${escapeHTML(c.name)}</option>`).join("")}</select><button type="button" class="btn btn-sub" onclick="exchangeAddParticipant(document.getElementById('exchange-add-participant').value)">追加</button></div></div><div class="exchange-meta"><div><label>交流メモ</label><textarea placeholder="交流の記録や補足メモ" onchange="updateExchangeMeta('memo',this.value)">${escapeHTML(r.memo||'')}</textarea></div><div><label>キャラクター間の関係性メモ</label><textarea placeholder="関係性を自由に記録" onchange="updateExchangeMeta('relations',this.value)">${escapeHTML(r.relations||'')}</textarea></div></div><label>文字サイズ <input type="range" min="12" max="22" value="${exchangeFontSize}" oninput="exchangeFontSize=Number(this.value);document.querySelectorAll('.exchange-bubble textarea').forEach(x=>x.style.fontSize=exchangeFontSize+'px')" style="width:140px;vertical-align:middle"></label></div>`:`<div class="exchange-list-meta" style="margin:10px 0">参加キャラ：${escapeHTML((r.participants||[]).map(p=>exchangeCharacter(p.id,p.name).name).join("、")||"未登録")}<br>シーン：${escapeHTML((selectedSceneId?exchangeSceneName(selectedSceneId):"")||"未設定")}<br>エリア：${escapeHTML((Array.isArray(r.areas)?r.areas:(r.area?[r.area]:[])).join("、")||"未設定")}</div>`;
  editor.innerHTML=`${header}${meta}<div class="exchange-chat" id="exchange-chat">${messages||'<div class="exchange-empty">まだ会話がありません。</div>'}</div>${editing?`<div class="exchange-compose"><div class="row"><button type="button" class="btn btn-plaza" onclick="exchangeAddMessage('speech')">＋ キャラのセリフ</button><button type="button" class="btn btn-sub" onclick="exchangeAddMessage('narration')">＋ 地の文</button></div></div>`:""}${!editing&& (r.memo||r.relations)?`<div class="exchange-meta" style="margin-top:12px">${r.memo?`<div><strong>交流メモ</strong><div class="exchange-read-text">${escapeHTML(r.memo)}</div></div>`:""}${r.relations?`<div><strong>関係性メモ</strong><div class="exchange-read-text">${escapeHTML(r.relations)}</div></div>`:""}</div>`:""}`;
  editor.querySelectorAll('textarea[rows="1"]').forEach(el=>{el.style.height="auto";el.style.height=el.scrollHeight+"px";});
+ const exchangeMetaPanel = editor.querySelector(".exchange-edit-panel");
+ if (exchangeMetaPanel && window.matchMedia && window.matchMedia("(max-width: 600px)").matches && !editor.querySelector(".mobile-exchange-meta-toggle")) {
+   const metaToggle = document.createElement("button"); metaToggle.type = "button"; metaToggle.className = "mobile-exchange-meta-toggle";
+   metaToggle.textContent = "交流設定を表示"; exchangeMetaPanel.classList.add("mobile-meta-collapsed");
+   metaToggle.onclick = () => { const collapsed = exchangeMetaPanel.classList.toggle("mobile-meta-collapsed"); metaToggle.textContent = collapsed ? "交流設定を表示" : "交流設定を閉じる"; };
+   editor.insertBefore(metaToggle, exchangeMetaPanel);
+ }
  positionExchangeLookPicker();
  if(scrollBottom){const chat=document.getElementById("exchange-chat");if(chat)chat.scrollTop=chat.scrollHeight;}
 }
@@ -12323,6 +12429,35 @@ function exportActiveExchange(){const r=exchangeCurrent();if(!r)return;const pay
 function downloadExchangeFile(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,"_");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function importExchangeJSON(event){const file=event.target.files&&event.target.files[0];event.target.value="";if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||""));const raw=data.exchange||data;if(!raw||typeof raw!=="object"||!Array.isArray(raw.messages))throw new Error("交流JSONの形式が正しくありません。");const name=String(raw.name||"").trim();if(!name)throw new Error("交流名がありません。");const existing=exchangeRecords.find(x=>String(x.name).trim()===name);let imported=JSON.parse(JSON.stringify(raw));imported.id=existing?existing.id:exchangeId();imported.name=name;imported.participants=Array.isArray(imported.participants)?imported.participants:[];imported.messages=imported.messages.map(m=>({id:String(m.id||exchangeId()),type:m.type==="narration"?"narration":"speech",characterId:String(m.characterId||""),characterName:String(m.characterName||"未登録キャラクター"),text:String(m.text||""),expression:String(m.expression||"normal"),appearanceId:String(m.appearanceId||"")}));imported.updatedAt=new Date().toISOString();if(existing){if(!confirm(`「${name}」はすでにあります。上書きしますか？`))return;exchangeRecords=exchangeRecords.map(x=>x.id===existing.id?imported:x);}else{imported.order=Date.now();exchangeRecords.push(imported);}activeExchangeId=imported.id;exchangeViewMode="view";saveExchangeRecords();renderExchangeTab();alert("交流を読み込みました。キャラクターは必要に応じて参加者一覧から手動で紐付けてください。");}catch(err){alert(err.message||"交流JSONを読み込めませんでした。");}};reader.readAsText(file);}
 function toggleSceneLinePaletteDrawer(){const p=document.querySelector(".scene-line-palette");if(p)p.classList.toggle("is-mobile-open");}
+function initMobileCharaSections() {
+  if (!window.matchMedia || !window.matchMedia("(max-width: 600px)").matches) return;
+  const root = document.getElementById("chara-content-wrapper");
+  if (!root || root.dataset.mobileSectionsReady === "1") return;
+  root.dataset.mobileSectionsReady = "1";
+  const headings = Array.from(root.querySelectorAll(":scope > h3"));
+  headings.forEach((heading, index) => {
+    const panel = document.createElement("div");
+    panel.className = "mobile-chara-section";
+    panel.id = `mobile-chara-section-${index}`;
+    let node = heading.nextSibling;
+    while (node && !(node.nodeType === 1 && node.tagName === "H3")) {
+      const next = node.nextSibling; panel.appendChild(node); node = next;
+    }
+    const toggle = document.createElement("button");
+    toggle.type = "button"; toggle.className = "mobile-chara-section-toggle";
+    toggle.textContent = `＋ ${heading.textContent.trim()}`;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.onclick = () => {
+      const opening = panel.hidden; panel.hidden = !opening;
+      toggle.textContent = `${opening ? "−" : "＋"} ${heading.textContent.trim()}`;
+      toggle.setAttribute("aria-expanded", opening ? "true" : "false");
+    };
+    heading.replaceWith(toggle);
+    panel.hidden = true;
+    toggle.after(panel);
+  });
+}
+
 function initExchangeFeature(){
  loadExchangeRecords();
  const sampleMarker=exchangeStorageKey()+"_sample_seeded";
