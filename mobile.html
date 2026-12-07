@@ -2043,11 +2043,13 @@
   @media (max-width: 1200px), (pointer: coarse) {
     #story-fullscreen-toggle {
       display: inline-flex;
-      align-self: flex-end;
+      position: fixed;
+      top: max(58px, calc(env(safe-area-inset-top) + 50px));
+      right: max(10px, env(safe-area-inset-right));
       align-items: center;
       justify-content: center;
       min-height: 36px;
-      margin: 0 0 6px auto;
+      margin: 0;
       padding: 7px 12px;
       border: 1px solid var(--accent);
       border-radius: 9px;
@@ -2327,28 +2329,8 @@
     #play-log-drawer.is-open .play-log-panel { display:block; }
     body:not(.mobile-show-play-log) #play-log-drawer { display:none !important; }
 
-    /* 探索者情報は画面左側に重ねて常時表示。メイン画面の幅は変更しない */
-    #play-stage-game .mobile-explorer-drawer-toggle { display:none !important; }
-    #play-stage-game .mobile-explorer-drawer {
-      position:fixed !important;
-      z-index:10020 !important;
-      top: max(58px, calc(env(safe-area-inset-top) + 50px)) !important;
-      right:auto !important;
-      bottom:auto !important;
-      left:8px !important;
-      width:min(280px, 72vw) !important;
-      max-width:calc(100vw - 16px) !important;
-      max-height:calc(100dvh - 76px - env(safe-area-inset-bottom)) !important;
-      overflow:auto !important;
-      box-sizing:border-box !important;
-      padding:10px !important;
-      border:1px solid var(--border) !important;
-      border-radius:12px !important;
-      background:rgba(255,255,255,.97) !important;
-      box-shadow:0 4px 18px rgba(0,0,0,.18) !important;
-      transform:none !important;
-      transition:none !important;
-    }
+    /* 探索者メニューはタブ操作で開閉する */
+    #play-stage-game .mobile-explorer-drawer-toggle { display:block !important; }
     #play-stage-game .mobile-explorer-drawer .play-header,
     #play-stage-game .mobile-explorer-drawer .row { flex-wrap:wrap; }
 
