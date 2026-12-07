@@ -1618,20 +1618,24 @@
   @media (max-width:1079px), (pointer:coarse) {
     #edpanel-story .story-editor-workspace { display:flex; flex-direction:column; gap:10px; }
     /* 階層一覧は画面内の通常フローで開くアコーディオン */
+    /* 階層一覧はメニュータブと反対側（左上）に固定し、直下へ展開 */
     #edpanel-story .story-editor-left-pane {
-      display:flex; flex-direction:column; position:relative; z-index:10040;
-      left:auto; top:auto; width:100%; height:auto; max-height:none; overflow:visible;
-      padding:0; margin:0; transform:none; filter:drop-shadow(0 5px 14px rgba(0,0,0,.24));
+      display:flex; flex-direction:column; position:fixed; z-index:10070;
+      left:max(10px, env(safe-area-inset-left)); top:max(52px, calc(env(safe-area-inset-top) + 48px));
+      width:112px; height:auto; max-height:calc(100dvh - 70px); overflow:visible;
+      padding:0; margin:0; transform:none; filter:drop-shadow(0 5px 14px rgba(0,0,0,.32));
     }
+    #edpanel-story .story-editor-left-pane.is-open { width:min(92vw, 370px); }
+    body.mobile-nav-open #edpanel-story .story-editor-left-pane { visibility:hidden; pointer-events:none; }
     .story-editor-drawer-tab {
-      display:flex; position:relative; inset:auto; width:100%; height:auto; min-height:44px;
+      display:flex; position:relative; inset:auto; width:100%; height:40px; min-height:40px;
       box-sizing:border-box; padding:9px 12px; align-items:center; justify-content:space-between;
-      writing-mode:horizontal-tb; border:1px solid #7040b5; border-radius:10px;
-      background:var(--panel); color:var(--text); font-weight:800; font-size:.88rem;
+      writing-mode:horizontal-tb; border:1px solid #8954d0; border-radius:10px;
+      background:#35165f; color:#fff; font-weight:800; font-size:.88rem;
       cursor:pointer; white-space:nowrap; box-shadow:none;
     }
     .story-editor-drawer-tab:after { content:'＋'; margin-left:10px; }
-    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab,
+    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab { border-radius:10px 10px 0 0; }
     #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content,
     #edpanel-story #scene-group-toolbar.is-open > .story-group-drawer-tab,
     #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content {
@@ -1647,25 +1651,27 @@
     #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content { display:block; }
     #edpanel-story .story-editor-left-pane .scene-tree-box { margin:0; padding:8px; }
     #edpanel-story #scene-group-toolbar {
-      display:flex; flex-direction:column; position:relative; z-index:2; inset:auto;
+      display:none; flex-direction:column; position:relative; z-index:2; inset:auto;
       width:100%; height:auto; overflow:visible; margin:8px 0 0; padding:0;
       border:0; background:transparent;
     }
+    #edpanel-story .story-editor-left-pane.is-open #scene-group-toolbar { display:flex; }
     .story-group-drawer-tab {
       display:flex; position:relative; inset:auto; width:100%; max-width:none; min-height:42px;
       padding:8px 12px; align-items:center; justify-content:space-between;
       writing-mode:horizontal-tb; border:1px solid #7040b5; border-radius:9px;
-      background:var(--panel); color:var(--text); font-weight:800; font-size:.82rem;
+      background:#35165f; border-color:#8954d0; color:#fff; font-weight:800; font-size:.82rem;
       cursor:pointer; white-space:nowrap; box-shadow:none;
     }
     .story-group-drawer-tab:after { content:'＋'; margin-left:10px; }
     #edpanel-story #scene-group-toolbar .story-group-drawer-content {
       display:none; position:relative; width:100%; height:auto; max-height:50vh; overflow:auto;
       padding:10px; border:1px solid #8954d0; border-top:0;
-      border-radius:0 0 10px 10px; background:#281344; box-shadow:none;
+      border-radius:0 0 10px 10px; background:#281344; color:#fff; box-shadow:none;
     }
     #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content { display:block; }
     #edpanel-story .story-editor-right-pane { min-width:0; padding-bottom:116px; }
+    #edpanel-story .story-editor-right-pane.is-visual-mode { padding-bottom:0; }
   }
   @media (max-width:600px), (pointer:coarse) {
     #edpanel-story .scene-tree-drawer-actions { align-items:stretch; }
@@ -1709,8 +1715,8 @@
   .cond-sub-box {
     margin-top: 8px;
     padding: 8px;
-    background: rgba(22, 24, 34, 0.6);
-    border: 1px dashed rgba(59, 156, 130, 0.5);
+    background: rgba(213, 163, 75, 0.085);
+    border: 1px dashed rgba(213, 163, 75, 0.5);
     border-radius: 6px;
   }
   .editor-scene-thumb {
@@ -1745,8 +1751,8 @@
     border-top: 1px dashed var(--border);
   }
   .line-choice-block {
-    background: rgba(22, 24, 34, 0.65);
-    border: 1px solid rgba(108, 140, 255, 0.45);
+    background: rgba(213, 163, 75, 0.085);
+    border: 1px solid rgba(213, 163, 75, 0.5);
     border-radius: 8px;
     padding: 8px;
     margin-top: 8px;
@@ -1955,6 +1961,11 @@
   .scene-visual-control-grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .scene-visual-control-grid label { margin-top:0; font-size:.76rem; }
   .scene-visual-control-grid input,.scene-visual-control-grid select { min-width:0; padding:7px 6px; font-size:.84rem; }
+  .scene-visual-adjustments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:center; }
+  .scene-visual-adjust-row { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; padding:4px 0; border:0; white-space:nowrap; }
+  .scene-visual-adjust-label { min-width:0; font-size:.78rem; font-weight:700; }
+  .scene-visual-adjust-buttons { display:flex; align-items:center; gap:3px; flex:0 0 auto; }
+  .scene-visual-adjust-buttons .btn { min-width:28px; min-height:34px; padding:4px 6px; font-size:1rem; line-height:1; }
   .scene-visual-line-list-wrap { display:none; margin-top:10px; padding:10px; border:1px solid var(--border); border-radius:10px; background:rgba(16,18,28,.45); }
   .scene-visual-line-list-wrap.is-open { display:block; }
   .scene-visual-line-list-wrap > strong { display:block; margin-bottom:7px; }
@@ -2124,9 +2135,11 @@
   @media(max-width:600px), (pointer: coarse) {
     /* 行パレットは下部編集バーから開くアコーディオンとして表示 */
     .scene-line-palette {
-      display:none; position:relative; z-index:10030; inset:auto; width:100%; max-height:48vh;
-      overflow:auto; margin:10px 0; padding:12px; border-radius:10px;
-      box-shadow:0 5px 18px rgba(0,0,0,.28); transform:none; transition:none;
+      display:none; position:fixed; z-index:10035;
+      left:8px; right:8px; bottom:calc(max(8px, env(safe-area-inset-bottom)) + 56px);
+      box-sizing:border-box; width:auto; max-height:48dvh; overflow:auto;
+      margin:0; padding:12px; border-radius:10px;
+      box-shadow:0 5px 18px rgba(0,0,0,.38); transform:none; transition:none;
       background:#281344; border:1px solid #8954d0;
     }
     #edpanel-story.mobile-row-palette-open .scene-line-palette { display:block; }
@@ -2183,6 +2196,7 @@
     #top-global-bar.mobile-top-nav .play-top-subnav { gap:6px; }
     #top-global-bar.mobile-top-nav .mode-tab-btn,
     #top-global-bar.mobile-top-nav .subtab-btn { flex:1 1 auto; min-width:calc(50% - 6px); }
+    body.mobile-story-hierarchy-open #mobile-top-nav-toggle { display:none !important; }
   }
 
   /* スマホでボタン操作したとき、ストーリープレビューだけを全画面表示 */
@@ -2326,6 +2340,28 @@
     main { width: 100%; max-width: 100%; padding-left: 8px; padding-right: 8px; }
     .card { margin-bottom: 10px; }
 
+    /* 章を選択してシーン編集に入った後は、編集画面上部の案内文を隠す。
+       visibility:hidden で元の高さを維持し、階層一覧タブの下に余白を残す。 */
+    body.mobile-editor-chapter-selected #editor-content-wrapper > .row:first-child,
+    body.mobile-editor-chapter-selected #editor-content-wrapper > p.hint {
+      visibility: hidden;
+    }
+
+    /* 分岐選択肢：背景と文字色を明示して黒つぶれを防ぐ。 */
+    #stage-choices .choice-btn {
+      background: #F1EAF8 !important;
+      color: #40394A !important;
+      border-color: #A98BCB;
+    }
+    #stage-choices .choice-btn:hover,
+    #stage-choices .choice-btn:focus-visible {
+      background: #9273B8 !important;
+      color: #FFFFFF !important;
+    }
+    #stage-choices .choice-cond { color: #665C73; }
+    #stage-choices .choice-btn:hover .choice-cond,
+    #stage-choices .choice-btn:focus-visible .choice-cond { color: #FFFFFF; }
+
     /* 上部ナビは既存の開閉ボタンから操作。タブは押しやすく配置。 */
     #top-global-bar.mobile-top-nav {
       padding-left: 10px;
@@ -2353,7 +2389,7 @@
     }
     /* シナリオ編集メニューは縦並びリスト */
     #top-global-bar.mobile-top-nav .editor-top-subnav {
-      display: grid !important;
+      display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 7px;
       overflow: visible;
@@ -3070,7 +3106,7 @@
         <button type="button" class="mode-tab-btn" id="modebtn-home" onclick="switchTab('home')">トップ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-play" onclick="switchTab('play')">1. プレイ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-chara" onclick="switchTab('chara')">2. キャラ設定</button>
-        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">メニュー</button>
+        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">3.シナリオ編集</button>
       </div>
     </div>
 
@@ -4000,7 +4036,7 @@
             </aside>
             <div class="story-editor-right-pane">
               <div id="editor-scenes-container" style="margin-top:10px;"></div>
-              <button type="button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
+              <button type="button" id="editor-add-scene-button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
             </div>
           </div>
           </section>
@@ -4072,7 +4108,7 @@
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn col" onclick="applyEditorToPlay()">テストプレイする</button>
           <button type="button" class="btn col" onclick="exportScenarioJSON()">シナリオJSON書き出し</button>
-          <button type="button" class="btn btn-sub col" onclick="exportScenarioJSON('distribution')">配布用コピーを書き出す</button>
+          <button type="button" id="editor-distribution-export-button" class="btn btn-sub col" onclick="exportScenarioJSON('distribution')">配布用コピーを書き出す</button>
         </div>
       </fieldset>
     </div>
@@ -6225,7 +6261,9 @@ function syncMobileTopNavToggle() {
   const visible = isMobileStoryLayout() && getComputedStyle(bar).display !== "none" && !document.body.classList.contains("mobile-story-fullscreen");
   document.body.classList.toggle("mobile-nav-toggle-visible", visible);
   toggle.style.display = visible ? "block" : "none";
-  toggle.setAttribute("aria-expanded", bar.classList.contains("mobile-nav-open") ? "true" : "false");
+  const menuOpen = bar.classList.contains("mobile-nav-open");
+  document.body.classList.toggle("mobile-nav-open", menuOpen);
+  toggle.setAttribute("aria-expanded", menuOpen ? "true" : "false");
   syncStoryFullscreenButtonVisibility();
 }
 function syncStoryFullscreenButtonVisibility() {
@@ -6276,7 +6314,11 @@ function switchTab(tabName) {
       playSubnav.style.display = (tabName === "play" && activePlayStage === "game" && !isViewLocked) ? "flex" : "none";
     }
     const editorSubnav = document.getElementById("editor-top-subnav");
-    if (editorSubnav) editorSubnav.style.display = (tabName === "editor" && !isViewLocked) ? "flex" : "none";
+    if (editorSubnav) {
+      const editorMenuVisible = tabName === "editor" && !isViewLocked;
+      const mobileMenuLayout = window.matchMedia && window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
+      editorSubnav.style.display = editorMenuVisible ? (mobileMenuLayout ? "grid" : "flex") : "none";
+    }
   }
 
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -6453,6 +6495,7 @@ function switchEditorSubtab(subName) {
   const groupDrawer = document.getElementById("scene-group-toolbar");
   if (hierarchyDrawer) hierarchyDrawer.classList.remove("is-open");
   if (groupDrawer) groupDrawer.classList.remove("is-open");
+  document.body.classList.remove("mobile-story-hierarchy-open");
   renderScenarioMemoPanel();
   ["basic", "npc", "map", "story", "event", "glossary", "qa"].forEach(k => {
     const btn = document.getElementById("edtab-" + k);
@@ -10447,6 +10490,7 @@ function renderEditorChaptersSelect() {
 }
 
 function showEditorChapterList() {
+  document.body.classList.remove("mobile-editor-chapter-selected");
   const listView = document.getElementById("editor-chapter-list-view");
   const editView = document.getElementById("editor-chapter-edit-view");
   if (listView) listView.style.display = "block";
@@ -10455,10 +10499,12 @@ function showEditorChapterList() {
   const groups = document.getElementById("scene-group-toolbar");
   if (hierarchy) hierarchy.classList.remove("is-open");
   if (groups) groups.classList.remove("is-open");
+  document.body.classList.remove("mobile-story-hierarchy-open");
   renderEditorChaptersSelect();
 }
 
 function showEditorChapterEdit() {
+  document.body.classList.add("mobile-editor-chapter-selected");
   const listView = document.getElementById("editor-chapter-list-view");
   const editView = document.getElementById("editor-chapter-edit-view");
   if (listView) listView.style.display = "none";
@@ -11774,6 +11820,8 @@ function toggleStoryEditorDrawer(which) {
   target.classList.toggle("is-open", willOpen);
   if (which === "hierarchy" && !willOpen && groups) groups.classList.remove("is-open");
   if (which === "groups" && willOpen && hierarchy) hierarchy.classList.add("is-open");
+  const hierarchyOpen = !!(hierarchy && hierarchy.classList.contains("is-open"));
+  document.body.classList.toggle("mobile-story-hierarchy-open", hierarchyOpen);
   document.querySelectorAll(".story-editor-drawer-tab,.story-group-drawer-tab").forEach(btn => {
     btn.setAttribute("aria-expanded", btn.parentElement && btn.parentElement.classList.contains("is-open") ? "true" : "false");
   });
@@ -11833,6 +11881,20 @@ function toggleNPCLineVisualOverride(sceneIdx, lineIdx, enabled) {
   line.visualOverride = !!enabled;
   renderEditorScenes();
   scheduleEditorDraftSave();
+}
+
+function adjustVisualLineSetting(sceneIdx, lineIdx, prop, delta) {
+  const scene = currentScenario.scenes[sceneIdx];
+  const line = scene && Array.isArray(scene.lines) ? scene.lines[lineIdx] : null;
+  const npc = line && line.type === "npc" ? getNPCById(line.npcId) : null;
+  if (!line || !npc) return;
+  const target = line.visualOverride ? line : npc;
+  const limits = { visualX: [-45, 45], visualY: [-25, 35], visualScale: [50, 160] };
+  if (!limits[prop]) return;
+  const current = prop === "visualX" ? Number(target.visualPosX ?? target.visualX) || 0
+    : prop === "visualY" ? Number(target.visualPosY ?? target.visualY) || 0
+    : Number(target.visualScale) || 100;
+  updateVisualLineSetting(sceneIdx, lineIdx, prop, current + Number(delta || 0));
 }
 
 function updateVisualLineSetting(sceneIdx, lineIdx, prop, value, rerender = true) {
@@ -11932,10 +11994,28 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
   ` : `<div class="hint">この行はNPCセリフではありません。NPCセリフを選択すると立ち絵を設定できます。</div>`;
   const visualNpcPlacementSettings = npc ? `
     <label style="display:flex;align-items:center;gap:6px;margin:0 0 8px;"><input type="checkbox" ${ln && ln.visualOverride ? "checked" : ""} onchange="toggleNPCLineVisualOverride(${globalIdx}, ${lineIdx}, this.checked)">このセリフだけ個別設定する</label>
-    <div class="scene-visual-control-grid three">
-      <div><label>左右位置（%）</label><input type="number" min="-45" max="45" step="1" value="${visualX}" onchange="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', this.value)"></div>
-      <div><label>上下位置（%）</label><input type="number" min="-25" max="35" step="1" value="${visualY}" onchange="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', this.value)"></div>
-      <div><label>表示サイズ（%）</label><input type="number" inputmode="numeric" min="50" max="160" step="1" value="${visualScale}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', this.value, false)" onblur="renderEditorScenes()"></div>
+    <div class="scene-visual-adjustments">
+      <div class="scene-visual-adjust-row">
+        <span class="scene-visual-adjust-label">左右</span>
+        <div class="scene-visual-adjust-buttons">
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を左へ10%移動" title="左へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', -10)">−</button>
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を右へ10%移動" title="右へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', 10)">＋</button>
+        </div>
+      </div>
+      <div class="scene-visual-adjust-row">
+        <span class="scene-visual-adjust-label">上下</span>
+        <div class="scene-visual-adjust-buttons">
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を下へ10%移動" title="下へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', -10)">−</button>
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を上へ10%移動" title="上へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', 10)">＋</button>
+        </div>
+      </div>
+      <div class="scene-visual-adjust-row">
+        <span class="scene-visual-adjust-label">サイズ</span>
+        <div class="scene-visual-adjust-buttons">
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を10%縮小" title="10%縮小" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', -10)">−</button>
+          <button type="button" class="btn btn-sub" aria-label="立ち絵を10%拡大" title="10%拡大" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', 10)">＋</button>
+        </div>
+      </div>
     </div>
     <button type="button" class="btn btn-sub" style="margin-top:8px;" onclick="resetNPCVisualPosition(${globalIdx}, ${lineIdx})">立ち絵の位置・サイズをリセット</button>
     <div class="hint">通常はNPC共通の位置・サイズが全セリフ・全表情に反映されます。個別設定をオンにした場合だけ、このセリフ専用の設定になります。</div>
@@ -12325,6 +12405,14 @@ function renderEditorScenes() {
           posInChap
         ));
   container.innerHTML = currentSceneStatus + modeToolbar + sceneEditorHtml;
+  // ビジュアル編集時は、章へのシーン追加と配布用書き出しを画面から隠す。
+  const isVisualMode = editorSceneEditMode === "visual";
+  const addSceneButton = document.getElementById("editor-add-scene-button");
+  const distributionButton = document.getElementById("editor-distribution-export-button");
+  const storyRightPane = container.closest(".story-editor-right-pane");
+  if (addSceneButton) addSceneButton.style.display = isVisualMode ? "none" : "";
+  if (distributionButton) distributionButton.style.display = isVisualMode ? "none" : "";
+  if (storyRightPane) storyRightPane.classList.toggle("is-visual-mode", isVisualMode);
   // 初期表示時も、セリフ・地文の入力欄を同じ基準で1～2行に自動調整する。
   container.querySelectorAll("textarea.line-textarea").forEach(autoResizeLineTextarea);
   updateEditorHistoryButtons();
