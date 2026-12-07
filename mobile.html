@@ -2158,6 +2158,34 @@
   @media(max-width:600px), (pointer: coarse) {
     .scene-visual-editor-block .scene-line-palette { display:none; }
     #edpanel-story.mobile-row-palette-open .scene-visual-editor-block .scene-line-palette { display:block; }
+
+    /* スマホ版：ビジュアル編集だけを画面幅内に収める。プレビューの比率・高さ設定は維持 */
+    #edpanel-story .scene-visual-editor-block {
+      width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-x:hidden;
+    }
+    #edpanel-story .scene-visual-editor-block .scene-visual-title-row,
+    #edpanel-story .scene-visual-editor-block .scene-visual-row-navigation,
+    #edpanel-story .scene-visual-editor-block .scene-visual-stage,
+    #edpanel-story .scene-visual-editor-block .scene-visual-tabs,
+    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel,
+    #edpanel-story .scene-visual-editor-block .scene-visual-line-list-wrap {
+      min-width:0; max-width:100%; box-sizing:border-box;
+    }
+    #edpanel-story .scene-visual-editor-block .scene-visual-stage {
+      width:100%;
+    }
+    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel,
+    #edpanel-story .scene-visual-editor-block .scene-visual-line-list-wrap {
+      overflow-wrap:anywhere;
+    }
+    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel img,
+    #edpanel-story .scene-visual-editor-block .editor-scene-thumb {
+      max-width:100%; height:auto; box-sizing:border-box;
+    }
+    #edpanel-story .scene-visual-editor-block .scene-visual-control-grid > *,
+    #edpanel-story .scene-visual-editor-block .scene-visual-adjust-row {
+      min-width:0;
+    }
   }
 
 
