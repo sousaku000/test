@@ -132,6 +132,23 @@
     padding-top: 4px;
     border-top: 1px dashed var(--border);
   }
+  /* シナリオ編集タブは最上部メニュー内で横スライド */
+  .editor-top-subnav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 7px 0 3px;
+    border-top: 1px dashed var(--border);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .editor-top-subnav .subtab-btn {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+  }
   .subnav-bar {
     display: flex;
     gap: 6px;
@@ -2205,6 +2222,17 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 7px;
     }
+    #top-global-bar.mobile-top-nav .editor-top-subnav {
+      display: flex !important;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 6px;
+    }
+    #top-global-bar.mobile-top-nav .editor-top-subnav .subtab-btn {
+      width: auto;
+      min-width: max-content;
+      flex: 0 0 auto;
+    }
     #top-global-bar.mobile-top-nav .mode-tab-btn,
     #top-global-bar.mobile-top-nav .subtab-btn {
       width: 100%;
@@ -2905,7 +2933,7 @@
         <button type="button" class="mode-tab-btn" id="modebtn-home" onclick="switchTab('home')">トップ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-play" onclick="switchTab('play')">1. プレイ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-chara" onclick="switchTab('chara')">2. キャラ設定</button>
-        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">3. シナリオ編集</button>
+        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">メニュー</button>
       </div>
     </div>
 
@@ -2919,6 +2947,16 @@
       <button type="button" class="subtab-btn" id="subtab-qa" onclick="switchPlaySubtab('qa')">Q &amp; A</button>
       <button type="button" class="subtab-btn" id="subtab-relation" onclick="switchPlaySubtab('relation')">相関図</button>
       <button type="button" class="subtab-btn" id="subtab-exchange" onclick="switchPlaySubtab('exchange')">交流</button>
+    </div>
+    <!-- シナリオ編集内タブ：プレイ画面と同じく最上部メニュー内に配置 -->
+    <div id="editor-top-subnav" class="editor-top-subnav" style="display:none;">
+      <button type="button" class="subtab-btn active" id="edtab-basic" onclick="switchEditorSubtab('basic')">基本・キャラ設定</button>
+      <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC</button>
+      <button type="button" class="subtab-btn" id="edtab-map" onclick="switchEditorSubtab('map')">マップ探索エリア</button>
+      <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">メインストーリー</button>
+      <button type="button" class="subtab-btn" id="edtab-event" onclick="switchEditorSubtab('event')">イベント</button>
+      <button type="button" class="subtab-btn" id="edtab-glossary" onclick="switchEditorSubtab('glossary')">用語集</button>
+      <button type="button" class="subtab-btn" id="edtab-qa" onclick="switchEditorSubtab('qa')">Q&amp;A</button>
     </div>
     <div class="mobile-display-mode-row">
       <button type="button" class="btn btn-sub mobile-display-mode-switch" onclick="switchDisplayMode('pc')">PC版を開く</button>
@@ -3674,17 +3712,6 @@
         <span class="save-status-msg" id="editor-draft-status" style="margin:0;"></span>
       </div>
       <p class="hint">項目ごとにサブタブを切り替えて編集できます。編集内容はローカルに自動下書き保存され、JSON出力でいつでも保存・配布可能です。</p>
-
-      <div class="subnav-bar">
-        <button type="button" class="subtab-btn active" id="edtab-basic" onclick="switchEditorSubtab('basic')">基本・キャラ設定</button>
-        <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC</button>
-        <button type="button" class="subtab-btn" id="edtab-map" onclick="switchEditorSubtab('map')">マップ探索エリア</button>
-        <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">メインストーリー</button>
-        <button type="button" class="subtab-btn" id="edtab-event" onclick="switchEditorSubtab('event')">イベント</button>
-        <button type="button" class="subtab-btn" id="edtab-glossary" onclick="switchEditorSubtab('glossary')">用語集</button>
-        <button type="button" class="subtab-btn" id="edtab-qa" onclick="switchEditorSubtab('qa')">Q&amp;A</button>
-      </div>
-
 
       <fieldset id="scenario-editor-fieldset" style="border:none; margin:0; padding:0;">
         <div class="editor-global-layout">
@@ -6103,6 +6130,8 @@ function switchTab(tabName) {
     if (playSubnav) {
       playSubnav.style.display = (tabName === "play" && activePlayStage === "game" && !isViewLocked) ? "flex" : "none";
     }
+    const editorSubnav = document.getElementById("editor-top-subnav");
+    if (editorSubnav) editorSubnav.style.display = (tabName === "editor" && !isViewLocked) ? "flex" : "none";
   }
 
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
@@ -6281,6 +6310,7 @@ function switchEditorSubtab(subName) {
     if (btn) btn.classList.toggle("active", k === subName);
     if (panel) panel.classList.toggle("active", k === subName);
   });
+  closeMobileTopNav();
   updateEditorStoryLayoutWidth();
 }
 
