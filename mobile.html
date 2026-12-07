@@ -2159,6 +2159,20 @@
     .scene-visual-editor-block .scene-line-palette { display:none; }
     #edpanel-story.mobile-row-palette-open .scene-visual-editor-block .scene-line-palette { display:block; }
 
+    /* スマホ版：ビジュアル編集の幅制限を親要素から適用する。
+       fieldset は既定の min-width により縮小を止める場合があるため明示的に解除する。 */
+    #editor-content-wrapper,
+    #scenario-editor-fieldset,
+    #scenario-editor-fieldset .editor-global-layout,
+    #scenario-editor-fieldset .editor-global-panels,
+    #edpanel-story,
+    #edpanel-story .story-editor-workspace,
+    #edpanel-story .story-editor-right-pane,
+    #edpanel-story #editor-scenes-container,
+    #edpanel-story .scene-editor-block {
+      width:100%; max-width:100%; min-width:0; box-sizing:border-box;
+    }
+
     /* スマホ版：ビジュアル編集だけを画面幅内に収める。プレビューの比率・高さ設定は維持 */
     #edpanel-story .scene-visual-editor-block {
       width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-x:hidden;
@@ -6315,6 +6329,8 @@ function closeMobileTopNav() {
   syncMobileTopNavToggle();
 }
 function switchTab(tabName) {
+  // 章のシーン編集画面を離れた場合は、上部余白用の状態を解除する。
+  if (tabName !== "editor") document.body.classList.remove("mobile-editor-chapter-selected");
   closeMobileTopNav();
   if (tabName !== "play") document.body.classList.remove("mobile-story-fullscreen");
   if (isDistributionLocked() && tabName === "editor") {
@@ -6517,6 +6533,8 @@ function switchPlaySubtab(subName) {
 }
 
 function switchEditorSubtab(subName) {
+  // 章のシーン編集から別の編集メニューへ移動したら、上部余白を解除する。
+  document.body.classList.remove("mobile-editor-chapter-selected");
   activeEditorSubtab = subName;
   if (subName === "story") showEditorChapterList();
   const hierarchyDrawer = document.getElementById("story-hierarchy-drawer");
