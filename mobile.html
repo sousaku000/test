@@ -1598,6 +1598,49 @@
     padding: 10px 12px;
     margin-bottom: 12px;
   }
+  .story-editor-drawer-tab { display:none; }
+  .scene-tree-drawer-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+  .story-editor-drawer-content { min-width:0; }
+  .story-group-drawer-tab { display:none; }
+  @media (max-width:1079px), (pointer:coarse) {
+    #edpanel-story .story-editor-workspace { display:block; }
+    #edpanel-story .story-editor-left-pane {
+      position:fixed; z-index:10040; left:0; top:22%; width:min(90vw,370px); max-height:68vh;
+      overflow:visible; padding:0 0 0 42px; transform:translateX(calc(-100% + 42px));
+      transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.38));
+    }
+    #edpanel-story .story-editor-left-pane.is-open { transform:translateX(0); }
+    .story-editor-drawer-tab {
+      display:flex; position:absolute; top:8px; right:0; transform:translateX(100%);
+      min-height:94px; width:42px; padding:10px 8px; align-items:center; justify-content:center;
+      writing-mode:vertical-rl; border:1px solid var(--accent); border-left:0; border-radius:0 10px 10px 0;
+      background:var(--panel); color:var(--text); font-weight:700; cursor:pointer;
+    }
+    .story-editor-drawer-content { max-height:68vh; overflow:auto; padding:10px; border:1px solid var(--accent); border-radius:0 10px 10px 0; background:var(--panel); }
+    #edpanel-story .story-editor-left-pane .scene-tree-box { margin:0; padding:8px; }
+    #edpanel-story #scene-group-toolbar {
+      position:fixed; z-index:10030; left:0; top:52%; width:min(90vw,370px); max-height:42vh;
+      overflow:visible; padding:0 0 0 42px; margin:0; transform:translateX(calc(-100% + 42px));
+      transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.38));
+    }
+    #edpanel-story #scene-group-toolbar.is-open { transform:translateX(0); }
+    .story-group-drawer-tab {
+      display:flex; position:absolute; top:8px; right:0; transform:translateX(100%);
+      min-height:104px; width:42px; padding:10px 8px; align-items:center; justify-content:center;
+      writing-mode:vertical-rl; border:1px solid #6c8cff; border-left:0; border-radius:0 10px 10px 0;
+      background:var(--panel); color:var(--text); font-weight:700; cursor:pointer;
+    }
+    #edpanel-story #scene-group-toolbar .story-group-drawer-content {
+      max-height:42vh; overflow:auto; padding:10px; border:1px solid rgba(108,140,255,.65);
+      border-radius:0 10px 10px 0; background:var(--panel);
+    }
+    #edpanel-story .story-editor-right-pane { min-width:0; padding-bottom:116px; }
+  }
+  @media (max-width:600px), (pointer:coarse) {
+    #edpanel-story .scene-tree-drawer-actions { align-items:stretch; }
+    #edpanel-story .scene-tree-drawer-actions .btn { width:100%; }
+    #edpanel-story #scene-group-toolbar { top:50%; }
+  }
   .scene-group-batch-row {
     display: flex;
     flex-wrap: wrap;
@@ -1870,7 +1913,15 @@
   .scene-edit-mode-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:10px 0; padding:10px; background:var(--panel-light); border:1px solid var(--border); border-radius:10px; }
   .scene-edit-mode-switch { display:flex; flex-wrap:wrap; gap:6px; }
   .scene-edit-mode-switch .btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .scene-visual-editor { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr); gap:14px; align-items:start; }
+  .scene-visual-editor { display:block; }
+  .scene-visual-row-navigation { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; padding:8px; border:1px solid var(--border); border-radius:10px; background:var(--panel-light); }
+  .scene-visual-row-navigation strong { font-size:.86rem; white-space:nowrap; }
+  .scene-visual-tabs { display:flex; gap:6px; overflow-x:auto; margin-top:12px; padding:3px 0 7px; border-bottom:1px solid var(--border); }
+  .scene-visual-tab { flex:1 0 auto; min-width:0; padding:9px 12px; border:1px solid var(--border); border-radius:9px 9px 0 0; background:var(--panel-light); color:var(--subtext); font-weight:700; cursor:pointer; }
+  .scene-visual-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .scene-visual-tab-panel { min-height:100px; padding:12px; background:var(--panel-light); border:1px solid var(--border); border-top:0; border-radius:0 0 10px 10px; }
+  .scene-visual-line-list-wrap { margin-top:12px; padding:10px; border:1px solid var(--border); border-radius:10px; background:rgba(16,18,28,.45); }
+  .scene-visual-line-list-wrap > strong { display:block; margin-bottom:7px; }
   .scene-visual-stage { position:relative; min-height:360px; overflow:hidden; border:1px solid var(--border); border-radius:12px; background:linear-gradient(145deg,#222b3d,#10141e); background-size:cover; background-position:center; display:flex; flex-direction:column; justify-content:flex-end; }
   .scene-visual-stage::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(5,8,15,.08) 20%,rgba(5,8,15,.72) 100%); pointer-events:none; }
   .scene-visual-stage-inner { position:relative; z-index:1; display:flex; align-items:flex-end; gap:14px; padding:18px; min-height:360px; }
@@ -1896,7 +1947,18 @@
   .scene-visual-line-item.line-type-narration { --line-type-color:#7b9bb8; }
   .scene-visual-line-item.line-type-npc { --line-type-color:#45b89a; }
   .scene-visual-line-item.line-type-choice { --line-type-color:#d5a34b; }
-  @media(max-width:850px) { .scene-visual-editor { grid-template-columns:1fr; } .scene-visual-stage,.scene-visual-stage-inner { min-height:280px; } }
+  @media(max-width:850px) { .scene-visual-stage,.scene-visual-stage-inner { min-height:280px; } }
+  @media (max-width:1079px), (pointer:coarse) {
+    #edpanel-story .scene-edit-mode-bar {
+      position:fixed; z-index:10020; left:8px; right:8px; bottom:max(8px, env(safe-area-inset-bottom));
+      margin:0; box-shadow:0 -5px 22px rgba(0,0,0,.35); background:rgba(43,47,66,.97); backdrop-filter:blur(8px);
+    }
+    #edpanel-story .scene-edit-mode-bar > div:first-child { display:none; }
+    #edpanel-story .scene-edit-mode-switch { width:100%; justify-content:space-between; }
+    #edpanel-story .scene-edit-mode-switch .btn { flex:1 1 auto; padding:8px 6px; font-size:.76rem; }
+    #edpanel-story .scene-visual-row-navigation .btn { flex:1 1 0; padding:8px 5px; font-size:.78rem; }
+    #edpanel-story .scene-visual-row-navigation strong { font-size:.78rem; }
+  }
 
 
   /* ノベルゲーム表示：編集プレビューと本編で共通の画面構造 */
@@ -3855,13 +3917,19 @@
           </div>
 
           <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;">
-            <h3 id="editor-story-scenes-heading" style="margin:0;">2. 選択中の章のシーン編集（左ツリーで選択 → 右に1シーン表示）</h3>
-            <button type="button" class="btn btn-plaza" onclick="openBranchMap()">◇ 分岐マップを開く</button>
+            <h3 id="editor-story-scenes-heading" style="margin:0;">2. 選択中の章のシーン編集</h3>
           </div>
 
           <div class="story-editor-workspace">
-            <aside class="story-editor-left-pane">
-              <div id="scene-hierarchy-tree-container" class="scene-tree-box"></div>
+            <aside class="story-editor-left-pane" id="story-hierarchy-drawer">
+              <button type="button" class="story-editor-drawer-tab" onclick="toggleStoryEditorDrawer('hierarchy')" aria-expanded="false">階層一覧</button>
+              <div class="story-editor-drawer-content">
+                <div class="scene-tree-drawer-actions">
+                  <strong>シーン階層</strong>
+                  <button type="button" class="btn btn-plaza" onclick="openBranchMap()">◇ 分岐マップを開く</button>
+                </div>
+                <div id="scene-hierarchy-tree-container" class="scene-tree-box"></div>
+              </div>
             </aside>
             <div class="story-editor-right-pane">
               <div id="scene-group-toolbar" class="scene-group-bar"></div>
@@ -4602,6 +4670,7 @@ let editorDraftSaveTimer = null;
 let focusedEditorSceneIdx = null;
 let editorSceneEditMode = "list";
 let focusedEditorLineIdx = 0;
+let focusedEditorVisualTab = "background";
 let branchMapZoom = 1;
 let branchMapWorldSize = { width: 1200, height: 700 };
 
@@ -6311,6 +6380,10 @@ function switchPlaySubtab(subName) {
 
 function switchEditorSubtab(subName) {
   activeEditorSubtab = subName;
+  const hierarchyDrawer = document.getElementById("story-hierarchy-drawer");
+  const groupDrawer = document.getElementById("scene-group-toolbar");
+  if (hierarchyDrawer) hierarchyDrawer.classList.remove("is-open");
+  if (groupDrawer) groupDrawer.classList.remove("is-open");
   renderScenarioMemoPanel();
   ["basic", "npc", "map", "story", "event", "glossary", "qa"].forEach(k => {
     const btn = document.getElementById("edtab-" + k);
@@ -11179,6 +11252,8 @@ function renderSceneGroupToolbar(chapterScenes) {
     : `<span class="hint">まだグループ名は設定されていません。</span>`;
 
   toolbar.innerHTML = `
+    <button type="button" class="story-group-drawer-tab" onclick="toggleStoryEditorDrawer('groups')" aria-expanded="false">グループ管理</button>
+    <div class="story-group-drawer-content">
     <div class="row" style="justify-content:space-between; align-items:center;">
       <div>
         <strong style="font-size:0.86rem; color:var(--accent);">シーングループ管理（選択中の章：${chapterScenes.length}件）</strong>
@@ -11197,6 +11272,7 @@ function renderSceneGroupToolbar(chapterScenes) {
       <button type="button" class="btn btn-sub" style="padding:5px 9px; font-size:0.75rem;" onclick="clearSceneSelection()">選択解除（${selectedSceneIndices.size}件選択中）</button>
       <input type="text" id="batch-group-name-input" placeholder="一括設定するグループ名（空欄で解除）" style="width:auto; flex:1; min-width:180px; padding:6px 9px; font-size:0.82rem;">
       <button type="button" class="btn btn-plaza" style="padding:6px 11px; font-size:0.78rem;" onclick="applyGroupToSelectedScenes()">選択シーンにグループ適用</button>
+    </div>
     </div>
   `;
 }
@@ -11609,6 +11685,26 @@ function setEditorSceneEditMode(mode) {
   renderEditorScenes();
 }
 
+function toggleStoryEditorDrawer(which) {
+  const hierarchy = document.getElementById("story-hierarchy-drawer");
+  const groups = document.getElementById("scene-group-toolbar");
+  const target = which === "hierarchy" ? hierarchy : groups;
+  if (!target) return;
+  const willOpen = !target.classList.contains("is-open");
+  if (hierarchy) hierarchy.classList.remove("is-open");
+  if (groups) groups.classList.remove("is-open");
+  if (willOpen) target.classList.add("is-open");
+  document.querySelectorAll(".story-editor-drawer-tab,.story-group-drawer-tab").forEach(btn => {
+    btn.setAttribute("aria-expanded", btn.parentElement && btn.parentElement.classList.contains("is-open") ? "true" : "false");
+  });
+}
+
+function setEditorVisualTab(tab) {
+  const allowed = ["background", "portrait", "placement", "line-image"];
+  focusedEditorVisualTab = allowed.includes(tab) ? tab : "background";
+  renderEditorScenes();
+}
+
 function selectEditorVisualLine(lineIdx) {
   focusedEditorLineIdx = Math.max(0, Number(lineIdx) || 0);
   renderEditorScenes();
@@ -11717,12 +11813,13 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
   const visualX = visualSource ? Math.max(-45, Math.min(45, Number(visualSource.visualPosX ?? visualSource.visualX) || 0)) : 0;
   const visualY = visualSource ? Math.max(-25, Math.min(35, Number(visualSource.visualPosY ?? visualSource.visualY) || 0)) : 0;
   const visualScale = visualSource ? Math.max(50, Math.min(160, Number(visualSource.visualScale) || 100)) : 100;
-  const visualNpcSettings = npc ? `
+  const visualNpcSelectSettings = npc ? `
     <label>NPC</label>
     <select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'npcId', this.value)">${npcOptions}</select>
     <label>表情</label>
     <select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'exprKey', this.value)">${exprOptions}</select>
-    <div class="divider"></div>
+  ` : `<div class="hint">この行はNPCセリフではありません。NPCセリフを選択すると立ち絵を設定できます。</div>`;
+  const visualNpcPlacementSettings = npc ? `
     <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" ${ln && ln.visualOverride ? "checked" : ""} onchange="toggleNPCLineVisualOverride(${globalIdx}, ${lineIdx}, this.checked)">このセリフだけ個別設定する</label>
     <strong>立ち絵の位置・サイズ</strong>
     <label>左右位置：${visualX}%</label>
@@ -11733,7 +11830,7 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
     <input type="range" min="50" max="160" step="5" value="${visualScale}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', this.value, false)" onchange="renderEditorScenes()">
     <button type="button" class="btn btn-sub" onclick="resetNPCVisualPosition(${globalIdx}, ${lineIdx})">立ち絵の位置・サイズをリセット</button>
     <div class="hint">通常はNPC共通の位置・サイズが全セリフ・全表情に反映されます。個別設定をオンにした場合だけ、このセリフ専用の設定になります。</div>
-  ` : "";
+  ` : `<div class="hint">NPCセリフを選択すると、立ち絵の位置・サイズを調整できます。</div>`;
   const lineImageEditor = ln ? `
     <label>選択中の行に表示する画像</label>
     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;">
@@ -11743,55 +11840,63 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
     ${lineImage ? `<img class="editor-scene-thumb" src="${escapeAttr(lineImage)}" alt="選択中の行画像">` : `<div class="hint">未設定。シーン背景が表示されます。</div>`}
   ` : `<div class="hint">行が追加されると、行ごとの画像をここで設定できます。</div>`;
   return `
-    <div class="scene-editor-block">
+    <div class="scene-editor-block scene-visual-editor-block">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
         <strong>ビジュアル編集：シーン ${escapeHTML(sc.id)}</strong>
-        <span class="hint">テキスト・分岐の編集後に、画像と画面配置を仕上げます</span>
+        <span class="hint">画像と画面配置を確認・調整します</span>
       </div>
-      <div class="scene-visual-editor">
-        <section>
-          <div class="novel-stage scene-visual-stage" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
-            <div class="novel-stage-shade"></div>
-            <div class="novel-stage-content scene-visual-stage-inner">
-              ${isChoice ? `
-                <div class="inline-choice-prompt-box scene-visual-choice-preview">
-                  <strong>◆ 分岐ポイント：</strong>${escapeHTML(formatText(ln.prompt || ln.text || "選択してください："))}
-                  ${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}
-                </div>
-              ` : (npc ? buildNPCDialogueHTML(Object.assign({}, ln, { __sceneIdx: globalIdx, __lineIdx: lineIdx }), npc, expr) :
-                buildNarrationDialogueHTML(`<span id="scene-visual-dialogue-text" class="scene-visual-dialogue-text">${escapeHTML(dialogueText)}</span>${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}`))}
+      <div class="scene-visual-row-navigation">
+        <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(-1)" ${lineIdx <= 0 ? "disabled" : ""}>← 前の行へ</button>
+        <strong>${lines.length ? `${lineIdx + 1} / ${lines.length} 行目` : "行なし"}</strong>
+        <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(1)" ${lineIdx >= lines.length - 1 ? "disabled" : ""}>次の行へ →</button>
+      </div>
+      <div class="novel-stage scene-visual-stage" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
+        <div class="novel-stage-shade"></div>
+        <div class="novel-stage-content scene-visual-stage-inner">
+          ${isChoice ? `
+            <div class="inline-choice-prompt-box scene-visual-choice-preview">
+              <strong>◆ 分岐ポイント：</strong>${escapeHTML(formatText(ln.prompt || ln.text || "選択してください："))}
+              ${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}
             </div>
-          </div>
-          <div class="hint" style="margin-top:6px;">選択中の行に専用背景画像があれば画面全体に表示し、未設定ならシーン背景を使用します。</div>
-          ${ln ? `
-            <div class="scene-visual-side" style="margin-top:12px;">
-              <strong>表示画像・立ち絵</strong>
-              <div class="hint" style="margin:4px 0 8px;">${lineIdx + 1}行目 / ${lines.length}行</div>
-              <div class="row" style="gap:6px;align-items:center;">
-                <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(-1)" ${lineIdx <= 0 ? "disabled" : ""}>↑ 前の行</button>
-                <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(1)" ${lineIdx >= lines.length - 1 ? "disabled" : ""}>↓ 次の行</button>
-                <span class="hint">行順は変更されません</span>
-              </div>
-              ${lineImageEditor}
-              ${visualNpcSettings}
-            </div>
-          ` : ""}
-        </section>
-        <aside class="scene-visual-side">
-          <strong>ビジュアル設定</strong>
-          <label>シーン背景画像</label>
-          <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;">
+          ` : (npc ? buildNPCDialogueHTML(Object.assign({}, ln, { __sceneIdx: globalIdx, __lineIdx: lineIdx }), npc, expr) :
+            buildNarrationDialogueHTML(`<span id="scene-visual-dialogue-text" class="scene-visual-dialogue-text">${escapeHTML(dialogueText)}</span>${ln ? buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`) : ""}`))}
+        </div>
+      </div>
+      <div class="hint" style="margin-top:6px;">選択中の行に専用背景画像があれば画面全体に表示し、未設定ならシーン背景を使用します。</div>
+      <div class="scene-visual-tabs" role="tablist" aria-label="ビジュアル編集項目">
+        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "background" ? "active" : ""}" onclick="setEditorVisualTab('background')">背景</button>
+        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "portrait" ? "active" : ""}" onclick="setEditorVisualTab('portrait')">立ち絵</button>
+        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "placement" ? "active" : ""}" onclick="setEditorVisualTab('placement')">配置</button>
+        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "line-image" ? "active" : ""}" onclick="setEditorVisualTab('line-image')">行画像</button>
+      </div>
+      <div class="scene-visual-tab-panel">
+        ${focusedEditorVisualTab === "background" ? `
+          <strong>シーン背景画像</strong>
+          <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;">
             <input type="file" accept="image/*" style="font-size:0.72rem;max-width:220px;" onchange="uploadSceneImage(event, ${globalIdx})">
             ${sceneImage ? `<button type="button" class="btn btn-sub" onclick="clearSceneImage(${globalIdx})">背景をクリア</button>` : ""}
           </div>
           ${sceneImage ? `<img class="editor-scene-thumb" src="${escapeAttr(sceneImage)}" alt="シーン背景画像">` : `<div class="hint">背景画像は未設定です。</div>`}
-          <div class="divider"></div>
-          <strong>シーン内の行</strong>
-          ${lines.length ? `<div class="scene-visual-line-list">${listHtml}</div>` : `<div class="hint">行はまだありません。リスト編集に戻ってテキストや分岐を追加してください。</div>`}
-          <div class="row" style="margin-top:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sub" onclick="setEditorSceneEditMode('list')">テキスト・分岐編集に戻る</button>
-          </div>
-        </aside>
+        ` : ""}
+        ${focusedEditorVisualTab === "portrait" ? `
+          <strong>立ち絵・表情</strong>
+          <div style="margin-top:8px;">${visualNpcSelectSettings}</div>
+        ` : ""}
+        ${focusedEditorVisualTab === "placement" ? `
+          <strong>立ち絵の位置・サイズ</strong>
+          <div style="margin-top:8px;">${visualNpcPlacementSettings}</div>
+        ` : ""}
+        ${focusedEditorVisualTab === "line-image" ? `
+          <strong>選択中の行に表示する画像</strong>
+          <div style="margin-top:8px;">${lineImageEditor}</div>
+        ` : ""}
+      </div>
+      <div class="scene-visual-line-list-wrap">
+        <strong>行一覧から選択</strong>
+        ${lines.length ? `<div class="scene-visual-line-list">${listHtml}</div>` : `<div class="hint">行はまだありません。リスト編集に戻ってテキストや分岐を追加してください。</div>`}
+      </div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sub" onclick="setEditorSceneEditMode('list')">テキスト・分岐編集に戻る</button>
       </div>
     </div>
   `;
