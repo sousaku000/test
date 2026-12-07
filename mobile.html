@@ -1616,55 +1616,55 @@
   .story-editor-drawer-content { min-width:0; }
   .story-group-drawer-tab { display:none; }
   @media (max-width:1079px), (pointer:coarse) {
-    #edpanel-story .story-editor-workspace { display:block; }
-    /* 階層一覧：メニューと左右反転した左上配置 */
+    #edpanel-story .story-editor-workspace { display:flex; flex-direction:column; gap:10px; }
+    /* 階層一覧は画面内の通常フローで開くアコーディオン */
     #edpanel-story .story-editor-left-pane {
-      position:fixed; z-index:10040; left:0; top:max(8px,env(safe-area-inset-top));
-      box-sizing:border-box; width:min(90vw,370px); height:min(78vh,680px); overflow:visible;
-      padding:58px 0 44px; transform:translateX(calc(-100% + 112px));
-      transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.28));
-    }
-    #edpanel-story .story-editor-left-pane.is-open { transform:translateX(0); }
-    #edpanel-story .story-editor-left-pane:not(.is-open) .story-editor-drawer-content,
-    #edpanel-story .story-editor-left-pane:not(.is-open) #scene-group-toolbar {
-      visibility:hidden; pointer-events:none;
+      display:flex; flex-direction:column; position:relative; z-index:10040;
+      left:auto; top:auto; width:100%; height:auto; max-height:none; overflow:visible;
+      padding:0; margin:0; transform:none; filter:drop-shadow(0 5px 14px rgba(0,0,0,.24));
     }
     .story-editor-drawer-tab {
-      display:flex; position:absolute; top:0; left:calc(100% - 112px);
-      width:112px; height:46px; min-height:0; box-sizing:border-box;
-      padding:7px 10px; align-items:center; justify-content:center;
-      writing-mode:horizontal-tb; border:1px solid var(--accent); border-top:0;
-      border-radius:0 0 10px 0; background:var(--panel); color:var(--text);
-      font-weight:700; font-size:.82rem; cursor:pointer; white-space:nowrap;
-      box-shadow:3px 3px 10px rgba(0,0,0,.16);
+      display:flex; position:relative; inset:auto; width:100%; height:auto; min-height:44px;
+      box-sizing:border-box; padding:9px 12px; align-items:center; justify-content:space-between;
+      writing-mode:horizontal-tb; border:1px solid #7040b5; border-radius:10px;
+      background:var(--panel); color:var(--text); font-weight:800; font-size:.88rem;
+      cursor:pointer; white-space:nowrap; box-shadow:none;
     }
+    .story-editor-drawer-tab:after { content:'＋'; margin-left:10px; }
+    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab,
+    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content,
+    #edpanel-story #scene-group-toolbar.is-open > .story-group-drawer-tab,
+    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content {
+      background:#35165f; border-color:#8954d0; color:#fff;
+    }
+    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab:after,
+    #edpanel-story #scene-group-toolbar.is-open > .story-group-drawer-tab:after { content:'－'; }
     .story-editor-drawer-content {
-      position:relative; box-sizing:border-box; height:100%; max-height:none; overflow:auto;
-      padding:10px 10px 54px; border:1px solid var(--accent); border-radius:0 0 10px 0; background:var(--panel);
+      display:none; position:relative; box-sizing:border-box; width:100%; height:auto;
+      max-height:55vh; overflow:auto; padding:10px; border:1px solid #8954d0;
+      border-top:0; border-radius:0 0 10px 10px; background:#281344;
     }
+    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content { display:block; }
     #edpanel-story .story-editor-left-pane .scene-tree-box { margin:0; padding:8px; }
-    /* 管理タブは階層一覧の枠の外側下部に置き、開くと枠内のツリーに重ねる */
     #edpanel-story #scene-group-toolbar {
-      display:block; position:absolute; z-index:4; left:0; right:0; bottom:0;
-      box-sizing:border-box; height:44px; overflow:visible; margin:0; padding:0;
+      display:flex; flex-direction:column; position:relative; z-index:2; inset:auto;
+      width:100%; height:auto; overflow:visible; margin:8px 0 0; padding:0;
       border:0; background:transparent;
     }
-    #edpanel-story #scene-group-toolbar.is-open { top:58px; bottom:0; height:auto; }
     .story-group-drawer-tab {
-      display:flex; position:absolute; left:8px; bottom:0; top:auto;
-      min-height:36px; width:auto; max-width:calc(100% - 16px); padding:7px 12px;
-      align-items:center; justify-content:center; writing-mode:horizontal-tb;
-      border:1px solid #6c8cff; border-radius:9px 9px 0 0; background:var(--panel);
-      color:var(--text); font-weight:700; font-size:.78rem; cursor:pointer;
-      white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.16);
+      display:flex; position:relative; inset:auto; width:100%; max-width:none; min-height:42px;
+      padding:8px 12px; align-items:center; justify-content:space-between;
+      writing-mode:horizontal-tb; border:1px solid #7040b5; border-radius:9px;
+      background:var(--panel); color:var(--text); font-weight:800; font-size:.82rem;
+      cursor:pointer; white-space:nowrap; box-shadow:none;
     }
+    .story-group-drawer-tab:after { content:'＋'; margin-left:10px; }
     #edpanel-story #scene-group-toolbar .story-group-drawer-content {
-      display:none; box-sizing:border-box; width:100%; height:100%; max-height:100%; overflow:auto;
-      padding:10px 10px 48px; border:1px solid rgba(108,140,255,.8);
-      border-radius:0 0 10px 10px; background:var(--panel); box-shadow:0 5px 20px rgba(0,0,0,.28);
+      display:none; position:relative; width:100%; height:auto; max-height:50vh; overflow:auto;
+      padding:10px; border:1px solid #8954d0; border-top:0;
+      border-radius:0 0 10px 10px; background:#281344; box-shadow:none;
     }
     #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content { display:block; }
-    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-tab { z-index:2; }
     #edpanel-story .story-editor-right-pane { min-width:0; padding-bottom:116px; }
   }
   @media (max-width:600px), (pointer:coarse) {
@@ -1809,6 +1809,7 @@
   .scene-line-palette-buttons .btn { flex: 1 1 150px; }
   .scene-line-palette select { margin-top: 5px; }
   .scene-line-palette-hint { color: var(--subtext); font-size: 0.76rem; margin-top: 5px; }
+  #editor-row-palette-toggle { display:none; }
   /* 行種別ごとの視認性カラー */
   .line-step-card {
     position: relative;
@@ -2121,31 +2122,29 @@
   .exchange-hidden{display:none!important}
   @media(max-width:700px){.exchange-chat{max-height:55vh}.exchange-meta{grid-template-columns:1fr}.exchange-message{max-width:100%}.exchange-avatar{width:46px;height:46px;flex-basis:46px}}
   @media(max-width:600px), (pointer: coarse) {
-    /* メモタブの下に行パレットを独立配置 */
+    /* 行パレットは下部編集バーから開くアコーディオンとして表示 */
     .scene-line-palette {
-      position:fixed; z-index:10010; top:calc(18% + 106px); right:0; bottom:auto; left:auto;
-      width:min(88vw,340px); max-height:58vh; overflow:auto; border-radius:10px 0 0 10px;
-      box-shadow:0 5px 18px rgba(0,0,0,.28); transform:translateX(calc(100% - 42px));
-      transition:transform .22s ease; padding:10px 10px 12px 51px; background:var(--panel);
-      border:1px solid var(--gold);
+      display:none; position:relative; z-index:10030; inset:auto; width:100%; max-height:48vh;
+      overflow:auto; margin:10px 0; padding:12px; border-radius:10px;
+      box-shadow:0 5px 18px rgba(0,0,0,.28); transform:none; transition:none;
+      background:#281344; border:1px solid #8954d0;
     }
-    .scene-line-palette.is-mobile-open { transform:translateX(0); }
-    .scene-line-palette-mobile-tab {
-      display:flex; position:absolute; top:8px; left:-1px; width:42px; min-height:104px;
-      align-items:center; justify-content:center; writing-mode:vertical-rl;
-      background:var(--panel); border:1px solid var(--gold); border-right:0;
-      border-radius:10px 0 0 10px; color:var(--text); font-weight:bold; cursor:pointer;
-      white-space:nowrap;
-    }
-    .scene-line-palette-mobile-tab:after { content:'行パレット'; }
+    #edpanel-story.mobile-row-palette-open .scene-line-palette { display:block; }
+    .scene-line-palette-mobile-tab { display:none !important; }
     .scene-line-palette-buttons { flex-direction:row; flex-wrap:wrap; }
     .scene-line-palette-buttons .btn { flex:1 1 42%; }
+    #edpanel-story .scene-edit-mode-switch { display:flex; gap:4px; }
+    #edpanel-story .scene-edit-mode-switch .btn { min-width:0; padding:8px 4px; font-size:.72rem; }
+    #editor-row-palette-toggle { display:inline-block; }
+    #edpanel-story .editor-history-label { display:none; }
+    #edpanel-story .scene-edit-mode-switch .btn:nth-child(1),
+    #edpanel-story .scene-edit-mode-switch .btn:nth-child(2) { flex:0 0 34px; font-size:1rem; padding:7px 2px; }
   }
   .scene-line-palette-mobile-tab { display:none }
   .scene-visual-editor-block .scene-line-palette { display:none; }
   @media(max-width:600px), (pointer: coarse) {
-    .scene-line-palette-mobile-tab { display:flex; }
-    .scene-visual-editor-block .scene-line-palette { display:block; }
+    .scene-visual-editor-block .scene-line-palette { display:none; }
+    #edpanel-story.mobile-row-palette-open .scene-visual-editor-block .scene-line-palette { display:block; }
   }
 
 
@@ -11861,8 +11860,9 @@ function renderSceneEditModeToolbar() {
         <div class="hint">作業内容に合わせて表示を切り替えられます。切り替えてもシナリオデータは変わりません。</div>
       </div>
       <div class="scene-edit-mode-switch">
-        <button type="button" id="editor-undo-btn" class="btn btn-sub" onclick="undoEditorChange()" disabled title="直前の編集を元に戻す">↶ Undo</button>
-        <button type="button" id="editor-redo-btn" class="btn btn-sub" onclick="redoEditorChange()" disabled title="Undoした編集をやり直す">↷ Redo</button>
+        <button type="button" id="editor-undo-btn" class="btn btn-sub" onclick="undoEditorChange()" disabled title="直前の編集を元に戻す" aria-label="Undo"><span class="editor-history-icon">↶</span><span class="editor-history-label"> Undo</span></button>
+        <button type="button" id="editor-redo-btn" class="btn btn-sub" onclick="redoEditorChange()" disabled title="Undoした編集をやり直す" aria-label="Redo"><span class="editor-history-icon">↷</span><span class="editor-history-label"> Redo</span></button>
+        <button type="button" id="editor-row-palette-toggle" class="btn btn-sub" onclick="toggleSceneLinePaletteDrawer()" aria-expanded="false" title="行パレットを開閉">＋ 行パレット</button>
         <button type="button" class="btn btn-sub ${editorSceneEditMode === "list" ? "active" : ""}" onclick="setEditorSceneEditMode('list')">☷ リスト編集</button>
         <button type="button" class="btn btn-sub ${editorSceneEditMode === "visual" ? "active" : ""}" onclick="setEditorSceneEditMode('visual')">▣ ビジュアル編集</button>
       </div>
@@ -13428,7 +13428,14 @@ function exchangeRemoveParticipant(id){const r=exchangeCurrent();if(!r)return;if
 function exportActiveExchange(){const r=exchangeCurrent();if(!r)return;const payload={format:"small_garden_exchange",version:1,exchange:JSON.parse(JSON.stringify(r))};downloadExchangeFile(payload,`${r.name||'交流'}.json`);}
 function downloadExchangeFile(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,"_");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function importExchangeJSON(event){const file=event.target.files&&event.target.files[0];event.target.value="";if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||""));const raw=data.exchange||data;if(!raw||typeof raw!=="object"||!Array.isArray(raw.messages))throw new Error("交流JSONの形式が正しくありません。");const name=String(raw.name||"").trim();if(!name)throw new Error("交流名がありません。");const existing=exchangeRecords.find(x=>String(x.name).trim()===name);let imported=JSON.parse(JSON.stringify(raw));imported.id=existing?existing.id:exchangeId();imported.name=name;imported.participants=Array.isArray(imported.participants)?imported.participants:[];imported.messages=imported.messages.map(m=>({id:String(m.id||exchangeId()),type:m.type==="narration"?"narration":"speech",characterId:String(m.characterId||""),characterName:String(m.characterName||"未登録キャラクター"),text:String(m.text||""),expression:String(m.expression||"normal"),appearanceId:String(m.appearanceId||"")}));imported.updatedAt=new Date().toISOString();if(existing){if(!confirm(`「${name}」はすでにあります。上書きしますか？`))return;exchangeRecords=exchangeRecords.map(x=>x.id===existing.id?imported:x);}else{imported.order=Date.now();exchangeRecords.push(imported);}activeExchangeId=imported.id;exchangeViewMode="view";saveExchangeRecords();renderExchangeTab();alert("交流を読み込みました。キャラクターは必要に応じて参加者一覧から手動で紐付けてください。");}catch(err){alert(err.message||"交流JSONを読み込めませんでした。");}};reader.readAsText(file);}
-function toggleSceneLinePaletteDrawer(){const p=document.querySelector(".scene-line-palette");if(p)p.classList.toggle("is-mobile-open");}
+function toggleSceneLinePaletteDrawer(){
+  const panel = document.getElementById("edpanel-story");
+  const button = document.getElementById("editor-row-palette-toggle");
+  if (!panel) return;
+  const willOpen = !panel.classList.contains("mobile-row-palette-open");
+  panel.classList.toggle("mobile-row-palette-open", willOpen);
+  if (button) button.setAttribute("aria-expanded", willOpen ? "true" : "false");
+}
 function initMobileCharaSections() {
   if (!window.matchMedia || !window.matchMedia("(max-width: 600px)").matches) return;
   const root = document.getElementById("chara-content-wrapper");
