@@ -1613,48 +1613,50 @@
   .story-group-drawer-tab { display:none; }
   @media (max-width:1079px), (pointer:coarse) {
     #edpanel-story .story-editor-workspace { display:block; }
-    /* 階層一覧：右上のメニュータブと反対側、左上から開く */
+    /* 階層一覧：メニューと左右反転した左上配置 */
     #edpanel-story .story-editor-left-pane {
       position:fixed; z-index:10040; left:0; top:max(8px,env(safe-area-inset-top));
-      width:min(90vw,370px); max-height:78vh; overflow:visible;
-      padding:0 42px 0 0; transform:translateX(calc(-100% + 42px));
-      transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.38));
+      box-sizing:border-box; width:min(90vw,370px); max-height:78vh; overflow:visible;
+      padding:58px 0 0; transform:translateX(calc(-100% + 168px));
+      transition:transform .22s ease; filter:drop-shadow(5px 5px 18px rgba(0,0,0,.28));
     }
     #edpanel-story .story-editor-left-pane.is-open { transform:translateX(0); }
     .story-editor-drawer-tab {
-      display:flex; position:absolute; top:0; left:100%; transform:none;
-      min-height:112px; width:42px; padding:10px 7px; align-items:center; justify-content:center;
-      writing-mode:vertical-rl; border:1px solid var(--accent); border-left:0; border-radius:0 10px 10px 0;
-      background:var(--panel); color:var(--text); font-weight:700; font-size:.82rem; cursor:pointer;
-      white-space:nowrap; box-shadow:3px 3px 10px rgba(0,0,0,.18);
+      display:flex; position:absolute; top:0; left:calc(100% - 168px);
+      width:168px; height:52px; min-height:0; box-sizing:border-box;
+      padding:8px 14px; align-items:center; justify-content:center;
+      writing-mode:horizontal-tb; border:1px solid var(--accent); border-top:0;
+      border-radius:0 0 12px 0; background:var(--panel); color:var(--text);
+      font-weight:700; font-size:.9rem; cursor:pointer; white-space:nowrap;
+      box-shadow:3px 3px 10px rgba(0,0,0,.16);
     }
     .story-editor-drawer-content {
-      max-height:78vh; overflow:auto; padding:10px; border:1px solid var(--accent);
-      border-radius:0 10px 10px 0; background:var(--panel);
+      position:relative; box-sizing:border-box; max-height:calc(78vh - 58px); overflow:auto;
+      padding:10px; border:1px solid var(--accent); border-radius:0 0 10px 0; background:var(--panel);
     }
     #edpanel-story .story-editor-left-pane .scene-tree-box { margin:0; padding:8px; }
-
-    /* シーングループ管理：階層一覧のすぐ下に独立配置。開いた場合はこちらを前面にする */
+    /* グループ管理は階層一覧内の下側タブから開き、ツリー前面に重ねる */
     #edpanel-story #scene-group-toolbar {
-      position:fixed; z-index:10050; left:0;
-      top:calc(max(8px,env(safe-area-inset-top)) + 122px);
-      width:min(90vw,370px); max-height:calc(78vh - 122px);
-      overflow:visible; padding:0 42px 0 0; margin:0;
-      transform:translateX(calc(-100% + 42px)); transition:transform .22s ease;
-      filter:drop-shadow(5px 5px 18px rgba(0,0,0,.38));
+      display:block; position:absolute; z-index:3; left:0; right:0; bottom:0;
+      box-sizing:border-box; max-height:100%; overflow:visible; margin:0; padding:0;
+      border:0; background:transparent;
     }
-    #edpanel-story #scene-group-toolbar.is-open { transform:translateX(0); }
+    #edpanel-story #scene-group-toolbar.is-open { top:0; bottom:0; }
     .story-group-drawer-tab {
-      display:flex; position:absolute; top:0; left:100%; transform:none;
-      min-height:140px; width:42px; padding:10px 7px; align-items:center; justify-content:center;
-      writing-mode:vertical-rl; border:1px solid #6c8cff; border-left:0; border-radius:0 10px 10px 0;
-      background:var(--panel); color:var(--text); font-weight:700; font-size:.8rem; cursor:pointer;
-      white-space:nowrap; box-shadow:3px 3px 10px rgba(0,0,0,.18);
+      display:flex; position:absolute; left:8px; bottom:8px; top:auto;
+      min-height:36px; width:auto; max-width:calc(100% - 16px); padding:8px 12px;
+      align-items:center; justify-content:center; writing-mode:horizontal-tb;
+      border:1px solid #6c8cff; border-radius:9px; background:var(--panel);
+      color:var(--text); font-weight:700; font-size:.8rem; cursor:pointer;
+      white-space:nowrap; box-shadow:0 2px 8px rgba(0,0,0,.16);
     }
     #edpanel-story #scene-group-toolbar .story-group-drawer-content {
-      max-height:calc(78vh - 122px); overflow:auto; padding:10px;
-      border:1px solid rgba(108,140,255,.65); border-radius:0 10px 10px 0; background:var(--panel);
+      display:none; box-sizing:border-box; width:100%; max-height:100%; overflow:auto;
+      padding:10px 10px 54px; border:1px solid rgba(108,140,255,.8);
+      border-radius:10px; background:var(--panel); box-shadow:0 5px 20px rgba(0,0,0,.28);
     }
+    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content { display:block; }
+    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-tab { z-index:2; }
     #edpanel-story .story-editor-right-pane { min-width:0; padding-bottom:116px; }
   }
   @media (max-width:600px), (pointer:coarse) {
@@ -3985,10 +3987,10 @@
                   <button type="button" class="btn btn-plaza" onclick="openBranchMap()">◇ 分岐マップを開く</button>
                 </div>
                 <div id="scene-hierarchy-tree-container" class="scene-tree-box"></div>
+                <div id="scene-group-toolbar" class="scene-group-bar"></div>
               </div>
             </aside>
             <div class="story-editor-right-pane">
-              <div id="scene-group-toolbar" class="scene-group-bar"></div>
               <div id="editor-scenes-container" style="margin-top:10px;"></div>
               <button type="button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
             </div>
@@ -10399,13 +10401,17 @@ function removeEditorCustomField(idx) {
 function renderEditorChaptersSelect() {
   const ctrlBox = document.getElementById("editor-selected-chapter-controls");
   const chs = currentScenario.chapters || [];
-  if (chs.length === 0) return;
+  const chapterList = document.getElementById("editor-chapter-list");
+  if (chs.length === 0) {
+    if (chapterList) chapterList.innerHTML = `<span class="hint">章がありません。上から新しい章を作成してください。</span>`;
+    if (ctrlBox) ctrlBox.innerHTML = "";
+    return;
+  }
 
   if (!chs.some(c => c.id === activeEditorChapterId)) {
     activeEditorChapterId = chs[0].id;
   }
 
-  const chapterList = document.getElementById("editor-chapter-list");
   if (chapterList) {
     chapterList.innerHTML = chs.map(c =>
       `<button type="button" class="editor-chapter-choice ${c.id === activeEditorChapterId ? "active" : ""}" onclick="selectEditorChapter('${escapeAttr(c.id)}')" aria-pressed="${c.id === activeEditorChapterId ? "true" : "false"}">${escapeHTML(c.title)}</button>`
@@ -11308,7 +11314,6 @@ function renderSceneGroupToolbar(chapterScenes) {
     : `<span class="hint">まだグループ名は設定されていません。</span>`;
 
   toolbar.innerHTML = `
-    <button type="button" class="story-group-drawer-tab" onclick="toggleStoryEditorDrawer('groups')" aria-expanded="false">シーングループ管理</button>
     <div class="story-group-drawer-content">
     <div class="row" style="justify-content:space-between; align-items:center;">
       <div>
@@ -11330,6 +11335,7 @@ function renderSceneGroupToolbar(chapterScenes) {
       <button type="button" class="btn btn-plaza" style="padding:6px 11px; font-size:0.78rem;" onclick="applyGroupToSelectedScenes()">選択シーンにグループ適用</button>
     </div>
     </div>
+    <button type="button" class="story-group-drawer-tab" onclick="toggleStoryEditorDrawer('groups')" aria-expanded="false">シーングループ管理</button>
   `;
 }
 
@@ -11892,7 +11898,7 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
     <div class="scene-visual-control-grid three">
       <div><label>左右位置（%）</label><input type="number" min="-45" max="45" step="1" value="${visualX}" onchange="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', this.value)"></div>
       <div><label>上下位置（%）</label><input type="number" min="-25" max="35" step="1" value="${visualY}" onchange="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', this.value)"></div>
-      <div><label>表示サイズ（%）</label><input type="number" min="50" max="160" step="1" value="${visualScale}" onchange="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', this.value)"></div>
+      <div><label>表示サイズ（%）</label><input type="number" inputmode="numeric" min="50" max="160" step="1" value="${visualScale}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', this.value, false)" onblur="renderEditorScenes()"></div>
     </div>
     <button type="button" class="btn btn-sub" style="margin-top:8px;" onclick="resetNPCVisualPosition(${globalIdx}, ${lineIdx})">立ち絵の位置・サイズをリセット</button>
     <div class="hint">通常はNPC共通の位置・サイズが全セリフ・全表情に反映されます。個別設定をオンにした場合だけ、このセリフ専用の設定になります。</div>
