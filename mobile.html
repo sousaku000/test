@@ -8,21 +8,22 @@
   try {
     const params = new URLSearchParams(window.location.search);
     const key = "async_rp_display_mode_v1";
+
+    // mobile.html を直接開いた場合は、保存済み設定や端末判定よりも
+    // このURLを優先してスマホ版を表示する。
+    localStorage.setItem(key, "mobile");
+
+    // 切り替えリンク用の指定は保存した後にURLから取り除く。
     if (params.get("view") === "mobile") {
-      localStorage.setItem(key, "mobile");
       params.delete("view");
-      const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+      const cleanUrl = window.location.pathname +
+        (params.toString() ? "?" + params.toString() : "") +
+        window.location.hash;
       history.replaceState(null, "", cleanUrl);
     }
-    const savedMode = localStorage.getItem(key);
-    const isTouchDevice = window.matchMedia("(max-width: 600px)").matches || window.matchMedia("(pointer: coarse)").matches;
-    if (savedMode === "pc" || (!savedMode && !isTouchDevice)) {
-      if (!savedMode) localStorage.setItem(key, "pc");
-      window.location.replace(new URL("index.html", window.location.href).href);
-    } else if (!savedMode) {
-      localStorage.setItem(key, "mobile");
-    }
-  } catch (e) { /* 保存機能が使えない場合もスマホ版の表示を続行 */ }
+  } catch (e) {
+    // 保存機能が使えない場合も、mobile.html 自体の表示は続行する。
+  }
 })();
 </script>
 <title>創作リアタイ風・非同期シナリオプレイヤー（スマホ版 試作）</title>
