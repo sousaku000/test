@@ -1771,7 +1771,7 @@
   }
   @media (max-width: 1079px) {
     .editor-global-memo-pane {
-      position: fixed; z-index: 10020; top: 18%; right: 0;
+      position: fixed; z-index: 180; top: 18%; right: 0;
       width: min(88vw, 340px); max-height: 68vh; overflow-y: auto;
       padding: 0; transform: translateX(calc(100% - 42px));
       transition: transform .22s ease; filter: drop-shadow(0 5px 18px rgba(0,0,0,.24));
@@ -2838,6 +2838,57 @@
       min-height: 36px;
     }
   }
+
+  /* スマホ版：編集サブタブを横スライド式に */
+  .editor-subnav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding: 4px 2px 9px;
+    gap: 7px;
+  }
+  .editor-subnav .subtab-btn {
+    flex: 0 0 auto;
+    min-width: max-content;
+    white-space: nowrap;
+    padding: 9px 13px;
+  }
+  .editor-accordion {
+    margin-top: 9px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .editor-accordion-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    color: var(--text);
+    background: var(--bg);
+    border: 0;
+    text-align: left;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .editor-accordion-toggle::after {
+    content: "＋";
+    color: var(--accent);
+    font-size: 1.05rem;
+    flex: 0 0 auto;
+  }
+  .editor-accordion.is-open > .editor-accordion-toggle::after { content: "－"; }
+  .editor-accordion-content {
+    display: none;
+    padding: 0 10px 10px;
+  }
+  .editor-accordion.is-open > .editor-accordion-content { display: block; }
+  .editor-accordion .editor-accordion-content > :first-child { margin-top: 0; }
+
 </style>
 </head>
 <body>
@@ -9669,6 +9720,7 @@ function renderEditorGlossary() {
         <button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="removeGlossaryItem(${idx})">削除</button>
       </div>
     `;
+    decorateEditorAccordion(row, "glossary", idx, `${item.genre || "一般"}・${item.term || `用語 ${idx + 1}`}`);
     container.appendChild(row);
   });
 }
@@ -9777,6 +9829,7 @@ function renderEditorQA() {
         <button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="removeQAItem(${idx})">削除</button>
       </div>
     `;
+    decorateEditorAccordion(row, "qa", idx, item.q || `質問 ${idx + 1}`);
     container.appendChild(row);
   });
 }
@@ -10348,6 +10401,40 @@ function deleteEditorChapter(chId) {
   scheduleEditorDraftSave();
 }
 
+
+// 編集画面の個別項目アコーディオン（再描画後も開閉状態を維持）
+window.editorAccordionOpen = window.editorAccordionOpen || {};
+function toggleEditorAccordion(type, index) {
+  const key = String(index);
+  window.editorAccordionOpen[type] =
+    window.editorAccordionOpen[type] === key ? null : key;
+  const renderers = {
+    npc: renderEditorNPCs,
+    map: renderEditorMapSpots,
+    event: renderEditorEvents,
+    glossary: renderEditorGlossary,
+    qa: renderEditorQA
+  };
+  if (renderers[type]) renderers[type]();
+}
+function decorateEditorAccordion(element, type, index, label) {
+  const key = String(index);
+  const isOpen = window.editorAccordionOpen[type] === key;
+  const content = document.createElement("div");
+  content.className = "editor-accordion-content";
+  while (element.firstChild) content.appendChild(element.firstChild);
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "editor-accordion-toggle";
+  toggle.textContent = label || "項目";
+  toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  toggle.onclick = () => toggleEditorAccordion(type, index);
+  element.classList.add("editor-accordion");
+  element.classList.toggle("is-open", isOpen);
+  element.appendChild(toggle);
+  element.appendChild(content);
+}
+
 // ==================== NPC 編集 ====================
 function renderEditorNPCs() {
   const container = document.getElementById("editor-npcs-container");
@@ -10402,6 +10489,7 @@ function renderEditorNPCs() {
         <button type="button" class="btn btn-sub" style="padding:7px 12px; font-size:0.82rem;" onclick="addEditorNPCExpression(${idx})">＋ 表情を追加</button>
       </div>
     `;
+    decorateEditorAccordion(block, "npc", idx, npc.name || `NPC ${idx + 1}`);
     container.appendChild(block);
   });
 }
@@ -10632,6 +10720,7 @@ function renderEditorMapSpots() {
         </div>
       </div>
     `;
+    decorateEditorAccordion(div, "map", sIdx, sp.name || `エリア ${sIdx + 1}`);
     container.appendChild(div);
   });
 }
@@ -12609,6 +12698,7 @@ function renderEditorEvents() {
         </div>
       ` : ""}
     `;
+    decorateEditorAccordion(div, "event", idx, ev.title || `イベント ${idx + 1}`);
     container.appendChild(div);
   });
 }
