@@ -2690,6 +2690,68 @@
     }
   }
 
+  /* 位置・重なり順の最終調整：探索者メニュー／全画面ボタン */
+  @media (max-width: 1200px), (pointer: coarse) {
+    /* 探索者メニュータブは「メニュー」タブと反対側（左） */
+    #play-stage-game .mobile-explorer-drawer-toggle {
+      left: max(10px, env(safe-area-inset-left)) !important;
+      right: auto !important;
+      top: max(7px, env(safe-area-inset-top)) !important;
+      z-index: 10062 !important;
+      max-width: min(42vw, 190px);
+    }
+    body.mobile-explorer-drawer-open #play-stage-game .mobile-explorer-drawer-toggle {
+      left: max(10px, env(safe-area-inset-left)) !important;
+      right: auto !important;
+      z-index: 10063 !important;
+    }
+    #play-stage-game .mobile-explorer-drawer {
+      z-index: 10061 !important;
+    }
+    body.mobile-story-fullscreen #play-stage-game .mobile-explorer-drawer-toggle {
+      position: fixed !important;
+      top: max(8px, env(safe-area-inset-top)) !important;
+      left: max(10px, env(safe-area-inset-left)) !important;
+      right: auto !important;
+      z-index: 10063 !important;
+    }
+    body.mobile-story-fullscreen #play-stage-game .mobile-explorer-drawer {
+      z-index: 10062 !important;
+    }
+
+    /* 通常時は「ストーリーを見返す」と同じ高さの右側へ */
+    #panel-story { position: relative; }
+    #panel-story > #chapter-start-bar {
+      min-height: 54px;
+      padding-right: 142px;
+      align-items: center;
+    }
+    #panel-story > #story-fullscreen-toggle {
+      position: absolute !important;
+      top: 10px !important;
+      right: 10px !important;
+      left: auto !important;
+      z-index: 10050 !important;
+      margin: 0 !important;
+    }
+    /* 全画面中は右上に固定 */
+    body.mobile-story-fullscreen #panel-story > #story-fullscreen-toggle {
+      position: fixed !important;
+      top: max(8px, env(safe-area-inset-top)) !important;
+      right: max(10px, env(safe-area-inset-right)) !important;
+      left: auto !important;
+      z-index: 10065 !important;
+    }
+    /* 全画面中はメインストーリータブを表示しない */
+    body.mobile-story-fullscreen #subtab-story { display: none !important; }
+
+    /* どちらかの上部メニューを開いている間は全画面ボタンを隠す */
+    body.mobile-explorer-drawer-open #story-fullscreen-toggle,
+    #top-global-bar.mobile-nav-open ~ #story-fullscreen-toggle {
+      display: none !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -5836,7 +5898,7 @@ function syncMobileOrientationLayout() {
   if (button) {
     button.textContent = isFullscreen ? "⤢ 全画面を終了" : "⛶ 全画面表示";
     button.setAttribute("aria-pressed", isFullscreen ? "true" : "false");
-    button.style.display = isMobileStoryLayout() && isStoryFullscreenContext() ? "inline-flex" : "none";
+    syncStoryFullscreenButtonVisibility();
   }
   if (isFullscreen) {
     const bar = document.getElementById("top-global-bar");
@@ -5852,6 +5914,16 @@ function syncMobileTopNavToggle() {
   document.body.classList.toggle("mobile-nav-toggle-visible", visible);
   toggle.style.display = visible ? "block" : "none";
   toggle.setAttribute("aria-expanded", bar.classList.contains("mobile-nav-open") ? "true" : "false");
+  syncStoryFullscreenButtonVisibility();
+}
+function syncStoryFullscreenButtonVisibility() {
+  const button = document.getElementById("story-fullscreen-toggle");
+  if (!button) return;
+  const bar = document.getElementById("top-global-bar");
+  const menuOpen = !!(bar && bar.classList.contains("mobile-nav-open"));
+  const explorerOpen = document.body.classList.contains("mobile-explorer-drawer-open");
+  const visible = isMobileStoryLayout() && isStoryFullscreenContext() && !menuOpen && !explorerOpen;
+  button.style.display = visible ? "inline-flex" : "none";
 }
 function toggleMobileTopNav() {
   const bar = document.getElementById("top-global-bar");
@@ -7774,6 +7846,7 @@ function toggleMobileExplorerDrawer() {
     button.setAttribute("aria-expanded", open ? "true" : "false");
     button.textContent = open ? "探索者を閉じる" : "探索者メニュー";
   }
+  syncStoryFullscreenButtonVisibility();
 }
 
 function togglePlayLogDrawer() {
