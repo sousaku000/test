@@ -2503,32 +2503,7 @@
     body.mobile-story-fullscreen #top-global-bar .top-global-inner {
       padding: 0;
     }
-    body.mobile-story-fullscreen #play-top-subnav {
-      display: flex !important;
-      flex-wrap: nowrap !important;
-      align-items: center;
-      gap: 5px;
-      width: 100%;
-      margin: 0;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      overflow-x: auto;
-      overflow-y: hidden;
-      border: 0;
-      border-radius: 0;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    body.mobile-story-fullscreen #play-top-subnav::-webkit-scrollbar { display: none; }
-    body.mobile-story-fullscreen #play-top-subnav .subtab-btn {
-      flex: 0 0 auto;
-      min-width: 72px;
-      min-height: 40px;
-      margin: 0;
-      padding: 7px 9px;
-      font-size: .72rem;
-      white-space: nowrap;
-    }
+    /* 下部ナビゲーションは全画面中に表示しない（最終ルールで一元管理） */
     body.mobile-story-fullscreen #panel-story > #chapter-start-bar {
       flex: 0 0 auto;
       max-height: 44px;
@@ -2744,6 +2719,22 @@
     }
     /* 全画面中は下部ナビゲーション全体を非表示 */
     body.mobile-story-fullscreen #play-top-subnav { display: none !important; }
+
+    /* 選択肢が3つ以上ある場合だけ、残りの縦スペースを選択肢に配分 */
+    body.mobile-story-fullscreen #stage-choices:has(.choice-btn:nth-child(3)) {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      align-content: stretch;
+      align-items: stretch;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      padding-bottom: 2px !important;
+    }
+    body.mobile-story-fullscreen #stage-choices:has(.choice-btn:nth-child(3)) .choice-btn {
+      flex: 1 1 calc(50% - 6px) !important;
+      min-height: 64px !important;
+    }
 
     /* 行数表示をなくし、記録タブを「すすむ」と同じ行の左側へ */
     #panel-story .dialogue-controls-row {
