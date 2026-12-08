@@ -3937,88 +3937,27 @@ function redoEditorChange() {
 }
 
 // ==================== ワークスペース内の全画像（キャラクター等）IndexedDB管理 ====================
-const AUX_IMAGE_STORAGE_KEYS = [
-  "async_rp_chara_v1",
-  "async_rp_saved_charas_v1",
-  "async_rp_other_charas_v1",
-  "async_rp_personal_events_v1"
-];
-let auxiliaryImageSaveQueue = Promise.resolve();
-
-async function saveAuxiliaryImagePayload(workspaceId, storageKey, value) {
-  const id = String(workspaceId || "default");
-  const packed = collectScenarioImagesForStorage(value);
-  await updateScenarioImageRecord(id, existing => {
-    const auxiliaryImages = { ...((existing && existing.auxiliaryImages) || {}) };
-    auxiliaryImages[storageKey] = packed.images;
-    return {
-      ...(existing || {}),
-      images: (existing && existing.images) || {},
-      auxiliaryImages
-    };
-  });
-  // 保存開始時に確定したworkspaceIdを使う。処理中に別シナリオへ切り替わっても保存先は変えない。
-  const localKey = workspaceStorageKeyForId(storageKey, id);
-  if (!safeStorageSetItem(localKey, JSON.stringify(packed.scenario))) {
-    throw new Error("画像を除いたデータを保存できませんでした。");
+const auxiliaryImageManager = createAuxiliaryImageManager({
+  getWorkspaceId: () => (currentScenario && currentScenario.workspaceId) || "default",
+  getWorkspaceStorageKey,
+  getWorkspaceStorageKeyForId: workspaceStorageKeyForId,
+  safeStorageSetItem,
+  // 実行中データへの反映は各HTML側で行い、画面固有の状態を共通JSへ持ち込まない。
+  onRestore(storageKey, restored) {
+    if (storageKey === "async_rp_chara_v1") charaData = { ...charaData, ...restored };
+    else if (storageKey === "async_rp_saved_charas_v1" && Array.isArray(restored)) savedCharacters = restored;
+    else if (storageKey === "async_rp_other_charas_v1" && Array.isArray(restored)) otherCharacters = restored;
+    else if (storageKey === "async_rp_personal_events_v1" && Array.isArray(restored)) personalEvents = restored;
   }
-}
+});
 
+// 既存の呼び出し箇所との互換性を保つラッパー。
 function queueAuxiliaryImageSave(storageKey, value) {
-  const snapshot = JSON.parse(JSON.stringify(value));
-  const workspaceId = String((currentScenario && currentScenario.workspaceId) || "default");
-  auxiliaryImageSaveQueue = auxiliaryImageSaveQueue.catch(() => false).then(() =>
-    saveAuxiliaryImagePayload(workspaceId, storageKey, snapshot)
-  ).catch(err => {
-    console.warn("キャラクター等の画像保存に失敗しました。元データを保持します。", err);
-    // IDB保存に失敗した場合は、画像入りデータをlocalStorageへ残す。
-    safeStorageSetItem(workspaceStorageKeyForId(storageKey, workspaceId), JSON.stringify(snapshot));
-    return false;
-  });
-  return true;
+  return auxiliaryImageManager.queueSave(storageKey, value);
 }
 
 async function migrateAndRestoreAuxiliaryImagesForWorkspace() {
-  const workspaceId = String((currentScenario && currentScenario.workspaceId) || "default");
-  const record = await loadScenarioImagesFromIndexedDB(workspaceId).catch(() => null);
-  const aux = (record && record.auxiliaryImages) || {};
-  for (const storageKey of AUX_IMAGE_STORAGE_KEYS) {
-    const scopedKey = workspaceStorageKey(storageKey);
-    let raw = localStorage.getItem(scopedKey);
-    let fromLegacyGlobal = false;
-    if (!raw) {
-      raw = localStorage.getItem(storageKey);
-      fromLegacyGlobal = !!raw;
-    }
-    if (!raw) continue;
-    let parsed;
-    try { parsed = JSON.parse(raw); } catch (e) { continue; }
-    const packed = collectScenarioImagesForStorage(parsed);
-    const hasLegacyImages = Object.keys(packed.images).length > 0;
-    if (hasLegacyImages) {
-      // 既存のIndexedDB画像に不足分だけを加え、保存成功後にlocalStorageを整理する。
-      await updateScenarioImageRecord(workspaceId, latest => {
-        const merged = { ...(((latest && latest.auxiliaryImages) || {})[storageKey] || {}), ...packed.images };
-        const nextAux = { ...((latest && latest.auxiliaryImages) || {}), [storageKey]: merged };
-        return {
-          ...(latest || {}),
-          images: (latest && latest.images) || {},
-          auxiliaryImages: nextAux
-        };
-      });
-      if (!safeStorageSetItem(scopedKey, JSON.stringify(packed.scenario))) throw new Error("移行後データの保存に失敗しました。");
-      if (fromLegacyGlobal) { try { localStorage.removeItem(storageKey); } catch (e) {} }
-    }
-    const storedMap = ((await loadScenarioImagesFromIndexedDB(workspaceId).catch(() => null)) || {}).auxiliaryImages || {};
-    if (storedMap[storageKey]) {
-      const restored = restoreScenarioImagesFromMap(parsed, storedMap[storageKey]);
-      // 実行中のデータを復元し、localStorageには画像を戻さない。
-      if (storageKey === "async_rp_chara_v1") charaData = { ...charaData, ...restored };
-      else if (storageKey === "async_rp_saved_charas_v1" && Array.isArray(restored)) savedCharacters = restored;
-      else if (storageKey === "async_rp_other_charas_v1" && Array.isArray(restored)) otherCharacters = restored;
-      else if (storageKey === "async_rp_personal_events_v1" && Array.isArray(restored)) personalEvents = restored;
-    }
-  }
+  return auxiliaryImageManager.migrateAndRestore();
 }
 
 async function prepareScenarioImagesForActivation(scenarioObj) {
