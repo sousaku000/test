@@ -491,4 +491,100 @@ function createAuxiliaryImageManager(options) {
   global.loadScenarioImagesFromIndexedDB = loadScenarioImagesFromIndexedDB;
   global.deleteScenarioImagesFromIndexedDB = deleteScenarioImagesFromIndexedDB;
   global.createAuxiliaryImageManager = createAuxiliaryImageManager;
+
+  // ==================== デフォルトアイコン・サンプル画像SVG ====================
+
+  // SVG内に文字列を安全に埋め込むための処理
+  function escapeSVGText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&apos;"
+    })[ch]);
+  }
+
+  function makePlaceholderSVG(emoji, bgColor) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="${escapeSVGText(bgColor)}"/>
+      <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="90">${escapeSVGText(emoji)}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function makeLogoSVG(titleText, subText) {
+    const safeMain = escapeSVGText(titleText || "TITLE LOGO");
+    const safeSub = escapeSVGText(subText || "SCENARIO");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" viewBox="0 0 420 120">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#263259"/>
+          <stop offset="100%" stop-color="#182038"/>
+        </linearGradient>
+      </defs>
+      <rect width="420" height="120" rx="14" fill="url(#lg)" stroke="#6c8cff" stroke-width="3"/>
+      <text x="210" y="52" text-anchor="middle" fill="#eef0f8" font-size="26" font-weight="bold" font-family="sans-serif">${safeMain}</text>
+      <text x="210" y="84" text-anchor="middle" fill="#e5b84b" font-size="15" font-weight="bold" font-family="sans-serif">✦ ${safeSub} ✦</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function makeSceneArtSVG(label, c1, c2, badge) {
+    const safeLabel = escapeSVGText(label || "SCENE");
+    const safeBadge = escapeSVGText(badge || "ART");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+      <defs>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${escapeSVGText(c1)}"/>
+          <stop offset="100%" stop-color="${escapeSVGText(c2)}"/>
+        </linearGradient>
+      </defs>
+      <rect width="640" height="360" fill="url(#bgGrad)"/>
+      <circle cx="520" cy="85" r="46" fill="rgba(255,255,255,0.12)"/>
+      <polygon points="0,360 190,180 360,360" fill="rgba(0,0,0,0.25)"/>
+      <polygon points="240,360 450,145 640,360" fill="rgba(0,0,0,0.32)"/>
+      <rect x="28" y="24" width="120" height="30" rx="6" fill="rgba(22,24,34,0.72)"/>
+      <text x="88" y="44" text-anchor="middle" fill="#e5b84b" font-size="14" font-weight="bold" font-family="sans-serif">${safeBadge}</text>
+      <text x="320" y="185" text-anchor="middle" fill="#ffffff" font-size="28" font-weight="bold" font-family="sans-serif">${safeLabel}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function makeFullbodySVG(name, accentColor, emoji) {
+    const safeName = escapeSVGText(name || "CHARA");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="500" viewBox="0 0 360 500">
+      <rect width="360" height="500" fill="#1d2236"/>
+      <rect x="14" y="14" width="332" height="472" rx="14" fill="none" stroke="${escapeSVGText(accentColor)}" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <circle cx="180" cy="138" r="64" fill="${escapeSVGText(accentColor)}" opacity="0.35"/>
+      <text x="180" y="160" text-anchor="middle" font-size="78">${escapeSVGText(emoji)}</text>
+      <path d="M88,395 Q180,240 272,395 Z" fill="${escapeSVGText(accentColor)}" opacity="0.55"/>
+      <rect x="44" y="418" width="272" height="44" rx="10" fill="#121522"/>
+      <text x="180" y="446" text-anchor="middle" fill="#eef0f8" font-size="20" font-weight="bold" font-family="sans-serif">${safeName}（全身）</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  const DEFAULT_EXPR_DEFS = [
+    { key: "normal", label: "通常", img: makePlaceholderSVG("😐", "#2e364f") },
+    { key: "smile", label: "笑顔", img: makePlaceholderSVG("😄", "#2e4f3e") },
+    { key: "panic", label: "焦り", img: makePlaceholderSVG("💦", "#4f322e") },
+    { key: "sad", label: "悲しみ", img: makePlaceholderSVG("😢", "#2d3b4e") },
+    { key: "angry", label: "怒り", img: makePlaceholderSVG("😠", "#4e2d35") }
+  ];
+
+  const DEFAULT_STAT_ITEMS = [
+    { key: "str", label: "筋力", defaultValue: 5, min: 1, max: 10 },
+    { key: "int", label: "知力", defaultValue: 5, min: 1, max: 10 },
+    { key: "luk", label: "運", defaultValue: 5, min: 1, max: 10 }
+  ];
+
+  // PC版・スマホ版から利用できるように公開
+  global.escapeSVGText = escapeSVGText;
+  global.makePlaceholderSVG = makePlaceholderSVG;
+  global.makeLogoSVG = makeLogoSVG;
+  global.makeSceneArtSVG = makeSceneArtSVG;
+  global.makeFullbodySVG = makeFullbodySVG;
+  global.DEFAULT_EXPR_DEFS = DEFAULT_EXPR_DEFS;
+  global.DEFAULT_STAT_ITEMS = DEFAULT_STAT_ITEMS;
 })(window);
