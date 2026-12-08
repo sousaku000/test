@@ -3939,7 +3939,7 @@ function redoEditorChange() {
 // ==================== ワークスペース内の全画像（キャラクター等）IndexedDB管理 ====================
 const auxiliaryImageManager = createAuxiliaryImageManager({
   getWorkspaceId: () => (currentScenario && currentScenario.workspaceId) || "default",
-  getWorkspaceStorageKey,
+  getWorkspaceStorageKey: workspaceStorageKey,
   getWorkspaceStorageKeyForId: workspaceStorageKeyForId,
   safeStorageSetItem,
   // 実行中データへの反映は各HTML側で行い、画面固有の状態を共通JSへ持ち込まない。
