@@ -6260,6 +6260,20 @@ function closeMobileTopNav() {
   if (bar) bar.classList.remove("mobile-nav-open");
   syncMobileTopNavToggle();
 }
+// スマホ版：上部メニュー内の項目選択後、各切替関数の処理が終わった段階で閉じる。
+// インライン onclick の後に親要素で受け取るため、画面切替処理による状態更新にも対応する。
+(function bindMobileTopNavItemClose() {
+  const bar = document.getElementById("top-global-bar");
+  if (!bar || bar.dataset.mobileNavCloseBound === "true") return;
+  bar.dataset.mobileNavCloseBound = "true";
+  bar.addEventListener("click", function (event) {
+    const clickedButton = event.target && event.target.closest
+      ? event.target.closest("button")
+      : null;
+    if (!clickedButton) return;
+    closeMobileTopNav();
+  });
+})();
 function switchTab(tabName) {
   // 章のシーン編集画面を離れた場合は、上部余白用の状態を解除する。
   if (tabName !== "editor") document.body.classList.remove("mobile-editor-chapter-selected");
