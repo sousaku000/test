@@ -3151,6 +3151,18 @@
   .editor-accordion.is-open > .editor-accordion-content { display: block; }
   .editor-accordion .editor-accordion-content > :first-child { margin-top: 0; }
 
+  /* スマホ版：シナリオ編集のビジュアルプレビューはPC版と同じ16:9を維持し、画面幅に合わせて縮小する。
+     プレイ画面の .novel-stage や編集パネル全体のレイアウトには影響させない。 */
+  @media (max-width: 600px), (pointer: coarse) {
+    #edpanel-story .scene-visual-stage {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      aspect-ratio: 16 / 9;
+    }
+  }
+
 </style>
 </head>
 <body>
