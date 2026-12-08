@@ -3,30 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>
-(function () {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const key = "async_rp_display_mode_v1";
-
-    // mobile.html を直接開いた場合は、保存済み設定や端末判定よりも
-    // このURLを優先してスマホ版を表示する。
-    localStorage.setItem(key, "mobile");
-
-    // 切り替えリンク用の指定は保存した後にURLから取り除く。
-    if (params.get("view") === "mobile") {
-      params.delete("view");
-      const cleanUrl = window.location.pathname +
-        (params.toString() ? "?" + params.toString() : "") +
-        window.location.hash;
-      history.replaceState(null, "", cleanUrl);
-    }
-  } catch (e) {
-    // 保存機能が使えない場合も、mobile.html 自体の表示は続行する。
-  }
-})();
-</script>
-<title>創作リアタイ風・非同期シナリオプレイヤー（スマホ版 試作）</title>
+<title>創作リアタイ風・非同期シナリオプレイヤー（v17.2 役職ルート・選択式カスタム項目対応版）</title>
 <style>
   :root {
     --bg: #161822;
@@ -131,23 +108,6 @@
     flex-wrap: wrap;
     padding-top: 4px;
     border-top: 1px dashed var(--border);
-  }
-  /* シナリオ編集タブは最上部メニュー内で横スライド */
-  .editor-top-subnav {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 6px;
-    padding: 7px 0 3px;
-    border-top: 1px dashed var(--border);
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-  }
-  .editor-top-subnav .subtab-btn {
-    flex: 0 0 auto;
-    min-width: max-content;
-    white-space: nowrap;
   }
   .subnav-bar {
     display: flex;
@@ -862,7 +822,7 @@
   .play-log-drawer .action-log-history { max-height:22vh; overflow-y:auto; }
   .play-log-drawer #ending-box { display:block !important; margin-top:0 !important; }
   .play-log-drawer #ending-box h3 { font-size:.88rem; margin:0 0 8px; }
-  @media (max-width:600px), (pointer: coarse) {
+  @media (max-width:600px) {
     .play-log-drawer { top:13%; width:min(94vw,390px); max-height:76vh; }
     .play-log-panel { max-height:76vh; }
     .play-log-text { max-height:30vh; }
@@ -1598,86 +1558,6 @@
     padding: 10px 12px;
     margin-bottom: 12px;
   }
-  .editor-chapter-list { display:flex; flex-direction:column; gap:8px; }
-  .editor-chapter-row { display:flex; align-items:center; gap:8px; min-width:0; padding:8px; border:1px solid var(--border); border-radius:9px; background:var(--bg); }
-  .editor-chapter-choice {
-    flex:1 1 auto; min-width:0; max-width:100%; padding:7px 10px;
-    border:1px solid transparent; border-radius:8px; background:transparent;
-    color:var(--text); font-size:.88rem; font-weight:700; cursor:pointer;
-    overflow-wrap:anywhere; text-align:left;
-  }
-  .editor-chapter-choice.active { background:rgba(108,140,255,.18); border-color:var(--accent); color:#fff; }
-  .editor-chapter-row-actions { display:flex; flex:0 0 auto; gap:5px; }
-  .editor-chapter-row-actions .btn { padding:6px 8px; font-size:.74rem; }
-  .editor-chapter-list-view, .editor-chapter-edit-view { min-width:0; }
-
-  .story-editor-drawer-tab { display:none; }
-  .scene-tree-drawer-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
-  .story-editor-drawer-content { min-width:0; }
-  .story-group-drawer-tab { display:none; }
-  @media (max-width:1079px), (pointer:coarse) {
-    #edpanel-story .story-editor-workspace { display:flex; flex-direction:column; gap:10px; }
-    /* 階層一覧は画面内の通常フローで開くアコーディオン */
-    /* 階層一覧はメニュータブと反対側（左上）に固定し、直下へ展開 */
-    #edpanel-story .story-editor-left-pane {
-      display:flex; flex-direction:column; position:fixed; z-index:10070;
-      left:max(10px, env(safe-area-inset-left)); top:max(52px, calc(env(safe-area-inset-top) + 48px));
-      width:64px; height:auto; max-height:calc(100dvh - 70px); overflow:visible;
-      padding:0; margin:0; transform:none; filter:drop-shadow(0 5px 14px rgba(0,0,0,.32));
-    }
-    #edpanel-story .story-editor-left-pane.is-open { width:min(92vw, 370px); }
-    body.mobile-nav-open #edpanel-story .story-editor-left-pane { visibility:hidden; pointer-events:none; }
-    .story-editor-drawer-tab {
-      display:flex; position:relative; inset:auto; width:64px; height:64px; min-height:64px;
-      box-sizing:border-box; padding:7px 4px; flex-direction:column; gap:1px;
-      align-items:center; justify-content:center; align-self:flex-start;
-      writing-mode:horizontal-tb; border:1px solid #8954d0; border-radius:50%;
-      background:#35165f; color:#fff; font-weight:800; font-size:.88rem; line-height:1.1;
-      cursor:pointer; white-space:nowrap; box-shadow:none;
-    }
-    .story-editor-drawer-tab:after { content:'＋'; margin:0; font-size:.72rem; line-height:1; }
-    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab { border-radius:50%; }
-    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content,
-    #edpanel-story #scene-group-toolbar.is-open > .story-group-drawer-tab,
-    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content {
-      background:#35165f; border-color:#8954d0; color:#fff;
-    }
-    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-tab:after,
-    #edpanel-story #scene-group-toolbar.is-open > .story-group-drawer-tab:after { content:'－'; }
-    .story-editor-drawer-content {
-      display:none; position:relative; box-sizing:border-box; width:100%; height:auto;
-      max-height:55vh; overflow:auto; margin-top:8px; padding:10px; border:1px solid #8954d0;
-      border-radius:10px; background:#281344;
-    }
-    #edpanel-story .story-editor-left-pane.is-open > .story-editor-drawer-content { display:block; }
-    #edpanel-story .story-editor-left-pane .scene-tree-box { margin:0; padding:8px; }
-    #edpanel-story #scene-group-toolbar {
-      display:none; flex-direction:column; position:relative; z-index:2; inset:auto;
-      width:100%; height:auto; overflow:visible; margin:8px 0 0; padding:0;
-      border:0; background:transparent;
-    }
-    #edpanel-story .story-editor-left-pane.is-open #scene-group-toolbar { display:flex; }
-    .story-group-drawer-tab {
-      display:flex; position:relative; inset:auto; width:100%; max-width:none; min-height:42px;
-      padding:8px 12px; align-items:center; justify-content:space-between;
-      writing-mode:horizontal-tb; border:1px solid #7040b5; border-radius:9px;
-      background:#35165f; border-color:#8954d0; color:#fff; font-weight:800; font-size:.82rem;
-      cursor:pointer; white-space:nowrap; box-shadow:none;
-    }
-    .story-group-drawer-tab:after { content:'＋'; margin-left:10px; }
-    #edpanel-story #scene-group-toolbar .story-group-drawer-content {
-      display:none; position:relative; width:100%; height:auto; max-height:50vh; overflow:auto;
-      padding:10px; border:1px solid #8954d0; border-top:0;
-      border-radius:0 0 10px 10px; background:#281344; color:#fff; box-shadow:none;
-    }
-    #edpanel-story #scene-group-toolbar.is-open .story-group-drawer-content { display:block; }
-    #edpanel-story .story-editor-right-pane { min-width:0; padding-bottom:116px; }
-    #edpanel-story .story-editor-right-pane.is-visual-mode { padding-bottom:0; }
-  }
-  @media (max-width:600px), (pointer:coarse) {
-    #edpanel-story .scene-tree-drawer-actions { align-items:stretch; }
-    #edpanel-story .scene-tree-drawer-actions .btn { width:100%; }
-  }
   .scene-group-batch-row {
     display: flex;
     flex-wrap: wrap;
@@ -1716,8 +1596,8 @@
   .cond-sub-box {
     margin-top: 8px;
     padding: 8px;
-    background: rgba(213, 163, 75, 0.085);
-    border: 1px dashed rgba(213, 163, 75, 0.5);
+    background: rgba(22, 24, 34, 0.6);
+    border: 1px dashed rgba(59, 156, 130, 0.5);
     border-radius: 6px;
   }
   .editor-scene-thumb {
@@ -1752,8 +1632,8 @@
     border-top: 1px dashed var(--border);
   }
   .line-choice-block {
-    background: rgba(213, 163, 75, 0.085);
-    border: 1px solid rgba(213, 163, 75, 0.5);
+    background: rgba(22, 24, 34, 0.65);
+    border: 1px solid rgba(108, 140, 255, 0.45);
     border-radius: 8px;
     padding: 8px;
     margin-top: 8px;
@@ -1816,7 +1696,6 @@
   .scene-line-palette-buttons .btn { flex: 1 1 150px; }
   .scene-line-palette select { margin-top: 5px; }
   .scene-line-palette-hint { color: var(--subtext); font-size: 0.76rem; margin-top: 5px; }
-  #editor-row-palette-toggle { display:none; }
   /* 行種別ごとの視認性カラー */
   .line-step-card {
     position: relative;
@@ -1854,7 +1733,7 @@
   .line-insert-toolbar button { border:1px dashed var(--accent); color:var(--accent); background:var(--panel-light); border-radius:999px; padding:3px 10px; font-size:.72rem; cursor:pointer; }
   .line-insert-toolbar button:hover { background:var(--accent); color:white; }
   .line-drag-hint { color:var(--subtext); font-size:.7rem; margin-left:5px; }
-  @media (max-width:600px), (pointer: coarse) { .line-insert-toolbar { gap:3px; } .line-insert-toolbar button { padding:4px 7px; font-size:.68rem; } }
+  @media (max-width:600px) { .line-insert-toolbar { gap:3px; } .line-insert-toolbar button { padding:4px 7px; font-size:.68rem; } }
   .editor-global-layout { display: block; min-width: 0; }
   .editor-global-memo-pane { min-width: 0; }
   .editor-global-panels { min-width: 0; }
@@ -1867,36 +1746,23 @@
     .story-editor-left-pane .scene-tree-box { margin-bottom: 0; }
     .story-editor-right-pane { min-width: 0; }
   }
-  @media (max-width: 1079px), (pointer: coarse) {
-    /* スマホ版ではメモUIのみ非表示。DOM・保存処理は維持する */
-    #editor-global-memo-pane { display: none !important; }
-    /* メモも階層タブと同じ、丸型タブ＋直下展開のアコーディオンにする */
+  @media (max-width: 1079px) {
     .editor-global-memo-pane {
-      display:flex; flex-direction:column; align-items:flex-end;
-      position:fixed; z-index:10070;
-      top:max(55px, calc(env(safe-area-inset-top) + 48px)); right:max(10px, env(safe-area-inset-right));
-      width:64px; max-height:calc(100dvh - 70px); overflow:visible;
-      padding:0; margin:0; transform:none;
-      filter:drop-shadow(0 5px 14px rgba(0,0,0,.32));
+      position: fixed; z-index: 10020; top: 18%; right: 0;
+      width: min(88vw, 340px); max-height: 68vh; overflow-y: auto;
+      padding: 0; transform: translateX(calc(100% - 42px));
+      transition: transform .22s ease; filter: drop-shadow(0 5px 18px rgba(0,0,0,.24));
     }
-    .editor-global-memo-pane.is-mobile-open { width:min(88vw, 340px); }
+    .editor-global-memo-pane.is-mobile-open { transform: translateX(0); }
     .scenario-memo-mobile-tab {
-      display:flex; position:relative; inset:auto; z-index:2; align-self:flex-end;
-      width:64px; height:64px; min-height:64px; box-sizing:border-box;
-      padding:7px 4px; flex-direction:column; gap:1px;
-      align-items:center; justify-content:center;
-      border:1px solid var(--gold); border-radius:50%; background:var(--panel);
-      color:var(--text); font-size:.88rem; font-weight:700; line-height:1.1; cursor:pointer;
+      display: flex; position: absolute; left: -1px; top: 10px; z-index: 2;
+      writing-mode: vertical-rl; align-items: center; justify-content: center;
+      min-height: 88px; padding: 12px 9px; border: 1px solid var(--gold);
+      border-right: 0; border-radius: 10px 0 0 10px; background: var(--panel);
+      color: var(--text); font-weight: 700; cursor: pointer;
     }
-    .scenario-memo-mobile-tab:after { content:'＋'; font-size:.72rem; line-height:1; }
-    .editor-global-memo-pane.is-mobile-open > .scenario-memo-mobile-tab { background:#35165f; border-color:#8954d0; color:#fff; }
-    .editor-global-memo-pane.is-mobile-open > .scenario-memo-mobile-tab:after { content:'－'; }
-    .scenario-memo-panel {
-      display:none; box-sizing:border-box; width:100%; max-height:55vh; overflow:auto;
-      margin:8px 0 0; border-radius:10px; background:var(--panel);
-    }
-    .editor-global-memo-pane.is-mobile-open > .scenario-memo-panel { display:block; }
-    .scenario-memo-mobile-close { display:none !important; }
+    .scenario-memo-panel { margin-left: 41px; border-radius: 10px 0 0 10px; }
+    .scenario-memo-mobile-close { display: inline-flex !important; }
   }
   .scenario-memo-mobile-close { display: none; }
   .scenario-memo-panel {
@@ -1915,7 +1781,7 @@
   }
   .scenario-memo-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .scenario-memo-collapsed-note { margin-top:7px; color:var(--subtext); font-size:.78rem; }
-  @media (max-width: 600px), (pointer: coarse) {
+  @media (max-width: 600px) {
     .scenario-memo-panel textarea { min-height: 110px; }
   }
   /* 十分な横幅がある場合だけ、行パレットをシーン編集の右側に独立配置 */
@@ -1931,7 +1797,7 @@
 
 
   /* 分岐マップ */
-  .branch-map-overlay { position:fixed; inset:0; z-index:10090; background:rgba(5,8,15,.94); display:flex; flex-direction:column; color:var(--text); }
+  .branch-map-overlay { position:fixed; inset:0; z-index:10050; background:rgba(5,8,15,.94); display:flex; flex-direction:column; color:var(--text); }
   .branch-map-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--border); }
   .branch-map-header-title { min-width:180px; }
   .branch-map-header-title strong { font-size:1.02rem; color:var(--accent); }
@@ -1964,27 +1830,7 @@
   .scene-edit-mode-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:10px 0; padding:10px; background:var(--panel-light); border:1px solid var(--border); border-radius:10px; }
   .scene-edit-mode-switch { display:flex; flex-wrap:wrap; gap:6px; }
   .scene-edit-mode-switch .btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .scene-visual-editor { display:block; }
-  .scene-visual-row-navigation { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0; padding:8px; border:1px solid var(--border); border-radius:10px; background:var(--panel-light); }
-  .scene-visual-row-navigation strong { font-size:.86rem; white-space:nowrap; }
-  .scene-visual-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:10px; padding:3px 0 7px; border-bottom:1px solid var(--border); }
-  .scene-visual-tab { min-width:0; padding:8px 4px; border:1px solid var(--border); border-radius:8px 8px 0 0; background:var(--panel-light); color:var(--subtext); font-size:.8rem; font-weight:700; cursor:pointer; white-space:nowrap; }
-  .scene-visual-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
-  .scene-visual-tab-panel { min-height:82px; padding:10px; background:var(--panel-light); border:1px solid var(--border); border-top:0; border-radius:0 0 10px 10px; }
-  .scene-visual-control-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-items:end; }
-  .scene-visual-control-grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .scene-visual-control-grid label { margin-top:0; font-size:.76rem; }
-  .scene-visual-control-grid input,.scene-visual-control-grid select { min-width:0; padding:7px 6px; font-size:.84rem; }
-  .scene-visual-adjustments { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; align-items:center; }
-  .scene-visual-adjust-row { display:flex; align-items:center; justify-content:center; gap:4px; min-width:0; padding:4px 0; border:0; white-space:nowrap; }
-  .scene-visual-adjust-label { min-width:0; font-size:.78rem; font-weight:700; }
-  .scene-visual-adjust-buttons { display:flex; align-items:center; gap:3px; flex:0 0 auto; }
-  .scene-visual-adjust-buttons .btn { min-width:28px; min-height:34px; padding:4px 6px; font-size:1rem; line-height:1; }
-  .scene-visual-line-list-wrap { display:none; margin-top:10px; padding:10px; border:1px solid var(--border); border-radius:10px; background:rgba(16,18,28,.45); }
-  .scene-visual-line-list-wrap.is-open { display:block; }
-  .scene-visual-line-list-wrap > strong { display:block; margin-bottom:7px; }
-  .scene-visual-title-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:nowrap; margin-bottom:8px; }
-  .scene-visual-line-list-toggle { flex:0 0 auto; padding:6px 9px; font-size:.76rem; }
+  .scene-visual-editor { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr); gap:14px; align-items:start; }
   .scene-visual-stage { position:relative; min-height:360px; overflow:hidden; border:1px solid var(--border); border-radius:12px; background:linear-gradient(145deg,#222b3d,#10141e); background-size:cover; background-position:center; display:flex; flex-direction:column; justify-content:flex-end; }
   .scene-visual-stage::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(5,8,15,.08) 20%,rgba(5,8,15,.72) 100%); pointer-events:none; }
   .scene-visual-stage-inner { position:relative; z-index:1; display:flex; align-items:flex-end; gap:14px; padding:18px; min-height:360px; }
@@ -2010,26 +1856,7 @@
   .scene-visual-line-item.line-type-narration { --line-type-color:#7b9bb8; }
   .scene-visual-line-item.line-type-npc { --line-type-color:#45b89a; }
   .scene-visual-line-item.line-type-choice { --line-type-color:#d5a34b; }
-  @media(max-width:850px) { .scene-visual-stage,.scene-visual-stage-inner { min-height:280px; } }
-  @media(max-width:430px) {
-    .scene-visual-tab { font-size:.7rem; padding:8px 2px; letter-spacing:-.03em; }
-    .scene-visual-control-grid.three { gap:5px; }
-    .scene-visual-control-grid input { padding:7px 4px; font-size:.78rem; }
-    .scene-visual-title-row > strong { font-size:.84rem; }
-  }
-  @media (max-width:1079px), (pointer:coarse) {
-    #edpanel-story #editor-chapter-list-view > .scene-editor-block { padding-top: 6px; }
-    #edpanel-story .scene-edit-mode-bar {
-      position:fixed; z-index:10020; left:0; right:0; bottom:0;
-      box-sizing:border-box; padding:8px 8px max(8px, env(safe-area-inset-bottom));
-      margin:0; border-radius:0; box-shadow:0 -5px 22px rgba(0,0,0,.35); background:rgba(43,47,66,.97); backdrop-filter:blur(8px);
-    }
-    #edpanel-story .scene-edit-mode-bar > div:first-child { display:none; }
-    #edpanel-story .scene-edit-mode-switch { width:100%; justify-content:space-between; }
-    #edpanel-story .scene-edit-mode-switch .btn { flex:1 1 auto; padding:8px 6px; font-size:.76rem; }
-    #edpanel-story .scene-visual-row-navigation .btn { flex:1 1 0; padding:8px 5px; font-size:.78rem; }
-    #edpanel-story .scene-visual-row-navigation strong { font-size:.78rem; }
-  }
+  @media(max-width:850px) { .scene-visual-editor { grid-template-columns:1fr; } .scene-visual-stage,.scene-visual-stage-inner { min-height:280px; } }
 
 
   /* ノベルゲーム表示：編集プレビューと本編で共通の画面構造 */
@@ -2096,7 +1923,7 @@
   }
 
   /* スマホ向け最適化 */
-  @media (max-width: 600px), (pointer: coarse) {
+  @media (max-width: 600px) {
     main { padding: 0 8px; margin-bottom: 40px; }
     .card { padding: 12px; border-radius: 10px; }
     .mode-tab-btn { flex: 1 1 calc(50% - 4px); font-size: 0.75rem; padding: 6px 6px; }
@@ -2148,80 +1975,13 @@
   .exchange-empty{padding:24px 12px;text-align:center;color:var(--subtext)}
   .exchange-hidden{display:none!important}
   @media(max-width:700px){.exchange-chat{max-height:55vh}.exchange-meta{grid-template-columns:1fr}.exchange-message{max-width:100%}.exchange-avatar{width:46px;height:46px;flex-basis:46px}}
-  @media(max-width:600px), (pointer: coarse) {
-    /* 行パレットは下部編集バーから開くアコーディオンとして表示 */
-    .scene-line-palette {
-      display:none; position:fixed; z-index:10035;
-      left:8px; right:8px; bottom:calc(56px + env(safe-area-inset-bottom));
-      box-sizing:border-box; width:auto; max-height:48dvh; overflow:auto;
-      margin:0; padding:12px; border-radius:10px;
-      box-shadow:0 5px 18px rgba(0,0,0,.38); transform:none; transition:none;
-      background:#281344; border:1px solid #8954d0;
-    }
-    #edpanel-story.mobile-row-palette-open .scene-line-palette { display:block; }
-    .scene-line-palette-mobile-tab { display:none !important; }
-    .scene-line-palette-buttons { flex-direction:row; flex-wrap:wrap; }
-    .scene-line-palette-buttons .btn { flex:1 1 42%; }
-    #edpanel-story .scene-edit-mode-switch { display:flex; gap:4px; }
-    #edpanel-story .scene-edit-mode-switch .btn { min-width:0; padding:8px 4px; font-size:.72rem; }
-    #editor-row-palette-toggle { display:inline-block; }
-    #edpanel-story .editor-history-label { display:none; }
-    #edpanel-story .scene-edit-mode-switch .btn:nth-child(1),
-    #edpanel-story .scene-edit-mode-switch .btn:nth-child(2) { flex:0 0 34px; font-size:1rem; padding:7px 2px; }
-  }
-  .scene-line-palette-mobile-tab { display:none }
-  .scene-visual-editor-block .scene-line-palette { display:none; }
-  @media(max-width:600px), (pointer: coarse) {
-    .scene-visual-editor-block .scene-line-palette { display:none; }
-    #edpanel-story.mobile-row-palette-open .scene-visual-editor-block .scene-line-palette { display:block; }
-
-    /* スマホ版：ビジュアル編集の幅制限を親要素から適用する。
-       fieldset は既定の min-width により縮小を止める場合があるため明示的に解除する。 */
-    #editor-content-wrapper,
-    #scenario-editor-fieldset,
-    #scenario-editor-fieldset .editor-global-layout,
-    #scenario-editor-fieldset .editor-global-panels,
-    #edpanel-story,
-    #edpanel-story .story-editor-workspace,
-    #edpanel-story .story-editor-right-pane,
-    #edpanel-story #editor-scenes-container,
-    #edpanel-story .scene-editor-block {
-      width:100%; max-width:100%; min-width:0; box-sizing:border-box;
-    }
-
-    /* スマホ版：ビジュアル編集だけを画面幅内に収める。プレビューの比率・高さ設定は維持 */
-    #edpanel-story .scene-visual-editor-block {
-      width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-x:hidden;
-    }
-    #edpanel-story .scene-visual-editor-block .scene-visual-title-row,
-    #edpanel-story .scene-visual-editor-block .scene-visual-row-navigation,
-    #edpanel-story .scene-visual-editor-block .scene-visual-stage,
-    #edpanel-story .scene-visual-editor-block .scene-visual-tabs,
-    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel,
-    #edpanel-story .scene-visual-editor-block .scene-visual-line-list-wrap {
-      min-width:0; max-width:100%; box-sizing:border-box;
-    }
-    #edpanel-story .scene-visual-editor-block .scene-visual-stage {
-      width:100%;
-    }
-    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel,
-    #edpanel-story .scene-visual-editor-block .scene-visual-line-list-wrap {
-      overflow-wrap:anywhere;
-    }
-    #edpanel-story .scene-visual-editor-block .scene-visual-tab-panel img,
-    #edpanel-story .scene-visual-editor-block .editor-scene-thumb {
-      max-width:100%; height:auto; box-sizing:border-box;
-    }
-    #edpanel-story .scene-visual-editor-block .scene-visual-control-grid > *,
-    #edpanel-story .scene-visual-editor-block .scene-visual-adjust-row {
-      min-width:0;
-    }
-  }
+  @media(max-width:600px){.scene-line-palette{position:fixed;z-index:10010;left:0;right:0;bottom:0;max-height:65vh;overflow:auto;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.35);transform:translateY(calc(100% - 42px));transition:transform .22s ease;padding-top:48px}.scene-line-palette.is-mobile-open{transform:translateY(0)}.scene-line-palette-mobile-tab{display:flex;position:absolute;top:0;left:0;right:0;height:42px;align-items:center;justify-content:center;background:var(--panel);border:0;border-bottom:1px solid var(--border);color:var(--text);font-weight:bold;cursor:pointer;border-radius:14px 14px 0 0}.scene-line-palette-mobile-tab:after{content:'行パレット';}.scene-line-palette-mobile-tab{display:flex}.scene-line-palette-buttons{flex-direction:row}.scene-line-palette-buttons .btn{flex:1 1 42%}}
+  .scene-line-palette-mobile-tab{display:none}
 
 
   /* スマホ版：上部ナビゲーションを上から開閉 */
   .mobile-top-nav-toggle { display:none; }
-  @media (max-width: 600px), (pointer: coarse) {
+  @media (max-width: 600px) {
     #top-global-bar.mobile-top-nav {
       position:fixed;
       top:0; left:0; right:0;
@@ -2254,20 +2014,17 @@
     #top-global-bar.mobile-top-nav .play-top-subnav { gap:6px; }
     #top-global-bar.mobile-top-nav .mode-tab-btn,
     #top-global-bar.mobile-top-nav .subtab-btn { flex:1 1 auto; min-width:calc(50% - 6px); }
-    body.mobile-story-hierarchy-open #mobile-top-nav-toggle { display:none !important; }
   }
 
   /* スマホでボタン操作したとき、ストーリープレビューだけを全画面表示 */
   @media (max-width: 1200px), (pointer: coarse) {
     #story-fullscreen-toggle {
       display: inline-flex;
-      position: fixed;
-      top: max(58px, calc(env(safe-area-inset-top) + 50px));
-      right: max(10px, env(safe-area-inset-right));
+      align-self: flex-end;
       align-items: center;
       justify-content: center;
       min-height: 36px;
-      margin: 0;
+      margin: 0 0 6px auto;
       padding: 7px 12px;
       border: 1px solid var(--accent);
       border-radius: 9px;
@@ -2382,857 +2139,6 @@
   }
 
 
-
-  /* ==========================================================
-     スマホ版 試作レイヤー
-     元の機能・DOM・保存処理には手を加えず、表示と操作感だけを調整。
-     ========================================================== */
-  @media (max-width: 600px), (pointer: coarse) {
-    :root { color-scheme: dark; }
-    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 12px; }
-    body.mobile-nav-toggle-visible main { padding-top:56px !important; }
-    body {
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      -webkit-tap-highlight-color: transparent;
-    }
-    main { width: 100%; max-width: 100%; padding-left: 8px; padding-right: 8px; }
-    .card { margin-bottom: 10px; }
-
-    /* 章選択後は編集画面上部の案内領域を畳み、戻るボタンが階層タブに重ならない最小限の間隔を確保する。 */
-    body.mobile-editor-chapter-selected #editor-content-wrapper > .row:first-child,
-    body.mobile-editor-chapter-selected #editor-content-wrapper > p.hint {
-      display: none;
-    }
-    body.mobile-editor-chapter-selected #editor-chapter-edit-view {
-      padding-top: 72px;
-      box-sizing: border-box;
-    }
-
-    /* 分岐選択肢：背景と文字色を明示して黒つぶれを防ぐ。 */
-    #stage-choices .choice-btn {
-      background: #F1EAF8 !important;
-      color: #40394A !important;
-      border-color: #A98BCB;
-    }
-    #stage-choices .choice-btn:hover,
-    #stage-choices .choice-btn:focus-visible {
-      background: #9273B8 !important;
-      color: #FFFFFF !important;
-    }
-    #stage-choices .choice-cond { color: #665C73; }
-    #stage-choices .choice-btn:hover .choice-cond,
-    #stage-choices .choice-btn:focus-visible .choice-cond { color: #FFFFFF; }
-
-    /* 上部ナビは既存の開閉ボタンから操作。タブは押しやすく配置。 */
-    #top-global-bar.mobile-top-nav {
-      padding-left: 10px;
-      padding-right: 10px;
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
-      border-radius: 0 0 14px 14px;
-    }
-    .mobile-top-nav-toggle {
-      min-height: 40px;
-      padding: 7px 14px;
-      padding-top: max(7px, env(safe-area-inset-top));
-      border-radius: 0 0 10px 10px;
-      font-size: 0.82rem;
-    }
-    #top-global-bar.mobile-top-nav .top-brand-title {
-      max-width: calc(100vw - 42px);
-      white-space: normal;
-      line-height: 1.35;
-    }
-    #top-global-bar.mobile-top-nav .top-mode-tabs,
-    #top-global-bar.mobile-top-nav .play-top-subnav {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
-    /* シナリオ編集メニューは縦並びリスト */
-    #top-global-bar.mobile-top-nav .editor-top-subnav {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 7px;
-      overflow: visible;
-      padding-top: 8px;
-    }
-    #top-global-bar.mobile-top-nav .editor-top-subnav .subtab-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-width: 0;
-      min-height: 46px;
-      flex: none;
-      text-align: left;
-      padding: 11px 14px;
-    }
-    #top-global-bar.mobile-top-nav .mode-tab-btn,
-    #top-global-bar.mobile-top-nav .subtab-btn {
-      width: 100%;
-      min-width: 0;
-      min-height: 42px;
-      margin: 0;
-      padding: 8px 5px;
-      font-size: 0.78rem;
-      line-height: 1.3;
-    }
-
-    /* タップ操作しやすい最低サイズ。 */
-    button, .btn, .home-menu-btn, .choice-btn, .map-spot-btn,
-    .interact-target-btn, .glossary-genre-btn, .copy-log-btn {
-      touch-action: manipulation;
-    }
-    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    select, textarea {
-      max-width: 100%;
-      font-size: 16px;
-    }
-    button, .btn { min-height: 38px; }
-    .row { gap: 7px; }
-    .row > .btn, .row > button { max-width: 100%; }
-
-    /* 横並びになりやすい情報は縦に流して画面幅を確保。 */
-    .play-header, .now-status-bar, .map-top-action-bar,
-    .event-section-header, .exchange-toolbar {
-      align-items: flex-start;
-    }
-    .home-menu-btn { min-height: 62px; padding: 13px 12px; }
-    .home-menu-desc { line-height: 1.45; }
-    .home-action-row { align-items: stretch; }
-    .home-action-row > *, .home-action-row label { max-width: 100%; }
-
-    /* ストーリー表示・入力欄の幅を優先。 */
-    .scene-text, .qa-a, .log-pre, .play-log-text {
-      overflow-wrap: anywhere;
-      word-break: normal;
-    }
-    .player-action-box { padding: 10px; }
-    .player-action-box textarea { width: 100%; min-height: 88px; }
-    .choices-area { gap: 9px; }
-    .choice-btn { min-height: 48px; padding: 12px; }
-    .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-    .map-spot-btn { min-width: 0; padding: 10px; }
-
-    /* 画像・会話カードが画面外へはみ出さないようにする。 */
-    img, video, canvas { max-width: 100%; }
-    .relation-card, .interact-dialogue-card, .detail-npc-card {
-      min-width: 0;
-      overflow-wrap: anywhere;
-    }
-    .exchange-chat, .exchange-bubble, .exchange-message { min-width: 0; }
-    .exchange-chat { overflow-x: hidden; }
-  }
-
-  @media (max-width: 380px) {
-    .map-grid { grid-template-columns: 1fr; }
-    .card { padding: 10px; }
-    .home-status-pill { max-width: 100%; white-space: normal; }
-  }
-
-
-
-  /* ==========================================================
-     スマホ版 v2：ホワイト＆ラベンダーUI / 独立スライドパネル
-     既存のデータ処理・保存ロジックは変更しない。
-     ========================================================== */
-  @media (max-width: 600px), (pointer: coarse) {
-    :root {
-      color-scheme: light;
-      --bg: #FAF8FC;
-      --panel: #FFFFFF;
-      --panel-light: #F1EAF8;
-      --text: #40394A;
-      --subtext: #81788D;
-      --accent: #A98BCB;
-      --accent-hover: #9273B8;
-      --border: #E7DFEF;
-      --danger: #C75C73;
-      --success: #648F7B;
-      --plaza: #9273B8;
-      --plaza-hover: #7E60A5;
-      --gold: #9476B2;
-    }
-    body { background:var(--bg); color:var(--text); }
-    .top-global-bar, #top-global-bar.mobile-top-nav { background:rgba(255,255,255,.97); box-shadow:0 8px 24px rgba(72,55,92,.12); }
-    .card, .dialogue-box, .exchange-editor, .exchange-list, .appearance-manager { background:#fff !important; border-color:var(--border) !important; color:var(--text); box-shadow:0 2px 12px rgba(91,70,115,.06); }
-    .mode-tab-btn, .subtab-btn, .btn-sub { background:#fff; color:#69577F; border-color:var(--border); }
-    .mode-tab-btn.active, .subtab-btn.active { background:#EDE4F6; color:#604879; border-color:#CBB7E0; }
-    .btn:not(.btn-sub):not(.btn-danger), .btn-plaza { background:var(--accent); border-color:var(--accent); color:#fff; }
-    input, select, textarea { background:#fff; color:var(--text); border-color:var(--border); }
-    .home-menu-btn, .entry-choice-card, .map-spot-btn, .exchange-list-item { background:#fff; border-color:var(--border); color:var(--text); }
-    .play-header, .now-status-bar { color:var(--text); }
-    .hint, .home-menu-desc { color:var(--subtext); }
-
-    /* 探索者情報・再開/開始操作をメニューとは別のスライドパネルに */
-    /* 探索者メニューは通常メニューの横に固定し、記録ボタンと重ねない */
-    .mobile-explorer-drawer-toggle {
-      display:block; position:fixed; z-index:10022; top:max(7px, env(safe-area-inset-top)); right:86px;
-      max-width:calc(100vw - 170px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-      border:1px solid #D8C8E8; border-radius:0 0 9px 9px; padding:6px 9px; min-height:38px;
-      color:#624B7B; background:#F1EAF8; box-shadow:0 3px 12px rgba(72,55,92,.14); font-weight:700; font-size:.72rem;
-    }
-    .mobile-explorer-drawer { position:fixed; z-index:10019; top:0; left:0; right:0; max-height:78dvh; overflow:auto;
-      padding: max(54px, calc(env(safe-area-inset-top) + 48px)) 14px 16px; background:rgba(255,255,255,.98);
-      border-bottom:1px solid var(--border); border-radius:0 0 18px 18px; box-shadow:0 12px 30px rgba(72,55,92,.18);
-      transform:translateY(-110%); transition:transform .24s ease; }
-    body.mobile-explorer-drawer-open .mobile-explorer-drawer { transform:translateY(0); }
-    body.mobile-explorer-drawer-open .mobile-explorer-drawer-toggle { top:max(7px, env(safe-area-inset-top)); right:86px; z-index:10023; }
-    .mobile-explorer-drawer-toggle { display:none; }
-    #play-stage-game .mobile-explorer-drawer-toggle { display:block; }
-    #play-stage-game .mobile-explorer-drawer .play-header { display:flex; flex-wrap:wrap; gap:8px; }
-    #play-stage-game .mobile-explorer-drawer .row { flex-wrap:wrap; }
-
-    /* 記録はメインストーリーだけで右下に表示 */
-    #play-log-drawer { position:fixed !important; z-index:10030; right:10px; bottom:max(12px, env(safe-area-inset-bottom)); left:auto; top:auto; width:auto; max-height:none; transform:none !important; filter:none; }
-    #play-log-drawer .play-log-tab { position:relative; display:none; min-height:44px; width:auto; writing-mode:horizontal-tb; border:1px solid #9273B8; border-radius:999px; background:#9273B8; color:#fff; box-shadow:0 4px 14px rgba(72,55,92,.2); }
-    body.mobile-show-play-log #play-log-drawer .play-log-tab { display:flex; margin-left:auto; }
-    #play-log-drawer .play-log-panel { display:none; position:fixed; right:10px; bottom:66px; left:10px; width:auto; max-height:72dvh; overflow:auto; background:#fff; color:var(--text); border:1px solid var(--border); border-radius:16px; box-shadow:0 8px 28px rgba(72,55,92,.2); }
-    #play-log-drawer.is-open .play-log-panel { display:block; }
-    body:not(.mobile-show-play-log) #play-log-drawer { display:none !important; }
-
-    /* 探索者メニューはタブ操作で開閉する */
-    #play-stage-game .mobile-explorer-drawer-toggle { display:block !important; }
-    #play-stage-game .mobile-explorer-drawer .play-header,
-    #play-stage-game .mobile-explorer-drawer .row { flex-wrap:wrap; }
-
-    /* 記録タブは通常時から左下に配置 */
-    #play-log-drawer {
-      right:auto !important;
-      left:10px !important;
-      bottom:max(12px, env(safe-area-inset-bottom)) !important;
-    }
-    #play-log-drawer .play-log-tab { margin-left:0 !important; }
-    #play-log-drawer .play-log-panel { right:10px !important; left:10px !important; }
-    /* 通常時：記録パネルを開いたら上部操作ボタンより前面に表示 */
-    body:not(.mobile-story-fullscreen) #play-log-drawer.is-open {
-      z-index:10055 !important;
-    }
-
-    /* マップ：初期表示はエリア一覧のみ。選択後に詳細を表示 */
-    #panel-map #map-detail-box { display:none !important; }
-    #panel-map #map-detail-box.mobile-area-open { display:block !important; }
-    #panel-map .map-grid { grid-template-columns:1fr; }
-    #panel-map .map-spot-btn { text-align:left; border-radius:12px; padding:13px; }
-
-    /* 交流：選択した交流はチャットを広く表示。編集メタ情報は折りたたみ可能 */
-    #panel-exchange .exchange-layout { display:block; }
-    #panel-exchange:has(.exchange-editor h3) .exchange-list { display:none; }
-    #panel-exchange:has(.exchange-editor h3) .exchange-editor { width:100%; max-width:none; min-height:65dvh; padding:10px; }
-    #panel-exchange .exchange-chat { max-height:none; min-height:48dvh; overflow:auto; }
-    #panel-exchange .exchange-editor .mobile-exchange-meta-toggle { width:100%; margin:8px 0; background:#F1EAF8; color:#624B7B; border:1px solid #D8C8E8; border-radius:10px; padding:9px; }
-    #panel-exchange .exchange-editor .exchange-edit-panel.mobile-meta-collapsed { display:none; }
-
-    /* キャラ設定：青文字の見出し単位で折りたたみタブ化 */
-    #chara-content-wrapper .mobile-chara-section-toggle { display:block; width:100%; text-align:left; margin:10px 0 0; padding:12px 14px; border:1px solid #DCCFEA; border-radius:11px; background:#F1EAF8; color:#624B7B; font-weight:700; }
-    #chara-content-wrapper .mobile-chara-section { padding:10px 4px 14px; border-bottom:1px solid var(--border); }
-    #chara-content-wrapper > h2 { color:#604879; }
-
-    .mobile-display-mode-row { display:flex; justify-content:flex-end; margin-top:10px; padding-top:9px; border-top:1px solid rgba(220,207,234,.35); }
-    .mobile-display-mode-switch { min-height:40px; }
-    .mobile-event-switcher { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 10px; }
-    .mobile-event-category-btn { min-height:44px; padding:9px 8px; border:1px solid #DCCFEA; border-radius:11px; background:#FFFFFF; color:#604879; font-weight:700; }
-    .mobile-event-category-btn.active { background:#9273B8; border-color:#9273B8; color:#FFFFFF; }
-    .mobile-event-list { display:grid; gap:8px; margin-top:8px; }
-    .mobile-event-list-item { display:block; width:100%; min-height:48px; padding:12px 14px; border:1px solid #E7DFEF; border-radius:10px; background:#FAF8FC; color:#40394A; text-align:left; font-weight:700; overflow-wrap:anywhere; }
-    .mobile-event-list-item:after { content:"›"; float:right; color:#9273B8; font-size:1.2rem; line-height:1; }
-    .mobile-event-detail { margin-top:10px; padding:12px; border:1px solid #DCCFEA; border-radius:12px; background:#FAF8FC; color:#40394A; }
-    .mobile-event-detail h3 { margin:10px 0 8px; color:#604879; }
-    .mobile-event-detail .scene-text { white-space:pre-wrap; overflow-wrap:anywhere; }
-    .mobile-event-detail-back { margin-bottom:10px; }
-
-    /* シナリオイベントは白背景＋濃い紫文字で視認性を確保 */
-    #panel-event .event-section-box:not(.personal-box) {
-      background:#FFFFFF !important; border:1px solid #DCCFEA; color:#40394A;
-    }
-    #panel-event .event-section-box:not(.personal-box) .event-section-header strong {
-      color:#604879 !important;
-    }
-    #panel-event .event-section-box:not(.personal-box) .event-section-header .hint,
-    #panel-event .event-section-box:not(.personal-box) .event-card,
-    #panel-event .event-section-box:not(.personal-box) .event-card *:not(.event-status-badge) {
-      color:#40394A !important;
-    }
-    #panel-event .event-section-box:not(.personal-box) .event-card {
-      background:#FAF8FC; border-color:#E7DFEF;
-    }
-
-    /* 交流チャット欄全体の背景のみ薄いラベンダーに変更 */
-    #panel-exchange .exchange-chat { background:#F1EAF8 !important; }
-
-    /* 交流チャットはレイアウトを維持し、セリフ枠の色だけ変更 */
-    #panel-exchange .exchange-message.mine .exchange-bubble {
-      background:#FFFFFF !important; color:#40394A !important; border:1px solid #E7DFEF;
-    }
-    #panel-exchange .exchange-message:not(.mine) .exchange-bubble {
-      background:#DDF3DF !important; color:#315B3A !important; border:1px solid #C8E8CC;
-    }
-    #panel-exchange .exchange-bubble textarea { color:inherit !important; }
-
-    /* 相関図：他キャラは名前一覧、選択後に詳細・編集を表示 */
-    #panel-relation .mobile-relation-name-list { display:grid; gap:7px; }
-    #panel-relation .mobile-relation-name-button {
-      display:flex; align-items:center; justify-content:space-between; width:100%; min-height:46px;
-      padding:10px 13px; border:1px solid #E7DFEF; border-radius:10px;
-      background:#FFFFFF; color:#40394A; text-align:left; font-weight:700;
-    }
-    #panel-relation .mobile-relation-detail-back { margin:0 0 10px; }
-
-    /* マップ詳細を開いたときは一覧を隠し、詳細だけを表示 */
-    #panel-map.mobile-area-open #map-spots-grid { display:none !important; }
-    #panel-map.mobile-area-open > .map-top-action-bar { display:none !important; }
-    #panel-map #map-detail-box .mobile-map-back { display:none; }
-    #panel-map.mobile-area-open #map-detail-box .mobile-map-back { display:inline-flex; }
-  }
-
-
-
-  /* プレイ画面：セリフ枠をステージと分離した構造の通常表示 */
-  .novel-stage-shell { position:relative; width:100%; }
-  .novel-dialogue-outside {
-    position:absolute; left:0; right:0; bottom:0; z-index:2;
-    box-sizing:border-box; width:100%; padding:clamp(10px,1.8vw,18px);
-  }
-  .novel-dialogue-outside .chat-bubble-wrap {
-    position:relative; width:100%; box-sizing:border-box;
-    padding:clamp(10px,1.8vw,18px); border:1px solid rgba(255,255,255,.55);
-    border-radius:12px; background:rgba(10,14,28,.91); color:#fff;
-    box-shadow:0 8px 28px rgba(0,0,0,.38); backdrop-filter:blur(7px);
-  }
-  .novel-dialogue-outside .chat-speaker-meta {
-    display:table; margin:-30px 0 8px; padding:5px 14px;
-    border:1px solid rgba(255,255,255,.55); border-radius:8px 8px 0 0;
-    background:rgba(20,30,52,.96); color:#ffe49a;
-    font-size:clamp(.82rem,1.4vw,1rem); text-shadow:none;
-  }
-  .novel-dialogue-outside .chat-bubble {
-    padding:0; border:0; border-radius:0; background:transparent;
-    box-shadow:none; color:#fff; font-size:clamp(1rem,2vw,1.35rem); line-height:1.7;
-  }
-
-  /* メインストーリー全画面：プレビューとテキストボックスを分離 */
-  @media (max-width: 1200px), (pointer: coarse) {
-    body.mobile-story-fullscreen {
-      --story-bottom-nav-height: 56px;
-      overflow: hidden !important;
-      overscroll-behavior: none;
-    }
-    body.mobile-story-fullscreen #panel-story {
-      position: fixed !important;
-      inset: 0;
-      z-index: 10040;
-      display: flex !important;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 7px;
-      box-sizing: border-box;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 100dvh;
-      margin: 0;
-      padding: max(6px, env(safe-area-inset-top)) 10px calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px);
-      overflow: hidden;
-      background: var(--bg);
-    }
-    body.mobile-story-fullscreen #story-fullscreen-toggle {
-      position: fixed;
-      top: max(8px, env(safe-area-inset-top));
-      right: max(10px, env(safe-area-inset-right));
-      z-index: 10055;
-      margin: 0;
-      min-height: 36px;
-      box-shadow: 0 2px 10px rgba(0,0,0,.35);
-    }
-    body.mobile-story-fullscreen #top-global-bar {
-      display: block !important;
-      position: fixed !important;
-      top: auto !important;
-      right: 0;
-      bottom: 0 !important;
-      left: 0;
-      z-index: 10045;
-      width: 100%;
-      max-height: none !important;
-      padding: 0 !important;
-      overflow: visible !important;
-      transform: none !important;
-      border-radius: 0;
-      background: var(--panel);
-      box-shadow: 0 -3px 14px rgba(0,0,0,.22);
-    }
-    body.mobile-story-fullscreen #top-global-bar .top-mode-row,
-    body.mobile-story-fullscreen #top-global-bar .mobile-display-mode-row,
-    body.mobile-story-fullscreen #mobile-top-nav-toggle {
-      display: none !important;
-    }
-    body.mobile-story-fullscreen #top-global-bar .top-global-inner {
-      padding: 0;
-    }
-    /* 下部ナビゲーションは全画面中に表示しない（最終ルールで一元管理） */
-    body.mobile-story-fullscreen #panel-story > #chapter-start-bar {
-      flex: 0 0 auto;
-      max-height: 44px;
-      min-height: 0;
-      margin: 0;
-      padding: 2px 0;
-      overflow-x: auto;
-      overflow-y: hidden;
-      border: 0;
-      background: transparent;
-    }
-    body.mobile-story-fullscreen #panel-story > #chapter-start-bar:empty { display: none; }
-    body.mobile-story-fullscreen #stage-dialogue-box,
-    body.mobile-story-fullscreen #stage-dialogue-box > .dialogue-content-layer,
-    body.mobile-story-fullscreen #stage-chat-stream,
-    body.mobile-story-fullscreen #stage-chat-stream > .novel-stage-shell {
-      display: contents !important;
-    }
-    body.mobile-story-fullscreen #stage-dialogue-box > .dialogue-content-layer > div:first-child,
-    body.mobile-story-fullscreen #stage-image-wrap {
-      display: none !important;
-    }
-    body.mobile-story-fullscreen .novel-stage-shell { display: contents !important; }
-    body.mobile-story-fullscreen .novel-stage {
-      flex: 1 1 0;
-      min-height: 110px;
-      width: 100%;
-      max-width: none;
-      max-height: none;
-      aspect-ratio: auto;
-      margin: 0;
-      border-radius: 10px;
-      box-sizing: border-box;
-    }
-    body.mobile-story-fullscreen .novel-stage-content {
-      padding: 8px;
-    }
-    body.mobile-story-fullscreen .novel-stage-characters {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-    body.mobile-story-fullscreen .novel-stage .chat-avatar {
-      max-height: 90%;
-    }
-    body.mobile-story-fullscreen .novel-dialogue-outside {
-      position: relative;
-      flex: 0 0 auto;
-      width: 100%;
-      max-height: 24dvh;
-      min-height: 0;
-      box-sizing: border-box;
-      margin: 0;
-      overflow: auto;
-      z-index: 2;
-    }
-    body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble-wrap {
-      position: relative;
-      inset: auto;
-      width: 100%;
-      box-sizing: border-box;
-      padding: 10px 12px;
-      border: 1px solid rgba(255,255,255,.55);
-      border-radius: 12px;
-      background: rgba(10,14,28,.96);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(0,0,0,.25);
-      backdrop-filter: blur(7px);
-    }
-    body.mobile-story-fullscreen .novel-dialogue-outside .chat-speaker-meta {
-      display: table;
-      margin: 0 0 6px;
-      padding: 4px 10px;
-    }
-    body.mobile-story-fullscreen .novel-dialogue-outside .chat-bubble {
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      color: #fff;
-      font-size: clamp(1rem, 2vw, 1.25rem);
-      line-height: 1.65;
-    }
-    body.mobile-story-fullscreen .novel-dialogue-outside .inline-choice-prompt-box {
-      box-sizing: border-box;
-      width: 100%;
-      max-height: 24dvh;
-      overflow: auto;
-      margin: 0;
-    }
-    body.mobile-story-fullscreen .dialogue-controls-row {
-      display: flex;
-      flex: 0 0 auto;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      padding: 2px 0;
-    }
-    body.mobile-story-fullscreen .dialogue-nav-btns {
-      display: flex;
-      flex: 0 0 auto;
-      width: auto;
-    }
-    body.mobile-story-fullscreen #next-line-btn {
-      display: block;
-      min-width: 112px;
-      min-height: 44px;
-      margin: 0;
-      padding: 8px 16px;
-      touch-action: manipulation;
-    }
-    body.mobile-story-fullscreen #stage-choices {
-      display: flex;
-      flex: 0 0 auto;
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 6px;
-      max-height: 18dvh;
-      margin: 0;
-      padding: 0 0 2px;
-      overflow: auto;
-    }
-    body.mobile-story-fullscreen #stage-choices .choice-btn {
-      flex: 1 1 calc(50% - 6px);
-      width: auto;
-      min-width: 0;
-      min-height: 40px;
-      margin: 0;
-      padding: 7px 9px;
-      text-align: center;
-      touch-action: manipulation;
-    }
-    body.mobile-story-fullscreen #play-log-drawer {
-      z-index: 10052 !important;
-      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
-    }
-    body.mobile-story-fullscreen #play-log-drawer .play-log-panel {
-      bottom: calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 58px) !important;
-    }
-    body.mobile-story-fullscreen #play-log-drawer {
-      left:10px !important;
-      right:auto !important;
-      bottom:calc(var(--story-bottom-nav-height) + env(safe-area-inset-bottom) + 7px) !important;
-    }
-    body.mobile-story-fullscreen #chapter-start-bar,
-    body.mobile-story-fullscreen #subtab-detail { display:none !important; }
-    body.mobile-story-fullscreen #stage-scene-image img,
-    body.mobile-story-fullscreen #stage-image-wrap img {
-      max-width:100% !important;
-      max-height:100% !important;
-      object-fit:contain !important;
-    }
-    body.mobile-story-fullscreen .novel-stage {
-      background-size:contain !important;
-      background-repeat:no-repeat !important;
-      background-position:center !important;
-    }
-  }
-
-  /* 位置・重なり順の最終調整：探索者メニュー／全画面ボタン */
-  @media (max-width: 1200px), (pointer: coarse) {
-    /* 探索者メニュータブは「メニュー」タブと反対側（左） */
-    #play-stage-game .mobile-explorer-drawer-toggle {
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      top: max(7px, env(safe-area-inset-top)) !important;
-      z-index: 10062 !important;
-      max-width: min(42vw, 190px);
-    }
-    body.mobile-explorer-drawer-open #play-stage-game .mobile-explorer-drawer-toggle {
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      z-index: 10063 !important;
-    }
-    #play-stage-game .mobile-explorer-drawer {
-      z-index: 10061 !important;
-    }
-    body.mobile-story-fullscreen #play-stage-game .mobile-explorer-drawer-toggle {
-      position: fixed !important;
-      top: max(8px, env(safe-area-inset-top)) !important;
-      left: max(10px, env(safe-area-inset-left)) !important;
-      right: auto !important;
-      z-index: 10063 !important;
-    }
-    body.mobile-story-fullscreen #play-stage-game .mobile-explorer-drawer {
-      z-index: 10062 !important;
-    }
-
-    /* 通常時は「ストーリーを見返す」と同じ高さの右側へ */
-    #panel-story { position: relative; }
-    #panel-story > #chapter-start-bar {
-      min-height: 54px !important;
-      box-sizing: border-box !important;
-      padding: 5px 142px 5px 0 !important;
-      display: flex !important;
-      align-items: center !important;
-      position: relative !important;
-    }
-    #panel-story > #story-fullscreen-toggle {
-      position: absolute !important;
-      top: 50% !important;
-      transform: translateY(-50%) !important;
-      right: 10px !important;
-      left: auto !important;
-      z-index: 10050 !important;
-      margin: 0 !important;
-    }
-    /* 全画面中は右上に固定 */
-    body.mobile-story-fullscreen #panel-story > #story-fullscreen-toggle {
-      position: fixed !important;
-      top: max(8px, env(safe-area-inset-top)) !important;
-      right: max(10px, env(safe-area-inset-right)) !important;
-      left: auto !important;
-      z-index: 10065 !important;
-    }
-    /* 全画面中は下部ナビゲーション全体を非表示 */
-    body.mobile-story-fullscreen #play-top-subnav { display: none !important; }
-
-    /* 選択肢が3つ以上ある場合だけ、残りの縦スペースを選択肢に配分 */
-    body.mobile-story-fullscreen #stage-choices:has(.choice-btn:nth-child(3)) {
-      flex: 0 1 auto !important;
-      min-height: 0 !important;
-      max-height: 28dvh !important;
-      align-content: flex-start !important;
-      align-items: flex-start !important;
-      overflow-x: hidden !important;
-      overflow-y: auto !important;
-      padding: 0 0 2px !important;
-    }
-    body.mobile-story-fullscreen #stage-choices:has(.choice-btn:nth-child(3)) .choice-btn {
-      flex: 0 0 calc(50% - 6px) !important;
-      min-height: 40px !important;
-      height: auto !important;
-      align-self: flex-start !important;
-    }
-
-    /* 行数表示をなくし、記録タブを「すすむ」と同じ行の左側へ */
-    #panel-story .dialogue-controls-row {
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      flex-wrap: nowrap !important;
-      gap: 8px !important;
-    }
-    #panel-story #line-progress-label { display: none !important; }
-    #panel-story .play-log-inline-tab {
-      display: none;
-      flex: 0 0 auto;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 8px 16px;
-      border: 1px solid #9273B8;
-      border-radius: 999px;
-      background: #9273B8;
-      color: #fff;
-      font-weight: 700;
-      box-shadow: 0 4px 14px rgba(72,55,92,.2);
-      cursor: pointer;
-    }
-    body.mobile-show-play-log #panel-story .play-log-inline-tab { display: inline-flex; }
-    #play-log-drawer .play-log-tab { display: none !important; }
-    #panel-story .dialogue-nav-btns { margin-left: auto; flex: 0 0 auto; }
-
-    /* どちらかの上部メニューを開いている間は全画面ボタンを隠す */
-    body.mobile-explorer-drawer-open #story-fullscreen-toggle,
-    #top-global-bar.mobile-nav-open ~ #story-fullscreen-toggle {
-      display: none !important;
-    }
-  }
-
-
-  /* ストーリー上部操作：見返しボタンと全画面ボタンを同じ行に配置 */
-  @media (max-width: 1200px), (pointer: coarse) {
-    #panel-story > #story-top-controls {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 8px !important;
-      width: 100%;
-      min-height: 54px;
-      box-sizing: border-box;
-      position: relative;
-    }
-    #story-top-controls > #chapter-start-bar {
-      display: flex !important;
-      align-items: center !important;
-      flex: 1 1 auto !important;
-      min-width: 0;
-      min-height: 54px !important;
-      max-height: none !important;
-      margin: 0 !important;
-      padding: 5px !important;
-      overflow: visible !important;
-      position: static !important;
-    }
-    #story-top-controls > #story-fullscreen-toggle {
-      display: inline-flex;
-      flex: 0 0 auto;
-      position: static !important;
-      top: auto !important;
-      right: auto !important;
-      left: auto !important;
-      transform: none !important;
-      margin: 0 !important;
-      z-index: 10050 !important;
-      white-space: nowrap;
-    }
-    body.mobile-story-fullscreen #panel-story > #story-top-controls {
-      flex: 0 0 auto;
-      min-height: 48px;
-      padding-top: max(44px, calc(env(safe-area-inset-top) + 38px));
-      box-sizing: content-box;
-    }
-    body.mobile-story-fullscreen #story-top-controls > #chapter-start-bar {
-      display: flex !important;
-      flex: 1 1 auto !important;
-      min-height: 42px !important;
-      max-height: 44px !important;
-      padding: 2px 5px !important;
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-    }
-    body.mobile-story-fullscreen #story-top-controls > #story-fullscreen-toggle {
-      position: static !important;
-      min-height: 36px;
-    }
-  }
-
-  /* スマホ版：編集サブタブを横スライド式に */
-  .editor-subnav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    padding: 4px 2px 9px;
-    gap: 7px;
-  }
-  .editor-subnav .subtab-btn {
-    flex: 0 0 auto;
-    min-width: max-content;
-    white-space: nowrap;
-    padding: 9px 13px;
-  }
-  .editor-accordion {
-    margin-top: 9px;
-    padding: 0;
-    overflow: hidden;
-  }
-  .editor-accordion-toggle {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px;
-    color: var(--text);
-    background: var(--bg);
-    border: 0;
-    text-align: left;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .editor-accordion-toggle::after {
-    content: "＋";
-    color: var(--accent);
-    font-size: 1.05rem;
-    flex: 0 0 auto;
-  }
-  .editor-accordion.is-open > .editor-accordion-toggle::after { content: "－"; }
-  .editor-accordion-content {
-    display: none;
-    padding: 0 10px 10px;
-  }
-  .editor-accordion.is-open > .editor-accordion-content { display: block; }
-  .editor-accordion .editor-accordion-content > :first-child { margin-top: 0; }
-
-  /* ビジュアル編集専用：PC比率の2行プレビューボックス＋枠外の1行要約。プレイ画面には適用しない */
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-speaker-meta { display:none !important; }
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-bubble-wrap {
-    left:0; right:0; bottom:0; width:100%; max-height:none; box-sizing:border-box;
-    padding:clamp(10px,1.8vw,18px); overflow:hidden;
-  }
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-bubble {
-    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
-    overflow:hidden; font-size:clamp(1rem,2vw,1.35rem); line-height:1.7;
-  }
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .inline-choice-prompt-box {
-    left:0; right:0; width:100%; max-height:calc(2.8em + 28px); overflow:hidden;
-    padding:clamp(10px,1.8vw,16px); font-size:clamp(1rem,2vw,1.35rem); line-height:1.4;
-  }
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .scene-visual-choice-list,
-  #edpanel-story .scene-visual-editor-block .scene-visual-stage .scene-visual-choice-preview .scene-visual-choice-list { display:none !important; }
-  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary {
-    display:flex; align-items:baseline; gap:4px; width:100%; min-width:0; margin-top:6px;
-    padding:5px 8px; box-sizing:border-box; border-radius:6px; background:var(--panel-light);
-    font-size:.78rem; line-height:1.35; white-space:nowrap; overflow:hidden;
-  }
-  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary strong { flex:0 0 auto; font-weight:800; }
-  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary span {
-    display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  }
-
-  /* スマホ版：シナリオ編集のビジュアルプレビューはPC版と同じ16:9を維持し、画面幅に合わせて縮小する。
-     プレイ画面の .novel-stage や編集パネル全体のレイアウトには影響させない。 */
-  @media (max-width: 600px), (pointer: coarse) {
-    #edpanel-story .scene-visual-stage {
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      max-height: none;
-      aspect-ratio: 16 / 9;
-    }
-    #edpanel-story .scene-visual-stage {
-      min-height: 320px;
-      max-height: min(68vw, 620px);
-    }
-
-    /* ビジュアル編集プレビュー内は、ボックス・話者名・本文をPC版と同じCSS寸法に統一 */
-    #edpanel-story .scene-visual-stage .chat-bubble-wrap {
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      max-height: none;
-      box-sizing: border-box;
-      overflow: hidden;
-      padding: 18px;
-    }
-    #edpanel-story .scene-visual-stage .chat-speaker-meta {
-      display: table;
-      max-width: none;
-      box-sizing: border-box;
-      margin: -30px 0 8px;
-      padding: 5px 14px;
-      white-space: normal;
-      overflow-wrap: normal;
-      font-size: 1rem;
-      line-height: normal;
-      vertical-align: baseline;
-    }
-    #edpanel-story .scene-visual-stage .chat-bubble {
-      font-size: 1.35rem;
-      line-height: 1.7;
-    }
-    #edpanel-story .scene-visual-stage .inline-choice-prompt-box {
-      left: 0;
-      right: 0;
-      width: 100%;
-      max-height: none;
-      box-sizing: border-box;
-      overflow: visible;
-      padding: 16px;
-      font-size: 1.35rem;
-      line-height: 1.4;
-    }
-  }
-
-
   #chapter-start-notice-overlay {
     position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center;
     padding: 20px; background: rgba(10, 8, 18, .76); box-sizing: border-box;
@@ -3266,7 +2172,7 @@
         <button type="button" class="mode-tab-btn" id="modebtn-home" onclick="switchTab('home')">トップ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-play" onclick="switchTab('play')">1. プレイ</button>
         <button type="button" class="mode-tab-btn" id="modebtn-chara" onclick="switchTab('chara')">2. キャラ設定</button>
-        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">3.シナリオ編集</button>
+        <button type="button" class="mode-tab-btn" id="modebtn-editor" onclick="switchTab('editor')">3. シナリオ編集</button>
       </div>
     </div>
 
@@ -3280,19 +2186,6 @@
       <button type="button" class="subtab-btn" id="subtab-qa" onclick="switchPlaySubtab('qa')">Q &amp; A</button>
       <button type="button" class="subtab-btn" id="subtab-relation" onclick="switchPlaySubtab('relation')">相関図</button>
       <button type="button" class="subtab-btn" id="subtab-exchange" onclick="switchPlaySubtab('exchange')">交流</button>
-    </div>
-    <!-- シナリオ編集内タブ：プレイ画面と同じく最上部メニュー内に配置 -->
-    <div id="editor-top-subnav" class="editor-top-subnav" style="display:none;">
-      <button type="button" class="subtab-btn active" id="edtab-basic" onclick="switchEditorSubtab('basic')">基本・キャラ設定</button>
-      <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC設定</button>
-      <button type="button" class="subtab-btn" id="edtab-map" onclick="switchEditorSubtab('map')">マップ探索エリア</button>
-      <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">ストーリー設定</button>
-      <button type="button" class="subtab-btn" id="edtab-event" onclick="switchEditorSubtab('event')">イベント</button>
-      <button type="button" class="subtab-btn" id="edtab-glossary" onclick="switchEditorSubtab('glossary')">用語集</button>
-      <button type="button" class="subtab-btn" id="edtab-qa" onclick="switchEditorSubtab('qa')">Q&amp;A</button>
-    </div>
-    <div class="mobile-display-mode-row">
-      <button type="button" class="btn btn-sub mobile-display-mode-switch" onclick="switchDisplayMode('pc')">PC版を開く</button>
     </div>
   </div>
 </header>
@@ -3344,14 +2237,6 @@
           <div>
             <span class="home-menu-title">3. シナリオ編集</span>
             <span class="home-menu-desc">基本/NPC/マップ/メインストーリー/イベント/用語集/Q&amp;Aをサブタブごとに作成します</span>
-          </div>
-          <span class="home-menu-arrow">→</span>
-        </button>
-
-        <button type="button" class="home-menu-btn" onclick="switchDisplayMode('pc')">
-          <div>
-            <span class="home-menu-title">PC版を開く</span>
-            <span class="home-menu-desc">PC向けのレイアウトに切り替えます。次回アクセス時もPC版を優先します</span>
           </div>
           <span class="home-menu-arrow">→</span>
         </button>
@@ -3548,8 +2433,6 @@
       <!-- 1D. 本編プレイ画面 -->
       <div id="play-stage-game" class="play-stage-panel">
         <div class="card">
-          <button type="button" id="mobile-explorer-drawer-toggle" class="mobile-explorer-drawer-toggle" onclick="toggleMobileExplorerDrawer()" aria-expanded="false">探索者メニュー</button>
-          <div id="mobile-explorer-drawer" class="mobile-explorer-drawer">
           <div class="play-header">
             <span>探索者：<strong id="hud-chara-name">アレン</strong>（一人称：<span id="hud-first-person">俺</span>）</span>
             <span id="hud-stats">筋力:5 / 知力:5 / 運:5</span>
@@ -3588,7 +2471,6 @@
               <button type="button" class="btn btn-sub" style="padding:5px 10px; font-size:0.78rem;" onclick="setPlayStage('entry')">最初から／つづきから選択へ</button>
             </div>
           </div>
-          </div><!-- /mobile-explorer-drawer -->
 
           <aside id="play-log-drawer" class="play-log-drawer" aria-label="プレイ記録パネル">
             <section class="play-log-panel">
@@ -3660,11 +2542,9 @@
 
           <!-- サブタブ1：メインストーリー -->
           <div id="panel-story" class="play-panel active">
-            <div id="story-top-controls" class="story-top-controls">
-              <!-- ストーリー見返しボタン -->
-              <div id="chapter-start-bar" class="chapter-start-bar"></div>
-              <button type="button" id="story-fullscreen-toggle" onclick="toggleStoryFullscreen()" aria-pressed="false">⛶ 全画面表示</button>
-            </div>
+            <button type="button" id="story-fullscreen-toggle" onclick="toggleStoryFullscreen()" aria-pressed="false">⛶ 全画面表示</button>
+            <!-- ストーリー見返しボタン -->
+            <div id="chapter-start-bar" class="chapter-start-bar"></div>
 
             <div class="dialogue-box" id="stage-dialogue-box">
               <div class="dialogue-content-layer">
@@ -3677,8 +2557,7 @@
                 </div>
                 <div id="stage-chat-stream" class="chat-stream"></div>
                 <div class="dialogue-controls-row">
-                  <button type="button" class="play-log-inline-tab" aria-label="冒険の記録を開く" onclick="togglePlayLogDrawer()">記録</button>
-                  <span class="hint" id="line-progress-label" aria-hidden="true"></span>
+                  <span class="hint" id="line-progress-label"></span>
                   <div class="dialogue-nav-btns">
                     <button type="button" class="btn nav-step-btn" id="next-line-btn" onclick="nextStoryLine()">すすむ →</button>
                   </div>
@@ -3705,7 +2584,6 @@
 
             <div id="map-detail-box" class="dialogue-box" style="min-height:auto;">
               <div class="dialogue-content-layer">
-                <button type="button" class="btn btn-sub mobile-map-back" onclick="closeMobileMapArea()">← 一覧へ戻る</button>
                 <div class="location-tag" id="map-detail-name">エリア名</div>
                 <div id="map-detail-image-wrap" class="scene-image-box" style="display:none;">
                   <img id="map-detail-image" src="" alt="マップエリア画像">
@@ -3735,11 +2613,6 @@
 
           <!-- サブタブ3：イベント -->
           <div id="panel-event" class="play-panel">
-            <div class="mobile-event-switcher" role="tablist" aria-label="イベントの種類">
-              <button type="button" id="mobile-event-main-tab" class="mobile-event-category-btn active" onclick="setMobileEventCategory('main')">メインイベント</button>
-              <button type="button" id="mobile-event-personal-tab" class="mobile-event-category-btn" onclick="setMobileEventCategory('personal')">個人イベント</button>
-            </div>
-            <div id="mobile-event-main-view">
             <div class="event-section-box">
               <div class="event-section-header">
                 <div>
@@ -3758,11 +2631,8 @@
                 </div>
               </div>
               <div id="event-list-container"></div>
-              <div id="mobile-event-main-detail" class="mobile-event-detail" style="display:none;"></div>
-            </div>
             </div>
 
-            <div id="mobile-event-personal-view" style="display:none;">
             <div class="event-section-box personal-box">
               <div class="event-section-header">
                 <div>
@@ -3815,8 +2685,6 @@
               </div>
 
               <div id="personal-event-list-container"></div>
-              <div id="mobile-event-personal-detail" class="mobile-event-detail" style="display:none;"></div>
-            </div>
             </div>
           </div>
 
@@ -4046,6 +2914,17 @@
       </div>
       <p class="hint">項目ごとにサブタブを切り替えて編集できます。編集内容はローカルに自動下書き保存され、JSON出力でいつでも保存・配布可能です。</p>
 
+      <div class="subnav-bar">
+        <button type="button" class="subtab-btn active" id="edtab-basic" onclick="switchEditorSubtab('basic')">基本・キャラ設定</button>
+        <button type="button" class="subtab-btn" id="edtab-npc" onclick="switchEditorSubtab('npc')">NPC</button>
+        <button type="button" class="subtab-btn" id="edtab-map" onclick="switchEditorSubtab('map')">マップ探索エリア</button>
+        <button type="button" class="subtab-btn" id="edtab-story" onclick="switchEditorSubtab('story')">メインストーリー</button>
+        <button type="button" class="subtab-btn" id="edtab-event" onclick="switchEditorSubtab('event')">イベント</button>
+        <button type="button" class="subtab-btn" id="edtab-glossary" onclick="switchEditorSubtab('glossary')">用語集</button>
+        <button type="button" class="subtab-btn" id="edtab-qa" onclick="switchEditorSubtab('qa')">Q&amp;A</button>
+      </div>
+
+
       <fieldset id="scenario-editor-fieldset" style="border:none; margin:0; padding:0;">
         <div class="editor-global-layout">
           <div class="editor-global-panels">
@@ -4161,45 +3040,39 @@
         </div>
 
         <div id="edpanel-story" class="ed-panel">
-          <section id="editor-chapter-list-view" class="editor-chapter-list-view">
-            <div class="scene-editor-block" style="border-color: var(--plaza);">
-              <strong style="color:#7ee0c3;">章の一覧</strong>
-              <div class="row" style="align-items:flex-end; margin-top:10px;">
-                <div class="col">
-                  <label style="margin-top:0;">新しい章のタイトル</label>
-                  <input type="text" id="new-chapter-title" placeholder="例：第3章 遺跡の最奥">
-                </div>
-                <button type="button" class="btn btn-plaza" onclick="addEditorChapter()">＋ 新規作成</button>
+          <div class="scene-editor-block" style="border-color: var(--plaza);">
+            <strong style="color:#7ee0c3;">1. 最初に編集する章を作成・選択・複製</strong>
+            <div class="row" style="align-items:flex-end; margin-top:6px;">
+              <div class="col">
+                <label style="margin-top:0;">新しい章を作成</label>
+                <input type="text" id="new-chapter-title" placeholder="例：第3章 遺跡の最奥">
               </div>
-              <div id="editor-chapter-list" class="editor-chapter-list" aria-label="章の一覧" style="margin-top:12px;"></div>
+              <button type="button" class="btn btn-plaza" onclick="addEditorChapter()">＋ 章を作成して選択</button>
             </div>
-          </section>
+            <div class="row" style="margin-top:10px; align-items:flex-end;">
+              <div class="col">
+                <label style="margin-top:0;">編集する章を選択</label>
+                <select id="editor-active-chapter-select" onchange="selectEditorChapter(this.value)"></select>
+              </div>
+            </div>
+            <div id="editor-selected-chapter-controls" style="margin-top:10px;"></div>
+          </div>
 
-          <section id="editor-chapter-edit-view" class="editor-chapter-edit-view" style="display:none;">
-            <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;">
-              <button type="button" class="btn btn-sub" onclick="showEditorChapterList()">← 章の一覧へ戻る</button>
-              <h3 id="editor-story-scenes-heading" style="margin:0;">選択中の章のシーン編集</h3>
-            </div>
-            <div id="editor-selected-chapter-controls" style="margin:0 0 10px;"></div>
+          <div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;">
+            <h3 id="editor-story-scenes-heading" style="margin:0;">2. 選択中の章のシーン編集（左ツリーで選択 → 右に1シーン表示）</h3>
+            <button type="button" class="btn btn-plaza" onclick="openBranchMap()">◇ 分岐マップを開く</button>
+          </div>
 
           <div class="story-editor-workspace">
-            <aside class="story-editor-left-pane" id="story-hierarchy-drawer">
-              <button type="button" class="story-editor-drawer-tab" onclick="toggleStoryEditorDrawer('hierarchy')" aria-expanded="false">階層</button>
-              <div class="story-editor-drawer-content">
-                <div class="scene-tree-drawer-actions">
-                  <strong>シーン階層</strong>
-                  <button type="button" class="btn btn-plaza" onclick="openBranchMap()">◇ 分岐マップを開く</button>
-                </div>
-                <div id="scene-hierarchy-tree-container" class="scene-tree-box"></div>
-              </div>
-              <div id="scene-group-toolbar" class="scene-group-bar"></div>
+            <aside class="story-editor-left-pane">
+              <div id="scene-hierarchy-tree-container" class="scene-tree-box"></div>
             </aside>
             <div class="story-editor-right-pane">
+              <div id="scene-group-toolbar" class="scene-group-bar"></div>
               <div id="editor-scenes-container" style="margin-top:10px;"></div>
-              <button type="button" id="editor-add-scene-button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
+              <button type="button" class="btn btn-sub btn-block" onclick="addEditorScene()">＋ 選択中の章に新しいシーンを追加</button>
             </div>
           </div>
-          </section>
         </div>
 
         <div id="edpanel-event" class="ed-panel">
@@ -4253,7 +3126,7 @@
 
           </div>
           <aside id="editor-global-memo-pane" class="editor-global-memo-pane">
-            <button type="button" class="scenario-memo-mobile-tab" aria-label="シナリオメモを開く" aria-expanded="false" onclick="toggleScenarioMemoDrawer()">メモ</button>
+            <button type="button" class="scenario-memo-mobile-tab" aria-label="シナリオメモを開く" onclick="toggleScenarioMemoDrawer()">メモ</button>
             <section id="scenario-memo-panel" class="scenario-memo-panel" aria-label="シナリオメモ"></section>
           </aside>
         </div>
@@ -4268,7 +3141,7 @@
         <div class="row" style="margin-top:10px;">
           <button type="button" class="btn col" onclick="applyEditorToPlay()">テストプレイする</button>
           <button type="button" class="btn col" onclick="exportScenarioJSON()">シナリオJSON書き出し</button>
-          <button type="button" id="editor-distribution-export-button" class="btn btn-sub col" onclick="exportScenarioJSON('distribution')">配布用コピーを書き出す</button>
+          <button type="button" class="btn btn-sub col" onclick="exportScenarioJSON('distribution')">配布用コピーを書き出す</button>
         </div>
       </fieldset>
     </div>
@@ -4937,8 +3810,6 @@ let editorDraftSaveTimer = null;
 let focusedEditorSceneIdx = null;
 let editorSceneEditMode = "list";
 let focusedEditorLineIdx = 0;
-let focusedEditorVisualTab = "background";
-let editorVisualLineListOpen = false;
 let branchMapZoom = 1;
 let branchMapWorldSize = { width: 1200, height: 700 };
 
@@ -4949,8 +3820,6 @@ let activeEditorSubtab = "basic";
 let activeEditorChapterId = currentScenario.chapters[0].id;
 let selectedMapSpotIdx = 0;
 let selectedMapTargetKey = "";
-let mobileMapAreaOpened = false;
-let selectedRelationCharacterId = "";
 
 const guestAssignedSpotMap = new Map();
 const npcAssignedSpotMap = new Map();
@@ -5068,27 +3937,88 @@ function redoEditorChange() {
 }
 
 // ==================== ワークスペース内の全画像（キャラクター等）IndexedDB管理 ====================
-const auxiliaryImageManager = createAuxiliaryImageManager({
-  getWorkspaceId: () => (currentScenario && currentScenario.workspaceId) || "default",
-  getWorkspaceStorageKey,
-  getWorkspaceStorageKeyForId: workspaceStorageKeyForId,
-  safeStorageSetItem,
-  // 実行中データへの反映は各HTML側で行い、画面固有の状態を共通JSへ持ち込まない。
-  onRestore(storageKey, restored) {
-    if (storageKey === "async_rp_chara_v1") charaData = { ...charaData, ...restored };
-    else if (storageKey === "async_rp_saved_charas_v1" && Array.isArray(restored)) savedCharacters = restored;
-    else if (storageKey === "async_rp_other_charas_v1" && Array.isArray(restored)) otherCharacters = restored;
-    else if (storageKey === "async_rp_personal_events_v1" && Array.isArray(restored)) personalEvents = restored;
-  }
-});
+const AUX_IMAGE_STORAGE_KEYS = [
+  "async_rp_chara_v1",
+  "async_rp_saved_charas_v1",
+  "async_rp_other_charas_v1",
+  "async_rp_personal_events_v1"
+];
+let auxiliaryImageSaveQueue = Promise.resolve();
 
-// 既存の呼び出し箇所との互換性を保つラッパー。
+async function saveAuxiliaryImagePayload(workspaceId, storageKey, value) {
+  const id = String(workspaceId || "default");
+  const packed = collectScenarioImagesForStorage(value);
+  await updateScenarioImageRecord(id, existing => {
+    const auxiliaryImages = { ...((existing && existing.auxiliaryImages) || {}) };
+    auxiliaryImages[storageKey] = packed.images;
+    return {
+      ...(existing || {}),
+      images: (existing && existing.images) || {},
+      auxiliaryImages
+    };
+  });
+  // 保存開始時に確定したworkspaceIdを使う。処理中に別シナリオへ切り替わっても保存先は変えない。
+  const localKey = workspaceStorageKeyForId(storageKey, id);
+  if (!safeStorageSetItem(localKey, JSON.stringify(packed.scenario))) {
+    throw new Error("画像を除いたデータを保存できませんでした。");
+  }
+}
+
 function queueAuxiliaryImageSave(storageKey, value) {
-  return auxiliaryImageManager.queueSave(storageKey, value);
+  const snapshot = JSON.parse(JSON.stringify(value));
+  const workspaceId = String((currentScenario && currentScenario.workspaceId) || "default");
+  auxiliaryImageSaveQueue = auxiliaryImageSaveQueue.catch(() => false).then(() =>
+    saveAuxiliaryImagePayload(workspaceId, storageKey, snapshot)
+  ).catch(err => {
+    console.warn("キャラクター等の画像保存に失敗しました。元データを保持します。", err);
+    // IDB保存に失敗した場合は、画像入りデータをlocalStorageへ残す。
+    safeStorageSetItem(workspaceStorageKeyForId(storageKey, workspaceId), JSON.stringify(snapshot));
+    return false;
+  });
+  return true;
 }
 
 async function migrateAndRestoreAuxiliaryImagesForWorkspace() {
-  return auxiliaryImageManager.migrateAndRestore();
+  const workspaceId = String((currentScenario && currentScenario.workspaceId) || "default");
+  const record = await loadScenarioImagesFromIndexedDB(workspaceId).catch(() => null);
+  const aux = (record && record.auxiliaryImages) || {};
+  for (const storageKey of AUX_IMAGE_STORAGE_KEYS) {
+    const scopedKey = workspaceStorageKey(storageKey);
+    let raw = localStorage.getItem(scopedKey);
+    let fromLegacyGlobal = false;
+    if (!raw) {
+      raw = localStorage.getItem(storageKey);
+      fromLegacyGlobal = !!raw;
+    }
+    if (!raw) continue;
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch (e) { continue; }
+    const packed = collectScenarioImagesForStorage(parsed);
+    const hasLegacyImages = Object.keys(packed.images).length > 0;
+    if (hasLegacyImages) {
+      // 既存のIndexedDB画像に不足分だけを加え、保存成功後にlocalStorageを整理する。
+      await updateScenarioImageRecord(workspaceId, latest => {
+        const merged = { ...(((latest && latest.auxiliaryImages) || {})[storageKey] || {}), ...packed.images };
+        const nextAux = { ...((latest && latest.auxiliaryImages) || {}), [storageKey]: merged };
+        return {
+          ...(latest || {}),
+          images: (latest && latest.images) || {},
+          auxiliaryImages: nextAux
+        };
+      });
+      if (!safeStorageSetItem(scopedKey, JSON.stringify(packed.scenario))) throw new Error("移行後データの保存に失敗しました。");
+      if (fromLegacyGlobal) { try { localStorage.removeItem(storageKey); } catch (e) {} }
+    }
+    const storedMap = ((await loadScenarioImagesFromIndexedDB(workspaceId).catch(() => null)) || {}).auxiliaryImages || {};
+    if (storedMap[storageKey]) {
+      const restored = restoreScenarioImagesFromMap(parsed, storedMap[storageKey]);
+      // 実行中のデータを復元し、localStorageには画像を戻さない。
+      if (storageKey === "async_rp_chara_v1") charaData = { ...charaData, ...restored };
+      else if (storageKey === "async_rp_saved_charas_v1" && Array.isArray(restored)) savedCharacters = restored;
+      else if (storageKey === "async_rp_other_charas_v1" && Array.isArray(restored)) otherCharacters = restored;
+      else if (storageKey === "async_rp_personal_events_v1" && Array.isArray(restored)) personalEvents = restored;
+    }
+  }
 }
 
 async function prepareScenarioImagesForActivation(scenarioObj) {
@@ -6182,13 +5112,6 @@ function updateTopbarAndRailVisibility() {
   }
 }
 
-function switchDisplayMode(mode) {
-  const nextMode = mode === "pc" ? "pc" : "mobile";
-  try { localStorage.setItem("async_rp_display_mode_v1", nextMode); } catch (e) {}
-  const target = nextMode === "pc" ? "index.html" : "mobile.html?view=mobile";
-  window.location.href = new URL(target, window.location.href).href;
-}
-
 function isMobileStoryLayout() {
   return !!(window.matchMedia && (window.matchMedia("(max-width: 600px)").matches || window.matchMedia("(pointer: coarse)").matches));
 }
@@ -6220,7 +5143,7 @@ function syncMobileOrientationLayout() {
   if (button) {
     button.textContent = isFullscreen ? "⤢ 全画面を終了" : "⛶ 全画面表示";
     button.setAttribute("aria-pressed", isFullscreen ? "true" : "false");
-    syncStoryFullscreenButtonVisibility();
+    button.style.display = isMobileStoryLayout() && isStoryFullscreenContext() ? "inline-flex" : "none";
   }
   if (isFullscreen) {
     const bar = document.getElementById("top-global-bar");
@@ -6233,21 +5156,8 @@ function syncMobileTopNavToggle() {
   const toggle = document.getElementById("mobile-top-nav-toggle");
   if (!bar || !toggle) return;
   const visible = isMobileStoryLayout() && getComputedStyle(bar).display !== "none" && !document.body.classList.contains("mobile-story-fullscreen");
-  document.body.classList.toggle("mobile-nav-toggle-visible", visible);
   toggle.style.display = visible ? "block" : "none";
-  const menuOpen = bar.classList.contains("mobile-nav-open");
-  document.body.classList.toggle("mobile-nav-open", menuOpen);
-  toggle.setAttribute("aria-expanded", menuOpen ? "true" : "false");
-  syncStoryFullscreenButtonVisibility();
-}
-function syncStoryFullscreenButtonVisibility() {
-  const button = document.getElementById("story-fullscreen-toggle");
-  if (!button) return;
-  const bar = document.getElementById("top-global-bar");
-  const menuOpen = !!(bar && bar.classList.contains("mobile-nav-open"));
-  const explorerOpen = document.body.classList.contains("mobile-explorer-drawer-open");
-  const visible = isMobileStoryLayout() && isStoryFullscreenContext() && !menuOpen && !explorerOpen;
-  button.style.display = visible ? "inline-flex" : "none";
+  toggle.setAttribute("aria-expanded", bar.classList.contains("mobile-nav-open") ? "true" : "false");
 }
 function toggleMobileTopNav() {
   const bar = document.getElementById("top-global-bar");
@@ -6261,8 +5171,6 @@ function closeMobileTopNav() {
   syncMobileTopNavToggle();
 }
 function switchTab(tabName) {
-  // 章のシーン編集画面を離れた場合は、上部余白用の状態を解除する。
-  if (tabName !== "editor") document.body.classList.remove("mobile-editor-chapter-selected");
   closeMobileTopNav();
   if (tabName !== "play") document.body.classList.remove("mobile-story-fullscreen");
   if (isDistributionLocked() && tabName === "editor") {
@@ -6270,7 +5178,6 @@ function switchTab(tabName) {
     return;
   }
   activeTabName = tabName;
-  document.body.classList.toggle("mobile-show-play-log", tabName === "play" && activePlayStage === "game" && activePlaySubtab === "story");
   const topBar = document.getElementById("top-global-bar");
   const playSubnav = document.getElementById("play-top-subnav");
   const isViewLocked = !!(currentScenario && currentScenario.lock && currentScenario.lock.viewLocked);
@@ -6288,12 +5195,6 @@ function switchTab(tabName) {
     });
     if (playSubnav) {
       playSubnav.style.display = (tabName === "play" && activePlayStage === "game" && !isViewLocked) ? "flex" : "none";
-    }
-    const editorSubnav = document.getElementById("editor-top-subnav");
-    if (editorSubnav) {
-      const editorMenuVisible = tabName === "editor" && !isViewLocked;
-      const mobileMenuLayout = window.matchMedia && window.matchMedia("(max-width: 600px), (pointer: coarse)").matches;
-      editorSubnav.style.display = editorMenuVisible ? (mobileMenuLayout ? "grid" : "flex") : "none";
     }
   }
 
@@ -6313,7 +5214,6 @@ function switchTab(tabName) {
     renderExpressionGrid();
     renderExportProfileEditor();
     updateStatTotalIndicator();
-    initMobileCharaSections();
   }
   if (tabName === "editor") renderEditor();
 
@@ -6406,8 +5306,7 @@ function openSavedCharacterSelect() {
 
 function setPlayStage(stageName) {
   activePlayStage = stageName;
-  document.body.classList.toggle("mobile-show-play-log", stageName === "game" && activeTabName === "play" && activePlaySubtab === "story");
-  if (stageName !== "game") { document.body.classList.remove("mobile-story-fullscreen"); document.body.classList.remove("mobile-explorer-drawer-open"); }
+  if (stageName !== "game") document.body.classList.remove("mobile-story-fullscreen");
   ["entry", "create-chara", "select-chara", "game"].forEach(st => {
     const el = document.getElementById("play-stage-" + st);
     if (el) el.classList.toggle("active", st === stageName);
@@ -6441,7 +5340,6 @@ function setPlayStage(stageName) {
 function switchPlaySubtab(subName) {
   closeMobileTopNav();
   activePlaySubtab = subName;
-  document.body.classList.toggle("mobile-show-play-log", activeTabName === "play" && activePlayStage === "game" && subName === "story");
   if (subName !== "story") document.body.classList.remove("mobile-story-fullscreen");
   ["detail", "story", "map", "event", "glossary", "qa", "relation", "exchange"].forEach(k => {
     const btn = document.getElementById("subtab-" + k);
@@ -6455,7 +5353,7 @@ function switchPlaySubtab(subName) {
     if (isStoryReviewMode) renderStoryReviewEntry();
     else { autoRouteTriggeredInCycle.clear(); renderScene(); }
   }
-  if (subName === "map") { mobileMapAreaOpened = false; renderMapTab(); }
+  if (subName === "map") renderMapTab();
   if (subName === "event") renderEventTab();
   if (subName === "glossary") renderGlossaryTab();
   if (subName === "qa") renderQATab();
@@ -6465,15 +5363,7 @@ function switchPlaySubtab(subName) {
 }
 
 function switchEditorSubtab(subName) {
-  // 章のシーン編集から別の編集メニューへ移動したら、上部余白を解除する。
-  document.body.classList.remove("mobile-editor-chapter-selected");
   activeEditorSubtab = subName;
-  if (subName === "story") showEditorChapterList();
-  const hierarchyDrawer = document.getElementById("story-hierarchy-drawer");
-  const groupDrawer = document.getElementById("scene-group-toolbar");
-  if (hierarchyDrawer) hierarchyDrawer.classList.remove("is-open");
-  if (groupDrawer) groupDrawer.classList.remove("is-open");
-  document.body.classList.remove("mobile-story-hierarchy-open");
   renderScenarioMemoPanel();
   ["basic", "npc", "map", "story", "event", "glossary", "qa"].forEach(k => {
     const btn = document.getElementById("edtab-" + k);
@@ -6481,7 +5371,6 @@ function switchEditorSubtab(subName) {
     if (btn) btn.classList.toggle("active", k === subName);
     if (panel) panel.classList.toggle("active", k === subName);
   });
-  closeMobileTopNav();
   updateEditorStoryLayoutWidth();
 }
 
@@ -7827,20 +6716,19 @@ function renderRelationTab() {
   mainCard.innerHTML = `
     <img class="relation-avatar" src="${escapeAttr(mainNormal.img || DEFAULT_EXPR_DEFS[0].img)}" alt="${escapeAttr(charaData.name)}">
     <div style="flex:1;">
-      <div><strong>${escapeHTML(charaData.name)}</strong> <span class="relation-badge">自分（探索者）</span></div>
+      <div>
+        <strong>${escapeHTML(charaData.name)}</strong>
+        <span class="relation-badge">自分（探索者）</span>
+      </div>
       <div class="hint" style="margin-top:2px;">${escapeHTML(charaData.gender || "不明")}・${escapeHTML(charaData.age || "不明")}・${escapeHTML(charaData.height || "不明")} ／ 一人称：${escapeHTML(charaData.firstPerson)} ／ 二人称：${escapeHTML(charaData.secondPerson)} ／ 三人称：${escapeHTML(charaData.thirdPerson)}</div>
-      ${customLine}${mainStatsLine}
+      ${customLine}
+      ${mainStatsLine}
       ${charaData.profile ? `<div class="scene-text" style="margin-top:6px;">${escapeHTML(charaData.profile)}</div>` : ""}
-    </div>`;
+    </div>
+  `;
   container.appendChild(mainCard);
 
-  const sectionTitle = document.createElement("h3");
-  sectionTitle.textContent = "他キャラクター";
-  sectionTitle.style.margin = "14px 0 8px";
-  container.appendChild(sectionTitle);
-
   if (otherCharacters.length === 0) {
-    selectedRelationCharacterId = "";
     const empty = document.createElement("p");
     empty.className = "hint";
     empty.textContent = "まだ他のプレイヤーキャラクターは読み込まれていません。右上の「他キャラJSON読込」から追加できます。";
@@ -7848,55 +6736,43 @@ function renderRelationTab() {
     return;
   }
 
-  if (!otherCharacters.some(ch => String(ch.id) === String(selectedRelationCharacterId))) {
-    selectedRelationCharacterId = "";
-  }
+  otherCharacters.forEach((ch) => {
+    const card = document.createElement("div");
+    card.className = "relation-card";
+    const avatarSrc = ch.avatar || (ch.expressions && ch.expressions[0] && ch.expressions[0].img) || DEFAULT_EXPR_DEFS[1].img;
+    const statusId = `rel-save-status-${ch.id}`;
 
-  if (!selectedRelationCharacterId) {
-    const list = document.createElement("div");
-    list.className = "mobile-relation-name-list";
-    otherCharacters.forEach(ch => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "mobile-relation-name-button";
-      button.innerHTML = `<span>${escapeHTML(ch.name || "名称未設定")}</span><span aria-hidden="true">›</span>`;
-      button.onclick = () => { selectedRelationCharacterId = String(ch.id); renderRelationTab(); };
-      list.appendChild(button);
-    });
-    container.appendChild(list);
-    return;
-  }
+    card.innerHTML = `
+      <img class="relation-avatar" src="${escapeAttr(avatarSrc)}" alt="${escapeAttr(ch.name)}">
+      <div style="flex:1; min-width:220px;">
+        <div>
+          <strong>${escapeHTML(ch.name)}</strong>
+          <span class="relation-badge guest">${escapeHTML(ch.relationToMain || "交流キャラ")}</span>
+        </div>
+        ${buildGuestDetailBlockHTML(ch)}
 
-  const ch = otherCharacters.find(item => String(item.id) === String(selectedRelationCharacterId));
-  if (!ch) return;
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "btn btn-sub mobile-relation-detail-back";
-  back.textContent = "← 他キャラクター一覧へ戻る";
-  back.onclick = () => { selectedRelationCharacterId = ""; renderRelationTab(); };
-  container.appendChild(back);
-
-  const card = document.createElement("div");
-  card.className = "relation-card";
-  const avatarSrc = ch.avatar || (ch.expressions && ch.expressions[0] && ch.expressions[0].img) || DEFAULT_EXPR_DEFS[1].img;
-  const statusId = `rel-save-status-${ch.id}`;
-  card.innerHTML = `
-    <img class="relation-avatar" src="${escapeAttr(avatarSrc)}" alt="${escapeAttr(ch.name)}">
-    <div style="flex:1; min-width:0;">
-      <div><strong>${escapeHTML(ch.name)}</strong><span class="relation-badge guest">${escapeHTML(ch.relationToMain || "交流キャラ")}</span></div>
-      ${buildGuestDetailBlockHTML(ch)}
-      <div class="guest-edit-box">
-        ${ch.appearances && ch.appearances.length > 1 ? `<label>マップに表示する形態</label><select onchange="setGuestMapAppearance('${escapeAttr(ch.id)}', this.value)" style="width:100%;margin-bottom:8px;">${ch.appearances.map(a=>`<option value="${escapeAttr(a.id)}" ${a.id === ch.mapAppearanceId ? "selected" : ""}>${escapeHTML(a.name)}</option>`).join("")}</select>` : ""}
-        <div class="row" style="align-items:flex-end;"><div class="col"><label style="margin-top:0;">自分との関係性</label><input type="text" id="rel-rel-${escapeAttr(ch.id)}" value="${escapeAttr(ch.relationToMain || "交流キャラ")}" placeholder="例：相棒、ライバル、同門"></div></div>
-        <label>交流メモ・関係メモ</label>
-        <textarea id="rel-memo-${escapeAttr(ch.id)}" style="min-height:56px;" placeholder="交流した印象やメモを残せます">${escapeHTML(ch.memo || "")}</textarea>
-        <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div><button type="button" class="btn btn-plaza" style="padding:5px 12px; font-size:0.78rem;" onclick="saveOtherCharacterEdit('${escapeAttr(ch.id)}', '${escapeAttr(statusId)}')">関係・メモを保存</button><span id="${escapeAttr(statusId)}" class="save-status-msg"></span></div>
-          <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.75rem;" onclick="removeOtherCharacter('${escapeAttr(ch.id)}')">削除</button>
+        <div class="guest-edit-box">
+          ${ch.appearances && ch.appearances.length > 1 ? `<label>マップに表示する形態</label><select onchange="setGuestMapAppearance('${escapeAttr(ch.id)}', this.value)" style="width:100%;margin-bottom:8px;">${ch.appearances.map(a=>`<option value="${escapeAttr(a.id)}" ${a.id === ch.mapAppearanceId ? "selected" : ""}>${escapeHTML(a.name)}</option>`).join("")}</select>` : ""}
+          <div class="row" style="align-items:flex-end;">
+            <div class="col">
+              <label style="margin-top:0;">自分との関係性</label>
+              <input type="text" id="rel-rel-${escapeAttr(ch.id)}" value="${escapeAttr(ch.relationToMain || "交流キャラ")}" placeholder="例：相棒、ライバル、同門">
+            </div>
+          </div>
+          <label>交流メモ・関係メモ</label>
+          <textarea id="rel-memo-${escapeAttr(ch.id)}" style="min-height:56px;" placeholder="交流した印象やメモを残せます">${escapeHTML(ch.memo || "")}</textarea>
+          <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <div>
+              <button type="button" class="btn btn-plaza" style="padding:5px 12px; font-size:0.78rem;" onclick="saveOtherCharacterEdit('${escapeAttr(ch.id)}', '${escapeAttr(statusId)}')">関係・メモを保存</button>
+              <span id="${escapeAttr(statusId)}" class="save-status-msg"></span>
+            </div>
+            <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:0.75rem;" onclick="removeOtherCharacter('${escapeAttr(ch.id)}')">削除</button>
+          </div>
         </div>
       </div>
-    </div>`;
-  container.appendChild(card);
+    `;
+    container.appendChild(card);
+  });
 }
 
 function updateHUD() {
@@ -8247,16 +7123,6 @@ function renderStoryTextLog() {
   if (bar && !isStoryReviewMode) renderChapterStartBar(null);
 }
 
-function toggleMobileExplorerDrawer() {
-  const open = document.body.classList.toggle("mobile-explorer-drawer-open");
-  const button = document.getElementById("mobile-explorer-drawer-toggle");
-  if (button) {
-    button.setAttribute("aria-expanded", open ? "true" : "false");
-    button.textContent = open ? "探索者を閉じる" : "探索者メニュー";
-  }
-  syncStoryFullscreenButtonVisibility();
-}
-
 function togglePlayLogDrawer() {
   const drawer = document.getElementById("play-log-drawer");
   if (drawer) drawer.classList.toggle("is-open");
@@ -8561,24 +7427,7 @@ function buildNovelStageHTML(scene, contentHTML, activeLine) {
   const sceneImage = scene && scene.image ? String(scene.image).trim() : "";
   const backgroundImage = lineImage || sceneImage;
   const bg = backgroundImage ? `background-image:url('${escapeAttr(backgroundImage)}');` : "";
-
-  // 立ち絵はプレビュー内、セリフ枠はプレビュー外に分離する。
-  // 通常表示では従来どおりプレビュー下部に重ね、全画面表示時だけ外側へ配置する。
-  const parsed = document.createElement("div");
-  parsed.innerHTML = contentHTML || "";
-  const row = parsed.querySelector(".chat-msg-row");
-  const avatar = row ? row.querySelector(".chat-avatar") : null;
-  const bubble = row ? row.querySelector(".chat-bubble-wrap") : null;
-  const avatarHTML = avatar ? avatar.outerHTML : "";
-  const dialogueHTML = bubble ? bubble.outerHTML : parsed.innerHTML;
-
-  return `<div class="novel-stage-shell">
-    <div class="novel-stage" style="${bg}">
-      <div class="novel-stage-shade"></div>
-      <div class="novel-stage-content"><div class="novel-stage-characters">${avatarHTML}</div></div>
-    </div>
-    <div class="novel-dialogue-outside">${dialogueHTML}</div>
-  </div>`;
+  return `<div class="novel-stage" style="${bg}"><div class="novel-stage-shade"></div><div class="novel-stage-content">${contentHTML}</div></div>`;
 }
 
 function renderScene() {
@@ -9435,12 +8284,6 @@ function getEntitiesForMapSpot(spot, spotIdx) {
   return list;
 }
 
-function closeMobileMapArea() {
-  mobileMapAreaOpened = false;
-  selectedMapTargetKey = "";
-  renderMapTab();
-}
-
 function renderMapTab() {
   const grid = document.getElementById("map-spots-grid");
   if (!grid) return;
@@ -9462,17 +8305,12 @@ function renderMapTab() {
     btn.onclick = () => {
       selectedMapSpotIdx = idx;
       selectedMapTargetKey = "";
-      mobileMapAreaOpened = true;
       renderMapTab();
     };
     grid.appendChild(btn);
   });
 
   const curSpot = spots[selectedMapSpotIdx];
-  const mapDetailBox = document.getElementById("map-detail-box");
-  if (mapDetailBox) mapDetailBox.classList.toggle("mobile-area-open", mobileMapAreaOpened);
-  const mapPanel = document.getElementById("panel-map");
-  if (mapPanel) mapPanel.classList.toggle("mobile-area-open", mobileMapAreaOpened);
   document.getElementById("map-detail-name").textContent = formatText(curSpot.name);
   document.getElementById("map-detail-desc").textContent = formatText(curSpot.description || "");
 
@@ -9713,9 +8551,6 @@ function deletePersonalEvent(eventId) {
   const next = before.filter(ev => String(ev && ev.id || "") !== targetId);
   if (next.length === before.length) return;
   personalEvents = next;
-  if (window.mobileEventDetail && window.mobileEventDetail.type === "personal" && String(window.mobileEventDetail.id) === targetId) {
-    window.mobileEventDetail = null;
-  }
   const saved = savePersonalEventsToStorage();
   if (!saved) {
     personalEvents = before;
@@ -9778,42 +8613,10 @@ function importPersonalEventsJSON(event) {
   event.target.value = "";
 }
 
-function setMobileEventCategory(category) {
-  window.mobileEventCategory = category === "personal" ? "personal" : "main";
-  window.mobileEventDetail = null;
-  renderEventTab();
-}
-
-function openMobileEventDetail(type, eventId) {
-  window.mobileEventCategory = type === "personal" ? "personal" : "main";
-  window.mobileEventDetail = { type: window.mobileEventCategory, id: String(eventId || "") };
-  renderEventTab();
-}
-
-function backToMobileEventList() {
-  window.mobileEventDetail = null;
-  renderEventTab();
-}
-
 function renderEventTab() {
-  const category = window.mobileEventCategory || "main";
-  const detail = window.mobileEventDetail || null;
-  const mainView = document.getElementById("mobile-event-main-view");
-  const personalView = document.getElementById("mobile-event-personal-view");
-  const mainTab = document.getElementById("mobile-event-main-tab");
-  const personalTab = document.getElementById("mobile-event-personal-tab");
-  if (mainView) mainView.style.display = category === "main" ? "block" : "none";
-  if (personalView) personalView.style.display = category === "personal" ? "block" : "none";
-  if (mainTab) mainTab.classList.toggle("active", category === "main");
-  if (personalTab) personalTab.classList.toggle("active", category === "personal");
-
   const container = document.getElementById("event-list-container");
-  const detailBox = document.getElementById("mobile-event-main-detail");
   const showEndedChk = document.getElementById("play-show-ended-events");
   const showEnded = showEndedChk ? !!showEndedChk.checked : false;
-  const mainDetailOpen = !!(detail && detail.type === "main");
-  if (container) container.style.display = mainDetailOpen ? "none" : "block";
-  if (detailBox) detailBox.style.display = mainDetailOpen ? "block" : "none";
 
   if (container) {
     container.innerHTML = "";
@@ -9824,6 +8627,7 @@ function renderEventTab() {
       const ended = !st.available && !notStarted;
       return st.available || (showEnded && ended);
     });
+
     if (visibleEvents.length === 0) {
       const p = document.createElement("p");
       p.className = "hint";
@@ -9832,46 +8636,34 @@ function renderEventTab() {
         : "現在参加可能なシナリオイベントはありません（「終了済み・開始前も表示する」をオンにすると一覧を確認できます）。";
       container.appendChild(p);
     } else {
-      const list = document.createElement("div");
-      list.className = "mobile-event-list";
       visibleEvents.forEach(ev => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "mobile-event-list-item";
-        button.textContent = ev.title || "無題のイベント";
-        button.onclick = () => openMobileEventDetail("main", ev.id);
-        list.appendChild(button);
-      });
-      container.appendChild(list);
-    }
-  }
+        const st = getEventAvailability(ev);
+        const linkedPersonals = personalEvents.filter(pe => pe.parentEventId === ev.id);
 
-  if (mainDetailOpen && detailBox) {
-    const ev = (currentScenario.events || []).find(item => String(item.id) === detail.id);
-    if (!ev) {
-      window.mobileEventDetail = null;
-      detailBox.style.display = "none";
-      if (container) container.style.display = "block";
-    } else {
-      const status = getEventAvailability(ev);
-      const linked = personalEvents.filter(item => item.parentEventId === ev.id);
-      const conditions = [];
-      conditions.push(ev.startAfterSceneId ? `発生条件：${ev.startAfterSceneId} 到達後` : "発生条件：制限なし（最初から）");
-      conditions.push(ev.endAfterSceneId ? `終了条件：${ev.endAfterSceneId} 通過後まで` : "終了条件：制限なし（終了なし）");
-      if (ev.isLimited) {
-        conditions.push(`期間限定：${ev.startAt ? "開始 " + ev.startAt.replace("T", " ") : "開始日時未設定"} ／ ${ev.endAt ? "終了 " + ev.endAt.replace("T", " ") : "終了日時未設定"}`);
-      }
-      detailBox.innerHTML = `
-        <button type="button" class="btn btn-sub mobile-event-detail-back" onclick="backToMobileEventList()">← 一覧へ戻る</button>
-        <h3>${escapeHTML(formatText(ev.title || "無題のイベント"))}</h3>
-        <div><span class="event-status-badge ${status.available ? "active-ev" : "ended-ev"}">${escapeHTML(status.badgeText)}</span></div>
-        <div class="hint" style="margin-top:8px;">${conditions.map(escapeHTML).join("<br>")}</div>
-        <div class="hint" style="margin-top:6px;">現在の状態：${escapeHTML(status.reason)}</div>
-        ${ev.hashtag ? `<div class="hint" style="margin-top:8px;">指定タグ：${escapeHTML(ev.hashtag)}</div>` : ""}
-        ${ev.image ? `<div class="scene-image-box" style="margin-top:10px;"><img src="${escapeAttr(ev.image)}" alt="${escapeAttr(ev.title || "イベント画像")}"></div>` : ""}
-        <div class="scene-text" style="margin-top:10px;">${escapeHTML(formatText(ev.content || ""))}</div>
-        ${linked.length ? `<div class="hint" style="margin-top:12px; padding-top:9px; border-top:1px dashed #DCCFEA;">紐づく個人イベント：${linked.map(item => escapeHTML(item.title)).join(" / ")}</div>` : ""}
-      `;
+        const card = document.createElement("div");
+        card.className = "event-card" + (st.available ? "" : " ended");
+        const imgHtml = ev.image
+          ? `<div class="scene-image-box"><img src="${escapeAttr(ev.image)}" alt="${escapeAttr(ev.title)}"></div>`
+          : "";
+
+        const linkedHtml = linkedPersonals.length > 0
+          ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border); font-size:0.8rem; color:#7ee0c3;">
+               紐づく個人イベント（${linkedPersonals.length}件）：${linkedPersonals.map(lp => escapeHTML(lp.title)).join(" / ")}
+             </div>`
+          : "";
+
+        card.innerHTML = `
+          <div>
+            <strong>${escapeHTML(formatText(ev.title))}</strong>
+            <span class="event-status-badge ${st.available ? "active-ev" : "ended-ev"}">${st.available ? "開催中" : "終了"}</span>
+          </div>
+          ${ev.hashtag ? `<div class="hint" style="margin-top:4px;">指定タグ：${escapeHTML(ev.hashtag)}</div>` : ""}
+          ${imgHtml}
+          <div class="scene-text" style="margin-top:8px;">${escapeHTML(formatText(ev.content))}</div>
+          ${linkedHtml}
+        `;
+        container.appendChild(card);
+      });
     }
   }
 
@@ -9880,67 +8672,57 @@ function renderEventTab() {
 
 function renderPersonalEventsSection() {
   const listContainer = document.getElementById("personal-event-list-container");
-  const detailBox = document.getElementById("mobile-event-personal-detail");
-  if (!listContainer || !detailBox) return;
-  const detail = window.mobileEventDetail || null;
-  const detailOpen = !!(detail && detail.type === "personal");
-  listContainer.style.display = detailOpen ? "none" : "block";
-  detailBox.style.display = detailOpen ? "block" : "none";
+  if (!listContainer) return;
+
+  if (personalEvents.length === 0) {
+    listContainer.innerHTML = `<p class="hint" style="margin:4px 0 0;">個人イベントはまだありません。「＋ 個人イベントを作成」または「他プレイヤーのイベントJSONを追加読込」から追加できます。</p>`;
+    return;
+  }
 
   const showEnded = !!(document.getElementById("play-show-ended-events") || {}).checked;
-  const visible = personalEvents.filter(pe => {
+  listContainer.innerHTML = personalEvents.filter(pe => {
     const start = pe.startAt ? Date.parse(pe.startAt) : NaN;
     const end = pe.endAt ? Date.parse(pe.endAt) : NaN;
     const future = Number.isFinite(start) && Date.now() < start;
     const ended = Number.isFinite(end) && Date.now() > end;
     return !future && (showEnded || !ended);
-  });
+  }).map(pe => {
+    const parentEv = pe.parentEventId
+      ? (currentScenario.events || []).find(e => e.id === pe.parentEventId)
+      : null;
+    const parentLabel = parentEv
+      ? `連動：${parentEv.title}`
+      : (pe.parentEventTitle ? `連動：${pe.parentEventTitle}` : "");
 
-  if (detailOpen) {
-    const pe = personalEvents.find(item => String(item.id) === detail.id);
-    if (!pe) {
-      window.mobileEventDetail = null;
-      detailBox.style.display = "none";
-      listContainer.style.display = "block";
-    } else {
-      const parentEv = pe.parentEventId ? (currentScenario.events || []).find(e => e.id === pe.parentEventId) : null;
-      const parentLabel = parentEv ? parentEv.title : (pe.parentEventTitle || "");
-      const now = Date.now();
-      const start = pe.startAt ? Date.parse(pe.startAt) : NaN;
-      const end = pe.endAt ? Date.parse(pe.endAt) : NaN;
-      const ended = Number.isFinite(end) && now > end;
-      const dateText = [pe.startAt ? `開始：${pe.startAt.replace("T", " ")}` : "", pe.endAt ? `終了：${pe.endAt.replace("T", " ")}` : ""].filter(Boolean).join(" / ");
-      detailBox.innerHTML = `
-        <button type="button" class="btn btn-sub mobile-event-detail-back" onclick="backToMobileEventList()">← 一覧へ戻る</button>
-        <h3>${escapeHTML(formatText(pe.title || "無題の個人イベント"))}</h3>
-        <div><span class="event-status-badge ${ended ? "ended-ev" : "active-ev"}">${ended ? "終了" : "開催中"}</span> <span class="event-status-badge personal-ev">作成者：${escapeHTML(pe.creatorName || "不明")}</span></div>
-        ${parentLabel ? `<div class="hint" style="margin-top:8px;">連動イベント：${escapeHTML(parentLabel)}</div>` : ""}
-        ${dateText ? `<div class="hint" style="margin-top:6px;">${escapeHTML(dateText)}</div>` : ""}
-        ${pe.hashtag ? `<div class="hint" style="margin-top:6px;">指定タグ：${escapeHTML(pe.hashtag)}</div>` : ""}
-        ${pe.image ? `<div class="scene-image-box" style="margin-top:10px;"><img src="${escapeAttr(pe.image)}" alt="${escapeAttr(pe.title || "イベント画像")}"></div>` : ""}
-        <div class="scene-text" style="margin-top:10px;">${escapeHTML(formatText(pe.content || ""))}</div>
-        <div class="row" style="justify-content:flex-end; margin-top:14px;"><button type="button" class="btn btn-danger" onclick="deletePersonalEvent('${escapeAttr(pe.id)}')">この個人イベントを削除</button></div>
-      `;
-    }
-    return;
-  }
+    const imgHtml = pe.image
+      ? `<div class="scene-image-box"><img src="${escapeAttr(pe.image)}" alt="${escapeAttr(pe.title)}"></div>`
+      : "";
+    const now = Date.now();
+    const peStart = pe.startAt ? Date.parse(pe.startAt) : NaN;
+    const peEnd = pe.endAt ? Date.parse(pe.endAt) : NaN;
+    const peStarted = !Number.isFinite(peStart) || now >= peStart;
+    const peEnded = Number.isFinite(peEnd) && now > peEnd;
+    const peStatus = peEnded ? "終了" : "開催中";
+    const peDateText = [pe.startAt ? `開始：${pe.startAt.replace("T", " ")}` : "", pe.endAt ? `終了：${pe.endAt.replace("T", " ")}` : ""].filter(Boolean).join(" / ");
 
-  if (visible.length === 0) {
-    listContainer.innerHTML = `<p class="hint" style="margin:4px 0 0;">${personalEvents.length === 0 ? "個人イベントはまだありません。「＋ 個人イベントを作成」または「他プレイヤーのイベントJSONを追加読込」から追加できます。" : "現在表示できる個人イベントはありません。終了済み・開始前も表示する場合はチェックをオンにしてください。"}</p>`;
-    return;
-  }
-  const list = document.createElement("div");
-  list.className = "mobile-event-list";
-  listContainer.innerHTML = "";
-  visible.forEach(pe => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "mobile-event-list-item";
-    button.textContent = pe.title || "無題の個人イベント";
-    button.onclick = () => openMobileEventDetail("personal", pe.id);
-    list.appendChild(button);
-  });
-  listContainer.appendChild(list);
+    return `
+      <div class="event-card personal-ev-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong>${escapeHTML(formatText(pe.title))}</strong>
+            <span class="event-status-badge ${peEnded ? "ended-ev" : "active-ev"}">${peStatus}</span>
+            <span class="event-status-badge personal-ev">作成者：${escapeHTML(pe.creatorName)}</span>
+            ${parentLabel ? `<span class="event-status-badge parent-link-ev">${escapeHTML(parentLabel)}</span>` : ""}
+          </div>
+          <button type="button" class="btn btn-danger" style="padding:3px 9px; font-size:0.72rem;" onclick="deletePersonalEvent('${escapeAttr(pe.id)}')">削除</button>
+        </div>
+        ${peDateText ? `<div class="hint" style="margin-top:4px;">${escapeHTML(peDateText)}</div>` : ""}
+        ${pe.hashtag ? `<div class="hint" style="margin-top:4px;">指定タグ：${escapeHTML(pe.hashtag)}</div>` : ""}
+        ${imgHtml}
+        <div class="scene-text" style="margin-top:8px;">${escapeHTML(formatText(pe.content))}</div>
+      </div>
+    `;
+  }).join("");
 }
 
 // ==================== 用語集（ジャンルタブ・検索・作成者側編集＆別JSON管理） ====================
@@ -10103,7 +8885,6 @@ function renderEditorGlossary() {
         <button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="removeGlossaryItem(${idx})">削除</button>
       </div>
     `;
-    decorateEditorAccordion(row, "glossary", idx, `${item.genre || "一般"}・${item.term || `用語 ${idx + 1}`}`);
     container.appendChild(row);
   });
 }
@@ -10212,7 +8993,6 @@ function renderEditorQA() {
         <button type="button" class="btn btn-danger" style="padding:3px 8px; font-size:0.75rem;" onclick="removeQAItem(${idx})">削除</button>
       </div>
     `;
-    decorateEditorAccordion(row, "qa", idx, item.q || `質問 ${idx + 1}`);
     container.appendChild(row);
   });
 }
@@ -10612,64 +9392,34 @@ function removeEditorCustomField(idx) {
 
 // ==================== 章の作成・選択・複製・削除 ====================
 function renderEditorChaptersSelect() {
+  const sel = document.getElementById("editor-active-chapter-select");
   const ctrlBox = document.getElementById("editor-selected-chapter-controls");
   const chs = currentScenario.chapters || [];
-  const chapterList = document.getElementById("editor-chapter-list");
-  if (chs.length === 0) {
-    if (chapterList) chapterList.innerHTML = `<span class="hint">章がありません。上から新しい章を作成してください。</span>`;
-    if (ctrlBox) ctrlBox.innerHTML = "";
-    return;
-  }
+  if (chs.length === 0) return;
 
   if (!chs.some(c => c.id === activeEditorChapterId)) {
     activeEditorChapterId = chs[0].id;
   }
 
-  if (chapterList) {
-    chapterList.innerHTML = chs.map(c => `
-      <div class="editor-chapter-row">
-        <button type="button" class="editor-chapter-choice ${c.id === activeEditorChapterId ? "active" : ""}" onclick="selectEditorChapter('${escapeAttr(c.id)}')" aria-pressed="${c.id === activeEditorChapterId ? "true" : "false"}">${escapeHTML(c.title)}</button>
-        <div class="editor-chapter-row-actions">
-          <button type="button" class="btn btn-sub" onclick="duplicateEditorChapter('${escapeAttr(c.id)}')">複製</button>
-          <button type="button" class="btn btn-danger" onclick="deleteEditorChapter('${escapeAttr(c.id)}')" ${chs.length <= 1 ? "disabled" : ""}>削除</button>
-        </div>
-      </div>
-    `).join("");
+  if (sel) {
+    sel.innerHTML = chs.map(c =>
+      `<option value="${escapeAttr(c.id)}" ${c.id === activeEditorChapterId ? "selected" : ""}>${escapeHTML(c.title)}</option>`
+    ).join("");
   }
+
   const activeCh = getChapterById(activeEditorChapterId);
   if (ctrlBox && activeCh) {
     ctrlBox.innerHTML = `
       <div class="row" style="align-items:flex-end;">
         <div class="col">
-          <label style="margin-top:0;">章タイトル</label>
+          <label style="margin-top:0;">選択中の章タイトル</label>
           <input type="text" value="${escapeAttr(activeCh.title)}" oninput="renameEditorChapter('${escapeAttr(activeCh.id)}', this.value)">
         </div>
+        <button type="button" class="btn btn-plaza" onclick="duplicateEditorChapter('${escapeAttr(activeCh.id)}')">この章を複製</button>
+        ${chs.length > 1 ? `<button type="button" class="btn btn-danger" onclick="deleteEditorChapter('${escapeAttr(activeCh.id)}')">この章を削除</button>` : ""}
       </div>
     `;
   }
-}
-
-function showEditorChapterList() {
-  document.body.classList.remove("mobile-editor-chapter-selected");
-  const listView = document.getElementById("editor-chapter-list-view");
-  const editView = document.getElementById("editor-chapter-edit-view");
-  if (listView) listView.style.display = "block";
-  if (editView) editView.style.display = "none";
-  const hierarchy = document.getElementById("story-hierarchy-drawer");
-  const groups = document.getElementById("scene-group-toolbar");
-  if (hierarchy) hierarchy.classList.remove("is-open");
-  if (groups) groups.classList.remove("is-open");
-  document.body.classList.remove("mobile-story-hierarchy-open");
-  renderEditorChaptersSelect();
-}
-
-function showEditorChapterEdit() {
-  document.body.classList.add("mobile-editor-chapter-selected");
-  const listView = document.getElementById("editor-chapter-list-view");
-  const editView = document.getElementById("editor-chapter-edit-view");
-  if (listView) listView.style.display = "none";
-  if (editView) editView.style.display = "block";
-  renderEditorChaptersSelect();
 }
 
 function addEditorChapter() {
@@ -10682,7 +9432,7 @@ function addEditorChapter() {
   activeEditorChapterId = id;
   focusedEditorSceneIdx = null;
   if (inp) inp.value = "";
-  showEditorChapterList();
+  renderEditorChaptersSelect();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
@@ -10692,7 +9442,7 @@ function selectEditorChapter(chId) {
   if (!chId) return;
   activeEditorChapterId = chId;
   focusedEditorSceneIdx = null;
-  showEditorChapterEdit();
+  renderEditorChaptersSelect();
   renderEditorScenes();
   scheduleEditorDraftSave();
 }
@@ -10768,7 +9518,7 @@ function duplicateEditorChapter(chId) {
 
   activeEditorChapterId = newChId;
   focusedEditorSceneIdx = null;
-  showEditorChapterList();
+  renderEditorChaptersSelect();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
@@ -10808,44 +9558,10 @@ function deleteEditorChapter(chId) {
   }
   activeEditorChapterId = currentScenario.chapters[0].id;
   focusedEditorSceneIdx = null;
-  showEditorChapterList();
+  renderEditorChaptersSelect();
   renderEditorScenes();
   renderChapterStartBar(currentScenario.scenes.find(s => s.id === currentSceneId));
   scheduleEditorDraftSave();
-}
-
-
-// 編集画面の個別項目アコーディオン（再描画後も開閉状態を維持）
-window.editorAccordionOpen = window.editorAccordionOpen || {};
-function toggleEditorAccordion(type, index) {
-  const key = String(index);
-  window.editorAccordionOpen[type] =
-    window.editorAccordionOpen[type] === key ? null : key;
-  const renderers = {
-    npc: renderEditorNPCs,
-    map: renderEditorMapSpots,
-    event: renderEditorEvents,
-    glossary: renderEditorGlossary,
-    qa: renderEditorQA
-  };
-  if (renderers[type]) renderers[type]();
-}
-function decorateEditorAccordion(element, type, index, label) {
-  const key = String(index);
-  const isOpen = window.editorAccordionOpen[type] === key;
-  const content = document.createElement("div");
-  content.className = "editor-accordion-content";
-  while (element.firstChild) content.appendChild(element.firstChild);
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "editor-accordion-toggle";
-  toggle.textContent = label || "項目";
-  toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
-  toggle.onclick = () => toggleEditorAccordion(type, index);
-  element.classList.add("editor-accordion");
-  element.classList.toggle("is-open", isOpen);
-  element.appendChild(toggle);
-  element.appendChild(content);
 }
 
 // ==================== NPC 編集 ====================
@@ -10902,7 +9618,6 @@ function renderEditorNPCs() {
         <button type="button" class="btn btn-sub" style="padding:7px 12px; font-size:0.82rem;" onclick="addEditorNPCExpression(${idx})">＋ 表情を追加</button>
       </div>
     `;
-    decorateEditorAccordion(block, "npc", idx, npc.name || `NPC ${idx + 1}`);
     container.appendChild(block);
   });
 }
@@ -11133,7 +9848,6 @@ function renderEditorMapSpots() {
         </div>
       </div>
     `;
-    decorateEditorAccordion(div, "map", sIdx, sp.name || `エリア ${sIdx + 1}`);
     container.appendChild(div);
   });
 }
@@ -11554,7 +10268,6 @@ function renderSceneGroupToolbar(chapterScenes) {
     : `<span class="hint">まだグループ名は設定されていません。</span>`;
 
   toolbar.innerHTML = `
-    <div class="story-group-drawer-content">
     <div class="row" style="justify-content:space-between; align-items:center;">
       <div>
         <strong style="font-size:0.86rem; color:var(--accent);">シーングループ管理（選択中の章：${chapterScenes.length}件）</strong>
@@ -11574,8 +10287,6 @@ function renderSceneGroupToolbar(chapterScenes) {
       <input type="text" id="batch-group-name-input" placeholder="一括設定するグループ名（空欄で解除）" style="width:auto; flex:1; min-width:180px; padding:6px 9px; font-size:0.82rem;">
       <button type="button" class="btn btn-plaza" style="padding:6px 11px; font-size:0.78rem;" onclick="applyGroupToSelectedScenes()">選択シーンにグループ適用</button>
     </div>
-    </div>
-    <button type="button" class="story-group-drawer-tab" onclick="toggleStoryEditorDrawer('groups')" aria-expanded="false">シーングループ管理</button>
   `;
 }
 
@@ -11935,7 +10646,24 @@ function renderSingleSceneEditorBlockHTML(sc, globalIdx, totalScenesCount, chapt
           <label style="margin-top:10px;">1行ずつ表示するセリフ・地文・選択肢の流れ</label>
           ${linesHtml}
         </div>
-${renderSceneLinePaletteHTML(lines, globalIdx)}
+        <aside class="scene-line-palette" aria-label="行追加パレット">
+          <button type="button" class="scene-line-palette-mobile-tab" aria-label="行パレットを開閉" onclick="toggleSceneLinePaletteDrawer()"></button>
+          <strong class="scene-line-palette-title">＋ 行追加パレット</strong>
+          <div class="hint">追加する位置を選んでから、行の種類をクリックしてください。</div>
+          <label for="scene-line-insert-position-${globalIdx}">挿入位置</label>
+          <select id="scene-line-insert-position-${globalIdx}">
+            ${lines.map((ln, idx) => `<option value="${idx}">${idx + 1}行目の後ろ（${ln.type === "npc" ? "NPCセリフ" : ln.type === "choice" ? "選択肢分岐" : "地文"}）</option>`).join("")}
+            <option value="-1" selected>末尾に追加</option>
+          </select>
+          <div class="scene-line-palette-buttons">
+            <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'narration')">地文を追加</button>
+            <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'npc')">NPCセリフを追加</button>
+            <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'choice')">選択肢分岐を追加</button>
+            ${isHPEnabled() ? `<button type="button" class="btn btn-sub" style="border-color:var(--success);color:var(--success);" onclick="addSceneLineFromPalette(${globalIdx}, 'hp')">HP変動・回復を追加</button>` : ""}
+            ${isStatsEnabled() ? `<button type="button" class="btn btn-sub" style="border-color:var(--accent);color:var(--accent);" onclick="addSceneLineFromPalette(${globalIdx}, 'stat')">ステータス上昇・下降を追加</button>` : ""}
+          </div>
+          <div class="scene-line-palette-hint">選択した行の直後、または末尾へ挿入します。追加後は自動保存されます。</div>
+        </aside>
       </div>
 
       <div style="margin-top:10px;">
@@ -11967,40 +10695,11 @@ ${renderSceneLinePaletteHTML(lines, globalIdx)}
 
 function setEditorSceneEditMode(mode) {
   editorSceneEditMode = mode === "visual" ? "visual" : "list";
-  editorVisualLineListOpen = false;
-  renderEditorScenes();
-}
-
-function toggleStoryEditorDrawer(which) {
-  const hierarchy = document.getElementById("story-hierarchy-drawer");
-  const groups = document.getElementById("scene-group-toolbar");
-  const target = which === "hierarchy" ? hierarchy : groups;
-  if (!target) return;
-  const willOpen = !target.classList.contains("is-open");
-  target.classList.toggle("is-open", willOpen);
-  if (which === "hierarchy" && !willOpen && groups) groups.classList.remove("is-open");
-  if (which === "groups" && willOpen && hierarchy) hierarchy.classList.add("is-open");
-  const hierarchyOpen = !!(hierarchy && hierarchy.classList.contains("is-open"));
-  document.body.classList.toggle("mobile-story-hierarchy-open", hierarchyOpen);
-  document.querySelectorAll(".story-editor-drawer-tab,.story-group-drawer-tab").forEach(btn => {
-    btn.setAttribute("aria-expanded", btn.parentElement && btn.parentElement.classList.contains("is-open") ? "true" : "false");
-  });
-}
-
-function setEditorVisualTab(tab) {
-  const allowed = ["background", "portrait", "placement", "line-image"];
-  focusedEditorVisualTab = allowed.includes(tab) ? tab : "background";
   renderEditorScenes();
 }
 
 function selectEditorVisualLine(lineIdx) {
   focusedEditorLineIdx = Math.max(0, Number(lineIdx) || 0);
-  editorVisualLineListOpen = false;
-  renderEditorScenes();
-}
-
-function toggleEditorVisualLineList() {
-  editorVisualLineListOpen = !editorVisualLineListOpen;
   renderEditorScenes();
 }
 
@@ -12043,20 +10742,6 @@ function toggleNPCLineVisualOverride(sceneIdx, lineIdx, enabled) {
   scheduleEditorDraftSave();
 }
 
-function adjustVisualLineSetting(sceneIdx, lineIdx, prop, delta) {
-  const scene = currentScenario.scenes[sceneIdx];
-  const line = scene && Array.isArray(scene.lines) ? scene.lines[lineIdx] : null;
-  const npc = line && line.type === "npc" ? getNPCById(line.npcId) : null;
-  if (!line || !npc) return;
-  const target = line.visualOverride ? line : npc;
-  const limits = { visualX: [-45, 45], visualY: [-25, 35], visualScale: [50, 160] };
-  if (!limits[prop]) return;
-  const current = prop === "visualX" ? Number(target.visualPosX ?? target.visualX) || 0
-    : prop === "visualY" ? Number(target.visualPosY ?? target.visualY) || 0
-    : Number(target.visualScale) || 100;
-  updateVisualLineSetting(sceneIdx, lineIdx, prop, current + Number(delta || 0));
-}
-
 function updateVisualLineSetting(sceneIdx, lineIdx, prop, value, rerender = true) {
   const scene = currentScenario.scenes[sceneIdx];
   const line = scene && Array.isArray(scene.lines) ? scene.lines[lineIdx] : null;
@@ -12082,37 +10767,12 @@ function renderSceneEditModeToolbar() {
         <div class="hint">作業内容に合わせて表示を切り替えられます。切り替えてもシナリオデータは変わりません。</div>
       </div>
       <div class="scene-edit-mode-switch">
-        <button type="button" id="editor-undo-btn" class="btn btn-sub" onclick="undoEditorChange()" disabled title="直前の編集を元に戻す" aria-label="Undo"><span class="editor-history-icon">↶</span><span class="editor-history-label"> Undo</span></button>
-        <button type="button" id="editor-redo-btn" class="btn btn-sub" onclick="redoEditorChange()" disabled title="Undoした編集をやり直す" aria-label="Redo"><span class="editor-history-icon">↷</span><span class="editor-history-label"> Redo</span></button>
-        <button type="button" id="editor-row-palette-toggle" class="btn btn-sub" onclick="toggleSceneLinePaletteDrawer()" aria-expanded="false" title="行パレットを開閉">＋ 行パレット</button>
+        <button type="button" id="editor-undo-btn" class="btn btn-sub" onclick="undoEditorChange()" disabled title="直前の編集を元に戻す">↶ Undo</button>
+        <button type="button" id="editor-redo-btn" class="btn btn-sub" onclick="redoEditorChange()" disabled title="Undoした編集をやり直す">↷ Redo</button>
         <button type="button" class="btn btn-sub ${editorSceneEditMode === "list" ? "active" : ""}" onclick="setEditorSceneEditMode('list')">☷ リスト編集</button>
         <button type="button" class="btn btn-sub ${editorSceneEditMode === "visual" ? "active" : ""}" onclick="setEditorSceneEditMode('visual')">▣ ビジュアル編集</button>
       </div>
     </div>
-  `;
-}
-
-function renderSceneLinePaletteHTML(lines, globalIdx) {
-  const safeLines = Array.isArray(lines) ? lines : [];
-  return `
-    <aside class="scene-line-palette" aria-label="行追加パレット">
-      <button type="button" class="scene-line-palette-mobile-tab" aria-label="行パレットを開閉" onclick="toggleSceneLinePaletteDrawer()"></button>
-      <strong class="scene-line-palette-title">＋ 行追加パレット</strong>
-      <div class="hint">追加する位置を選んでから、行の種類をクリックしてください。</div>
-      <label for="scene-line-insert-position-${globalIdx}">挿入位置</label>
-      <select id="scene-line-insert-position-${globalIdx}">
-        ${safeLines.map((ln, idx) => `<option value="${idx}">${idx + 1}行目の後ろ（${ln.type === "npc" ? "NPCセリフ" : ln.type === "choice" ? "選択肢分岐" : "地文"}）</option>`).join("")}
-        <option value="-1" selected>末尾に追加</option>
-      </select>
-      <div class="scene-line-palette-buttons">
-        <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'narration')">地文を追加</button>
-        <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'npc')">NPCセリフを追加</button>
-        <button type="button" class="btn btn-sub" onclick="addSceneLineFromPalette(${globalIdx}, 'choice')">選択肢分岐を追加</button>
-        ${isHPEnabled() ? `<button type="button" class="btn btn-sub" style="border-color:var(--success);color:var(--success);" onclick="addSceneLineFromPalette(${globalIdx}, 'hp')">HP変動・回復を追加</button>` : ""}
-        ${isStatsEnabled() ? `<button type="button" class="btn btn-sub" style="border-color:var(--accent);color:var(--accent);" onclick="addSceneLineFromPalette(${globalIdx}, 'stat')">ステータス上昇・下降を追加</button>` : ""}
-      </div>
-      <div class="scene-line-palette-hint">選択した行の直後、または末尾へ挿入します。追加後は自動保存されます。</div>
-    </aside>
   `;
 }
 
@@ -12146,40 +10806,23 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
   const visualX = visualSource ? Math.max(-45, Math.min(45, Number(visualSource.visualPosX ?? visualSource.visualX) || 0)) : 0;
   const visualY = visualSource ? Math.max(-25, Math.min(35, Number(visualSource.visualPosY ?? visualSource.visualY) || 0)) : 0;
   const visualScale = visualSource ? Math.max(50, Math.min(160, Number(visualSource.visualScale) || 100)) : 100;
-  const visualNpcSelectSettings = npc ? `
-    <div class="scene-visual-control-grid">
-      <div><label>NPC</label><select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'npcId', this.value)">${npcOptions}</select></div>
-      <div><label>表情</label><select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'exprKey', this.value)">${exprOptions}</select></div>
-    </div>
-  ` : `<div class="hint">この行はNPCセリフではありません。NPCセリフを選択すると立ち絵を設定できます。</div>`;
-  const visualNpcPlacementSettings = npc ? `
-    <label style="display:flex;align-items:center;gap:6px;margin:0 0 8px;"><input type="checkbox" ${ln && ln.visualOverride ? "checked" : ""} onchange="toggleNPCLineVisualOverride(${globalIdx}, ${lineIdx}, this.checked)">このセリフだけ個別設定する</label>
-    <div class="scene-visual-adjustments">
-      <div class="scene-visual-adjust-row">
-        <span class="scene-visual-adjust-label">左右</span>
-        <div class="scene-visual-adjust-buttons">
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を左へ10%移動" title="左へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', -10)">−</button>
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を右へ10%移動" title="右へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', 10)">＋</button>
-        </div>
-      </div>
-      <div class="scene-visual-adjust-row">
-        <span class="scene-visual-adjust-label">上下</span>
-        <div class="scene-visual-adjust-buttons">
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を下へ10%移動" title="下へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', -10)">−</button>
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を上へ10%移動" title="上へ10%" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', 10)">＋</button>
-        </div>
-      </div>
-      <div class="scene-visual-adjust-row">
-        <span class="scene-visual-adjust-label">サイズ</span>
-        <div class="scene-visual-adjust-buttons">
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を10%縮小" title="10%縮小" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', -10)">−</button>
-          <button type="button" class="btn btn-sub" aria-label="立ち絵を10%拡大" title="10%拡大" onclick="adjustVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', 10)">＋</button>
-        </div>
-      </div>
-    </div>
-    <button type="button" class="btn btn-sub" style="margin-top:8px;" onclick="resetNPCVisualPosition(${globalIdx}, ${lineIdx})">立ち絵の位置・サイズをリセット</button>
+  const visualNpcSettings = npc ? `
+    <label>NPC</label>
+    <select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'npcId', this.value)">${npcOptions}</select>
+    <label>表情</label>
+    <select onchange="updateLineField(${globalIdx}, ${lineIdx}, 'exprKey', this.value)">${exprOptions}</select>
+    <div class="divider"></div>
+    <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" ${ln && ln.visualOverride ? "checked" : ""} onchange="toggleNPCLineVisualOverride(${globalIdx}, ${lineIdx}, this.checked)">このセリフだけ個別設定する</label>
+    <strong>立ち絵の位置・サイズ</strong>
+    <label>左右位置：${visualX}%</label>
+    <input type="range" min="-40" max="40" value="${visualX}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualX', this.value, false)" onchange="renderEditorScenes()">
+    <label>上下位置：${visualY}%</label>
+    <input type="range" min="-40" max="40" value="${visualY}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualY', this.value, false)" onchange="renderEditorScenes()">
+    <label>表示サイズ：${visualScale}%</label>
+    <input type="range" min="50" max="160" step="5" value="${visualScale}" oninput="updateVisualLineSetting(${globalIdx}, ${lineIdx}, 'visualScale', this.value, false)" onchange="renderEditorScenes()">
+    <button type="button" class="btn btn-sub" onclick="resetNPCVisualPosition(${globalIdx}, ${lineIdx})">立ち絵の位置・サイズをリセット</button>
     <div class="hint">通常はNPC共通の位置・サイズが全セリフ・全表情に反映されます。個別設定をオンにした場合だけ、このセリフ専用の設定になります。</div>
-  ` : `<div class="hint">NPCセリフを選択すると、立ち絵の位置・サイズを調整できます。</div>`;
+  ` : "";
   const lineImageEditor = ln ? `
     <label>選択中の行に表示する画像</label>
     <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;">
@@ -12189,69 +10832,56 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
     ${lineImage ? `<img class="editor-scene-thumb" src="${escapeAttr(lineImage)}" alt="選択中の行画像">` : `<div class="hint">未設定。シーン背景が表示されます。</div>`}
   ` : `<div class="hint">行が追加されると、行ごとの画像をここで設定できます。</div>`;
   return `
-    <div class="scene-editor-block scene-visual-editor-block">
-      <div class="scene-visual-title-row">
+    <div class="scene-editor-block">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;">
         <strong>ビジュアル編集：シーン ${escapeHTML(sc.id)}</strong>
-        <button type="button" class="btn btn-sub scene-visual-line-list-toggle" onclick="toggleEditorVisualLineList()" aria-expanded="${editorVisualLineListOpen ? "true" : "false"}">行一覧 ${editorVisualLineListOpen ? "▲" : "▼"}</button>
+        <span class="hint">テキスト・分岐の編集後に、画像と画面配置を仕上げます</span>
       </div>
-      <div class="hint" style="margin-bottom:8px;">画像と画面配置を確認・調整します</div>
-      <div class="scene-visual-row-navigation">
-        <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(-1)" ${lineIdx <= 0 ? "disabled" : ""}>← 前の行へ</button>
-        <strong>${lines.length ? `${lineIdx + 1} / ${lines.length} 行目` : "行なし"}</strong>
-        <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(1)" ${lineIdx >= lines.length - 1 ? "disabled" : ""}>次の行へ →</button>
-      </div>
-      <div class="novel-stage scene-visual-stage" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
-        <div class="novel-stage-shade"></div>
-        <div class="novel-stage-content scene-visual-stage-inner">
-          ${isChoice ? `
-            <div class="inline-choice-prompt-box scene-visual-choice-preview">
-              <strong>◆ 分岐ポイント：</strong>${escapeHTML(formatText(ln.prompt || ln.text || "選択してください："))}
-              ${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}
+      <div class="scene-visual-editor">
+        <section>
+          <div class="novel-stage scene-visual-stage" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
+            <div class="novel-stage-shade"></div>
+            <div class="novel-stage-content scene-visual-stage-inner">
+              ${isChoice ? `
+                <div class="inline-choice-prompt-box scene-visual-choice-preview">
+                  <strong>◆ 分岐ポイント：</strong>${escapeHTML(formatText(ln.prompt || ln.text || "選択してください："))}
+                  ${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}
+                </div>
+              ` : (npc ? buildNPCDialogueHTML(Object.assign({}, ln, { __sceneIdx: globalIdx, __lineIdx: lineIdx }), npc, expr) :
+                buildNarrationDialogueHTML(`<span id="scene-visual-dialogue-text" class="scene-visual-dialogue-text">${escapeHTML(dialogueText)}</span>${buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`)}`))}
             </div>
-          ` : (npc ? buildNPCDialogueHTML(Object.assign({}, ln, { __sceneIdx: globalIdx, __lineIdx: lineIdx }), npc, expr) :
-            buildNarrationDialogueHTML(`<span id="scene-visual-dialogue-text" class="scene-visual-dialogue-text">${escapeHTML(dialogueText)}</span>${ln ? buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`) : ""}`))}
-        </div>
-      </div>
-      <div class="scene-visual-line-summary" aria-label="選択中の行のテキスト">
-        <strong>${escapeHTML(npc ? npc.name : isChoice ? "分岐" : isHPLine ? "HP変動" : isStatLine ? "ステータス" : "地文")}：</strong>
-        <span>「${escapeHTML(String(dialogueText || "").replace(/\s+/g, " "))}」</span>
-      </div>
-      <div class="scene-visual-tabs" role="tablist" aria-label="ビジュアル編集項目">
-        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "background" ? "active" : ""}" onclick="setEditorVisualTab('background')">背景</button>
-        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "placement" ? "active" : ""}" onclick="setEditorVisualTab('placement')">配置</button>
-        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "portrait" ? "active" : ""}" onclick="setEditorVisualTab('portrait')">立ち絵</button>
-        <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "line-image" ? "active" : ""}" onclick="setEditorVisualTab('line-image')">行画像</button>
-      </div>
-      <div class="scene-visual-tab-panel">
-        ${focusedEditorVisualTab === "background" ? `
-          <strong>シーン背景画像</strong>
-          <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          </div>
+          <div class="hint" style="margin-top:6px;">選択中の行に専用背景画像があれば画面全体に表示し、未設定ならシーン背景を使用します。</div>
+          ${ln ? `
+            <div class="scene-visual-side" style="margin-top:12px;">
+              <strong>表示画像・立ち絵</strong>
+              <div class="hint" style="margin:4px 0 8px;">${lineIdx + 1}行目 / ${lines.length}行</div>
+              <div class="row" style="gap:6px;align-items:center;">
+                <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(-1)" ${lineIdx <= 0 ? "disabled" : ""}>↑ 前の行</button>
+                <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(1)" ${lineIdx >= lines.length - 1 ? "disabled" : ""}>↓ 次の行</button>
+                <span class="hint">行順は変更されません</span>
+              </div>
+              ${lineImageEditor}
+              ${visualNpcSettings}
+            </div>
+          ` : ""}
+        </section>
+        <aside class="scene-visual-side">
+          <strong>ビジュアル設定</strong>
+          <label>シーン背景画像</label>
+          <div class="row" style="align-items:center;gap:6px;flex-wrap:wrap;">
             <input type="file" accept="image/*" style="font-size:0.72rem;max-width:220px;" onchange="uploadSceneImage(event, ${globalIdx})">
             ${sceneImage ? `<button type="button" class="btn btn-sub" onclick="clearSceneImage(${globalIdx})">背景をクリア</button>` : ""}
           </div>
           ${sceneImage ? `<img class="editor-scene-thumb" src="${escapeAttr(sceneImage)}" alt="シーン背景画像">` : `<div class="hint">背景画像は未設定です。</div>`}
-        ` : ""}
-        ${focusedEditorVisualTab === "placement" ? `
-          <strong>NPC・表情</strong>
-          <div style="margin-top:8px;">${visualNpcSelectSettings}</div>
-        ` : ""}
-        ${focusedEditorVisualTab === "portrait" ? `
-          <strong>立ち絵の位置・サイズ</strong>
-          <div style="margin-top:8px;">${visualNpcPlacementSettings}</div>
-        ` : ""}
-        ${focusedEditorVisualTab === "line-image" ? `
-          <strong>選択中の行に表示する画像</strong>
-          <div style="margin-top:8px;">${lineImageEditor}</div>
-        ` : ""}
+          <div class="divider"></div>
+          <strong>シーン内の行</strong>
+          ${lines.length ? `<div class="scene-visual-line-list">${listHtml}</div>` : `<div class="hint">行はまだありません。リスト編集に戻ってテキストや分岐を追加してください。</div>`}
+          <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sub" onclick="setEditorSceneEditMode('list')">テキスト・分岐編集に戻る</button>
+          </div>
+        </aside>
       </div>
-      <div class="scene-visual-line-list-wrap ${editorVisualLineListOpen ? "is-open" : ""}">
-        <strong>行一覧から選択</strong>
-        ${lines.length ? `<div class="scene-visual-line-list">${listHtml}</div>` : `<div class="hint">行はまだありません。リスト編集に戻ってテキストや分岐を追加してください。</div>`}
-      </div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-sub" onclick="setEditorSceneEditMode('list')">テキスト・分岐編集に戻る</button>
-      </div>
-      ${renderSceneLinePaletteHTML(lines, globalIdx)}
     </div>
   `;
 }
@@ -12522,12 +11152,7 @@ function toggleScenarioMemoCollapsed() {
 function toggleScenarioMemoDrawer() {
   const pane = document.getElementById("editor-global-memo-pane");
   if (!pane) return;
-  const isOpen = pane.classList.toggle("is-mobile-open");
-  const tab = pane.querySelector(".scenario-memo-mobile-tab");
-  if (tab) {
-    tab.setAttribute("aria-expanded", String(isOpen));
-    tab.setAttribute("aria-label", isOpen ? "シナリオメモを閉じる" : "シナリオメモを開く");
-  }
+  pane.classList.toggle("is-mobile-open");
 }
 
 function renderEditorScenes() {
@@ -12573,14 +11198,6 @@ function renderEditorScenes() {
           posInChap
         ));
   container.innerHTML = currentSceneStatus + modeToolbar + sceneEditorHtml;
-  // ビジュアル編集時は、章へのシーン追加と配布用書き出しを画面から隠す。
-  const isVisualMode = editorSceneEditMode === "visual";
-  const addSceneButton = document.getElementById("editor-add-scene-button");
-  const distributionButton = document.getElementById("editor-distribution-export-button");
-  const storyRightPane = container.closest(".story-editor-right-pane");
-  if (addSceneButton) addSceneButton.style.display = isVisualMode ? "none" : "";
-  if (distributionButton) distributionButton.style.display = isVisualMode ? "none" : "";
-  if (storyRightPane) storyRightPane.classList.toggle("is-visual-mode", isVisualMode);
   // 初期表示時も、セリフ・地文の入力欄を同じ基準で1～2行に自動調整する。
   container.querySelectorAll("textarea.line-textarea").forEach(autoResizeLineTextarea);
   updateEditorHistoryButtons();
@@ -13208,7 +11825,6 @@ function renderEditorEvents() {
         </div>
       ` : ""}
     `;
-    decorateEditorAccordion(div, "event", idx, ev.title || `イベント ${idx + 1}`);
     container.appendChild(div);
   });
 }
@@ -13669,13 +12285,6 @@ function renderExchangeEditor(scrollBottom){
  const meta=editing?`<div class="exchange-edit-panel"><label>交流名<input class="exchange-select" value="${escapeAttr(r.name)}" onchange="updateExchangeName('${escapeAttr(r.id)}',this.value)"></label><div class="exchange-meta" style="margin:8px 0"><div><label>関連シーン</label><select class="exchange-select" onchange="updateExchangeMeta('sceneIds',this.value?[this.value]:[])" ><option value="">未設定</option>${sceneOptions}</select></div><div><label>関連エリア</label><select class="exchange-select" onchange="exchangeChooseArea(this.value)"><option value="">未設定</option>${areaOptions}<option value="__free__" ${areaFree?'selected':''}>自由入力</option></select><div id="exchange-free-area-wrap" style="margin-top:6px;${areaFree?'':'display:none'}"><input class="exchange-select" id="exchange-free-area" placeholder="エリア名を入力" value="${escapeAttr(areaFree?oldArea:"")}" onchange="updateExchangeMeta('areas',this.value?[this.value]:[])"></div></div></div><div><strong>参加キャラクター</strong><div>${participants||'<span class="hint">参加キャラクター未登録</span>'}</div><div class="row" style="gap:6px;align-items:center;margin-top:6px"><select class="exchange-select" style="max-width:260px" id="exchange-add-participant"><option value="">追加するキャラクターを選択</option>${exchangeAllCharacters().filter(c=>!(r.participants||[]).some(p=>String(p.id)===c.id)).map(c=>`<option value="${escapeAttr(c.id)}">${escapeHTML(c.name)}</option>`).join("")}</select><button type="button" class="btn btn-sub" onclick="exchangeAddParticipant(document.getElementById('exchange-add-participant').value)">追加</button></div></div><div class="exchange-meta"><div><label>交流メモ</label><textarea placeholder="交流の記録や補足メモ" onchange="updateExchangeMeta('memo',this.value)">${escapeHTML(r.memo||'')}</textarea></div><div><label>キャラクター間の関係性メモ</label><textarea placeholder="関係性を自由に記録" onchange="updateExchangeMeta('relations',this.value)">${escapeHTML(r.relations||'')}</textarea></div></div><label>文字サイズ <input type="range" min="12" max="22" value="${exchangeFontSize}" oninput="exchangeFontSize=Number(this.value);document.querySelectorAll('.exchange-bubble textarea').forEach(x=>x.style.fontSize=exchangeFontSize+'px')" style="width:140px;vertical-align:middle"></label></div>`:`<div class="exchange-list-meta" style="margin:10px 0">参加キャラ：${escapeHTML((r.participants||[]).map(p=>exchangeCharacter(p.id,p.name).name).join("、")||"未登録")}<br>シーン：${escapeHTML((selectedSceneId?exchangeSceneName(selectedSceneId):"")||"未設定")}<br>エリア：${escapeHTML((Array.isArray(r.areas)?r.areas:(r.area?[r.area]:[])).join("、")||"未設定")}</div>`;
  editor.innerHTML=`${header}${meta}<div class="exchange-chat" id="exchange-chat">${messages||'<div class="exchange-empty">まだ会話がありません。</div>'}</div>${editing?`<div class="exchange-compose"><div class="row"><button type="button" class="btn btn-plaza" onclick="exchangeAddMessage('speech')">＋ キャラのセリフ</button><button type="button" class="btn btn-sub" onclick="exchangeAddMessage('narration')">＋ 地の文</button></div></div>`:""}${!editing&& (r.memo||r.relations)?`<div class="exchange-meta" style="margin-top:12px">${r.memo?`<div><strong>交流メモ</strong><div class="exchange-read-text">${escapeHTML(r.memo)}</div></div>`:""}${r.relations?`<div><strong>関係性メモ</strong><div class="exchange-read-text">${escapeHTML(r.relations)}</div></div>`:""}</div>`:""}`;
  editor.querySelectorAll('textarea[rows="1"]').forEach(el=>{el.style.height="auto";el.style.height=el.scrollHeight+"px";});
- const exchangeMetaPanel = editor.querySelector(".exchange-edit-panel");
- if (exchangeMetaPanel && window.matchMedia && window.matchMedia("(max-width: 600px)").matches && !editor.querySelector(".mobile-exchange-meta-toggle")) {
-   const metaToggle = document.createElement("button"); metaToggle.type = "button"; metaToggle.className = "mobile-exchange-meta-toggle";
-   metaToggle.textContent = "交流設定を表示"; exchangeMetaPanel.classList.add("mobile-meta-collapsed");
-   metaToggle.onclick = () => { const collapsed = exchangeMetaPanel.classList.toggle("mobile-meta-collapsed"); metaToggle.textContent = collapsed ? "交流設定を表示" : "交流設定を閉じる"; };
-   editor.insertBefore(metaToggle, exchangeMetaPanel);
- }
  positionExchangeLookPicker();
  if(scrollBottom){const chat=document.getElementById("exchange-chat");if(chat)chat.scrollTop=chat.scrollHeight;}
 }
@@ -13687,43 +12296,7 @@ function exchangeRemoveParticipant(id){const r=exchangeCurrent();if(!r)return;if
 function exportActiveExchange(){const r=exchangeCurrent();if(!r)return;const payload={format:"small_garden_exchange",version:1,exchange:JSON.parse(JSON.stringify(r))};downloadExchangeFile(payload,`${r.name||'交流'}.json`);}
 function downloadExchangeFile(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,"_");document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function importExchangeJSON(event){const file=event.target.files&&event.target.files[0];event.target.value="";if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(String(reader.result||""));const raw=data.exchange||data;if(!raw||typeof raw!=="object"||!Array.isArray(raw.messages))throw new Error("交流JSONの形式が正しくありません。");const name=String(raw.name||"").trim();if(!name)throw new Error("交流名がありません。");const existing=exchangeRecords.find(x=>String(x.name).trim()===name);let imported=JSON.parse(JSON.stringify(raw));imported.id=existing?existing.id:exchangeId();imported.name=name;imported.participants=Array.isArray(imported.participants)?imported.participants:[];imported.messages=imported.messages.map(m=>({id:String(m.id||exchangeId()),type:m.type==="narration"?"narration":"speech",characterId:String(m.characterId||""),characterName:String(m.characterName||"未登録キャラクター"),text:String(m.text||""),expression:String(m.expression||"normal"),appearanceId:String(m.appearanceId||"")}));imported.updatedAt=new Date().toISOString();if(existing){if(!confirm(`「${name}」はすでにあります。上書きしますか？`))return;exchangeRecords=exchangeRecords.map(x=>x.id===existing.id?imported:x);}else{imported.order=Date.now();exchangeRecords.push(imported);}activeExchangeId=imported.id;exchangeViewMode="view";saveExchangeRecords();renderExchangeTab();alert("交流を読み込みました。キャラクターは必要に応じて参加者一覧から手動で紐付けてください。");}catch(err){alert(err.message||"交流JSONを読み込めませんでした。");}};reader.readAsText(file);}
-function toggleSceneLinePaletteDrawer(){
-  const panel = document.getElementById("edpanel-story");
-  const button = document.getElementById("editor-row-palette-toggle");
-  if (!panel) return;
-  const willOpen = !panel.classList.contains("mobile-row-palette-open");
-  panel.classList.toggle("mobile-row-palette-open", willOpen);
-  if (button) button.setAttribute("aria-expanded", willOpen ? "true" : "false");
-}
-function initMobileCharaSections() {
-  if (!window.matchMedia || !window.matchMedia("(max-width: 600px)").matches) return;
-  const root = document.getElementById("chara-content-wrapper");
-  if (!root || root.dataset.mobileSectionsReady === "1") return;
-  root.dataset.mobileSectionsReady = "1";
-  const headings = Array.from(root.querySelectorAll(":scope > h3"));
-  headings.forEach((heading, index) => {
-    const panel = document.createElement("div");
-    panel.className = "mobile-chara-section";
-    panel.id = `mobile-chara-section-${index}`;
-    let node = heading.nextSibling;
-    while (node && !(node.nodeType === 1 && node.tagName === "H3")) {
-      const next = node.nextSibling; panel.appendChild(node); node = next;
-    }
-    const toggle = document.createElement("button");
-    toggle.type = "button"; toggle.className = "mobile-chara-section-toggle";
-    toggle.textContent = `＋ ${heading.textContent.trim()}`;
-    toggle.setAttribute("aria-expanded", "false");
-    toggle.onclick = () => {
-      const opening = panel.hidden; panel.hidden = !opening;
-      toggle.textContent = `${opening ? "−" : "＋"} ${heading.textContent.trim()}`;
-      toggle.setAttribute("aria-expanded", opening ? "true" : "false");
-    };
-    heading.replaceWith(toggle);
-    panel.hidden = true;
-    toggle.after(panel);
-  });
-}
-
+function toggleSceneLinePaletteDrawer(){const p=document.querySelector(".scene-line-palette");if(p)p.classList.toggle("is-mobile-open");}
 function initExchangeFeature(){
  loadExchangeRecords();
  const sampleMarker=exchangeStorageKey()+"_sample_seeded";
