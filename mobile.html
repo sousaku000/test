@@ -3232,6 +3232,24 @@
     }
   }
 
+
+  #chapter-start-notice-overlay {
+    position: fixed; inset: 0; z-index: 100000; display: none; align-items: center; justify-content: center;
+    padding: 20px; background: rgba(10, 8, 18, .76); box-sizing: border-box;
+  }
+  #chapter-start-notice-overlay .chapter-start-notice-card {
+    width: min(100%, 420px); padding: 24px 22px; border: 1px solid var(--border); border-radius: 16px;
+    background: var(--panel); color: var(--text); text-align: center; box-shadow: 0 18px 60px rgba(0,0,0,.42);
+  }
+  #chapter-start-notice-overlay .chapter-start-notice-heading {
+    color: var(--muted); font-size: .82rem; font-weight: 700; letter-spacing: .08em;
+  }
+  #chapter-start-notice-overlay h2 { margin: 14px 0 10px; font-size: 1.45rem; }
+  #chapter-start-notice-overlay p { margin: 0 0 22px; color: var(--text); }
+  #chapter-start-notice-overlay .chapter-start-notice-actions {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  #chapter-start-notice-overlay .chapter-start-notice-actions button { min-width: 140px; }
 </style>
 </head>
 <body>
@@ -4883,6 +4901,9 @@ const mainStoryLogs = [];
 let storyTextLogs = [];
 let isStoryReviewMode = false;
 let storyReviewIndex = 0;
+let storyReviewEntries = [];
+let storyReviewGroups = [];
+let pendingChapterStartSceneId = "";
 const playLogSectionCollapsed = { story: false, action: false, adventure: false };
 const completedChapterIds = new Set();
 let recommendedNextChapterId = null;
@@ -6998,25 +7019,44 @@ function deleteSavedCharacterSlot(idx) {
   renderSavedCharacterSelectList();
 }
 
-// ==================== 画像リサイズ共通処理 ====================
+// ==================== 画像アップロード時のサイズ調整 ====================
+// 既存保存画像には触れず、新規アップロード画像だけを処理する。
+// 上限以内なら元ファイルをそのままData URL化し、再圧縮しない。
 function resizeImageFile(file, maxSize, quality, callback) {
   const reader = new FileReader();
   reader.onload = (e) => {
+    const originalDataUrl = e.target.result;
     const img = new Image();
     img.onload = () => {
+      const originalWidth = img.naturalWidth || img.width;
+      const originalHeight = img.naturalHeight || img.height;
+      if (!originalWidth || !originalHeight || Math.max(originalWidth, originalHeight) <= maxSize) {
+        callback(originalDataUrl);
+        return;
+      }
+      const scale = maxSize / Math.max(originalWidth, originalHeight);
+      const width = Math.max(1, Math.round(originalWidth * scale));
+      const height = Math.max(1, Math.round(originalHeight * scale));
       const canvas = document.createElement("canvas");
-      let w = img.width, h = img.height;
-      if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
-      else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
-      canvas.width = Math.max(1, Math.round(w));
-      canvas.height = Math.max(1, Math.round(h));
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/webp", quality);
-      callback(dataUrl);
+      if (!ctx) {
+        callback(originalDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      let resizedDataUrl = canvas.toDataURL("image/webp", quality);
+      // WebP非対応環境ではPNGにフォールバックする。
+      if (!resizedDataUrl || !resizedDataUrl.startsWith("data:image/webp")) {
+        resizedDataUrl = canvas.toDataURL("image/png");
+      }
+      callback(resizedDataUrl || originalDataUrl);
     };
-    img.src = e.target.result;
+    img.onerror = () => callback(originalDataUrl);
+    img.src = originalDataUrl;
   };
+  reader.onerror = () => alert("画像を読み込めませんでした。別の画像をお試しください。");
   reader.readAsDataURL(file);
 }
 
@@ -7386,7 +7426,7 @@ function renderFullbodyPreview() {
 function uploadFullbodyImage(event) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.86, (dataUrl) => {
+  resizeImageFile(file, 1200, 0.86, (dataUrl) => {
     charaData.fullbodyImage = dataUrl;
     renderFullbodyPreview();
   });
@@ -7420,7 +7460,7 @@ function renderExpressionGrid() {
 function uploadExprImage(event, exprIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 300, 0.85, (dataUrl) => {
+  resizeImageFile(file, 512, 0.86, (dataUrl) => {
     if (charaData.expressions[exprIdx]) {
       charaData.expressions[exprIdx].img = dataUrl;
       renderExpressionGrid();
@@ -8297,6 +8337,51 @@ function getChapterListWithScenes() {
   return chs.filter(ch => currentScenario.scenes.some(s => s.chapterId === ch.id));
 }
 
+function showChapterStartNotice(nextScene) {
+  if (!nextScene) return;
+  pendingChapterStartSceneId = String(nextScene.id);
+  let overlay = document.getElementById("chapter-start-notice-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "chapter-start-notice-overlay";
+    overlay.innerHTML = `<div class="chapter-start-notice-card" role="dialog" aria-modal="true" aria-labelledby="chapter-start-notice-title"><div class="chapter-start-notice-heading">章の切り替え</div><h2 id="chapter-start-notice-title"></h2><p>次の章を開始しますか？</p><div class="chapter-start-notice-actions"><button type="button" class="btn btn-primary" id="chapter-start-notice-confirm">次の章を開始する</button><button type="button" class="btn btn-sub" id="chapter-start-notice-later">あとで開始する</button></div></div>`;
+    document.body.appendChild(overlay);
+    const confirmButton = overlay.querySelector("#chapter-start-notice-confirm");
+    if (confirmButton) confirmButton.addEventListener("click", confirmChapterStartNotice);
+    const laterButton = overlay.querySelector("#chapter-start-notice-later");
+    if (laterButton) laterButton.addEventListener("click", deferChapterStartNotice);
+  }
+  const nextChapter = getChapterById(nextScene.chapterId);
+  const title = overlay.querySelector("#chapter-start-notice-title");
+  if (title) title.textContent = nextChapter ? nextChapter.title : "次の章";
+  overlay.style.display = "flex";
+}
+
+function deferChapterStartNotice() {
+  // 次章への移動は保留し、プレイ画面の章開始ボタンから後で再開できるようにする。
+  const overlay = document.getElementById("chapter-start-notice-overlay");
+  if (overlay) overlay.style.display = "none";
+  if (pendingChapterStartSceneId) renderChapterStartBar(null);
+}
+
+function confirmChapterStartNotice() {
+  const sceneId = pendingChapterStartSceneId;
+  pendingChapterStartSceneId = "";
+  const overlay = document.getElementById("chapter-start-notice-overlay");
+  if (overlay) overlay.style.display = "none";
+  const nextScene = currentScenario && Array.isArray(currentScenario.scenes)
+    ? currentScenario.scenes.find(scene => String(scene.id) === String(sceneId)) || null
+    : null;
+  if (!nextScene) return;
+  autoRouteTriggeredInCycle.clear();
+  currentSceneId = nextScene.id;
+  storyLineState.sceneId = currentSceneId;
+  storyLineState.lineIndex = 0;
+  storyLineState.choicesRevealed = false;
+  saveStoryProgressForChara(charaData.id);
+  renderScene();
+}
+
 function startChapterById(chapterId) {
   const firstScene = getFirstSceneOfChapter(chapterId);
   if (!firstScene) {
@@ -8315,7 +8400,10 @@ function startChapterById(chapterId) {
 function renderChapterStartBar(currentScene) {
   const bar = document.getElementById("chapter-start-bar");
   if (!bar) return;
-  bar.innerHTML = `<button type="button" class="btn btn-sub" onclick="startStoryReviewMode()" ${storyTextLogs.length ? "" : "disabled"}>ストーリーを見返す</button>`;
+  const deferredStartButton = pendingChapterStartSceneId
+    ? `<button type="button" class="btn btn-primary" onclick="confirmChapterStartNotice()">次の章を開始する</button>`
+    : "";
+  bar.innerHTML = `${deferredStartButton}<button type="button" class="btn btn-sub" onclick="startStoryReviewMode()" ${storyTextLogs.length ? "" : "disabled"}>ストーリーを見返す</button>`;
 }
 
 function recordStoryTextLine(scene, line, lineIndex) {
@@ -8376,14 +8464,91 @@ function startStoryReviewMode() {
   if (!storyTextLogs.length) { alert("まだ見返せるストーリーの記録がありません。"); return; }
   isStoryReviewMode = true;
   storyReviewIndex = 0;
+  storyReviewEntries = [];
+  storyReviewGroups = [];
   const drawer = document.getElementById("play-log-drawer");
   if (drawer) drawer.classList.remove("is-open");
+  renderStoryReviewChapterList();
+}
+
+function renderStoryReviewChapterList() {
+  if (!isStoryReviewMode) return;
+  const groupsByKey = new Map();
+  (currentScenario && Array.isArray(currentScenario.chapters) ? currentScenario.chapters : []).forEach(chapter => {
+    const chapterId = String(chapter.id || "");
+    if (!chapterId) return;
+    const key = `chapter:${chapterId}`;
+    groupsByKey.set(key, { key, chapterId, title: chapter.title || "章未設定", entries: [] });
+  });
+  storyTextLogs.forEach(entry => {
+    const scene = entry.sceneId && currentScenario && Array.isArray(currentScenario.scenes)
+      ? currentScenario.scenes.find(item => String(item.id) === String(entry.sceneId)) || null
+      : null;
+    const chapterId = scene ? String(scene.chapterId || "") : "";
+    const chapter = chapterId ? getChapterById(chapterId) : null;
+    const title = chapter ? chapter.title : (entry.chapterTitle || "章未設定");
+    const key = chapterId ? `chapter:${chapterId}` : `legacy:${title}`;
+    if (!groupsByKey.has(key)) groupsByKey.set(key, { key, chapterId, title, entries: [] });
+    groupsByKey.get(key).entries.push(entry);
+  });
+  storyReviewGroups = Array.from(groupsByKey.values());
+
+  const chapterEl = document.getElementById("stage-chapter");
+  const locationEl = document.getElementById("stage-location");
+  const streamEl = document.getElementById("stage-chat-stream");
+  const progressEl = document.getElementById("line-progress-label");
+  const nextBtn = document.getElementById("next-line-btn");
+  const choicesEl = document.getElementById("stage-choices");
+  const imageWrap = document.getElementById("stage-image-wrap");
+  if (chapterEl) chapterEl.textContent = "ストーリーを見返す";
+  if (locationEl) locationEl.textContent = "";
+  if (imageWrap) imageWrap.style.display = "none";
+  if (progressEl) progressEl.textContent = "見返したい章を選択してください。";
+  if (nextBtn) nextBtn.style.display = "none";
+  if (choicesEl) choicesEl.innerHTML = "";
+  if (streamEl) {
+    const items = storyReviewGroups.map((group, index) => {
+      const unavailable = !group.entries.length;
+      const countLabel = unavailable ? "記録なし" : `${group.entries.length}件　›`;
+      return `<button type="button" class="btn btn-sub" ${unavailable ? "disabled aria-disabled=\"true\"" : `onclick=\"selectStoryReviewChapter(${index})\"`} style="display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;margin:8px 0;padding:12px 14px;text-align:left;">
+        <span>${escapeHTML(group.title)}</span><span class="hint">${countLabel}</span>
+      </button>`;
+    }).join("");
+    streamEl.innerHTML = `<div class="review-chapter-select" style="max-width:620px;margin:0 auto;padding:14px 8px;"><h3 style="margin:0 0 14px;text-align:center;">見返す章を選択</h3>${items || '<p class="hint" style="text-align:center;">見返せる記録がありません。</p>'}</div>`;
+  }
+  const bar = document.getElementById("chapter-start-bar");
+  const actionBody = document.getElementById("play-log-body-action");
+  const endingBox = document.getElementById("ending-box");
+  const reviewSection = document.getElementById("review-section");
+  if (bar) bar.style.display = "none";
+  if (actionBody) actionBody.style.display = "none";
+  if (endingBox) endingBox.style.display = "none";
+  if (reviewSection) reviewSection.style.display = "none";
+}
+
+function selectStoryReviewChapter(groupIndex) {
+  if (!isStoryReviewMode) return;
+  const group = storyReviewGroups[Number(groupIndex)];
+  if (!group || !Array.isArray(group.entries) || !group.entries.length) return;
+  storyReviewEntries = group.entries.slice();
+  storyReviewIndex = 0;
   renderStoryReviewEntry();
 }
 
 function renderStoryReviewEntry() {
-  if (!isStoryReviewMode || !storyTextLogs.length) return;
-  const entry = storyTextLogs[storyReviewIndex];
+  if (!isStoryReviewMode || !storyReviewEntries.length) return;
+  const entry = storyReviewEntries[storyReviewIndex];
+  // 見返しでは記録済みのシーンID・行番号から画像情報だけを取得する。
+  // 文章は記録済みログを使用し、通常プレイの進行状態は変更しない。
+  const reviewScene = entry.sceneId && currentScenario && Array.isArray(currentScenario.scenes)
+    ? currentScenario.scenes.find(scene => String(scene.id) === String(entry.sceneId)) || null
+    : null;
+  const reviewLines = reviewScene && Array.isArray(reviewScene.lines) ? reviewScene.lines : [];
+  const hasRecordedLineIndex = entry.lineIndex !== undefined && entry.lineIndex !== null && entry.lineIndex !== "";
+  const reviewLineIndex = hasRecordedLineIndex ? Number(entry.lineIndex) : NaN;
+  const reviewLine = Number.isInteger(reviewLineIndex) && reviewLineIndex >= 0
+    ? (reviewLines[reviewLineIndex] || null)
+    : null;
   const chapterEl = document.getElementById("stage-chapter");
   const locationEl = document.getElementById("stage-location");
   const imageWrap = document.getElementById("stage-image-wrap");
@@ -8399,13 +8564,29 @@ function renderStoryReviewEntry() {
   if (locationEl) locationEl.textContent = entry.location || "";
   if (imageWrap) imageWrap.style.display = "none";
   if (streamEl) {
-    const content = entry.speaker
-      ? `<div class="chat-msg-row"><div class="chat-bubble-wrap"><div class="chat-speaker-meta">${escapeHTML(entry.speaker)}</div><div class="chat-bubble">${escapeHTML(formatText(entry.text))}</div></div></div>`
-      : buildNarrationDialogueHTML(escapeHTML(formatText(entry.text)));
-    streamEl.innerHTML = buildNovelStageHTML(null, content, null);
+    let content;
+    if (reviewLine && reviewLine.type === "npc") {
+      const npc = getNPCById(reviewLine.npcId);
+      if (npc) {
+        const exprObj = getExprByKey(reviewLine.exprKey, npc.expressions || DEFAULT_EXPR_DEFS);
+        const reviewDialogueLine = Object.assign({}, reviewLine, { text: entry.text });
+        content = buildNPCDialogueHTML(reviewDialogueLine, npc, exprObj);
+      } else {
+        content = `<div class="chat-msg-row"><div class="chat-bubble-wrap"><div class="chat-speaker-meta">${escapeHTML(entry.speaker || "NPC")}</div><div class="chat-bubble">${escapeHTML(formatText(entry.text))}</div></div></div>`;
+      }
+    } else {
+      content = entry.speaker
+        ? `<div class="chat-msg-row"><div class="chat-bubble-wrap"><div class="chat-speaker-meta">${escapeHTML(entry.speaker)}</div><div class="chat-bubble">${escapeHTML(formatText(entry.text))}</div></div></div>`
+        : buildNarrationDialogueHTML(escapeHTML(formatText(entry.text)));
+    }
+    streamEl.innerHTML = buildNovelStageHTML(reviewScene, content, reviewLine);
   }
-  if (progressEl) progressEl.textContent = `見返し中：${storyReviewIndex + 1} / ${storyTextLogs.length}`;
-  if (nextBtn) { nextBtn.disabled = false; nextBtn.textContent = storyReviewIndex >= storyTextLogs.length - 1 ? "見返しを終了" : "次へ →"; }
+  if (progressEl) progressEl.textContent = `見返し中：${storyReviewIndex + 1} / ${storyReviewEntries.length}`;
+  if (nextBtn) {
+    nextBtn.style.display = "";
+    nextBtn.disabled = false;
+    nextBtn.textContent = storyReviewIndex >= storyReviewEntries.length - 1 ? "見返しを終了" : "次へ →";
+  }
   if (choicesEl) choicesEl.innerHTML = "";
   if (bar) bar.style.display = "none";
   if (actionBody) actionBody.style.display = "none";
@@ -8416,12 +8597,16 @@ function renderStoryReviewEntry() {
 function exitStoryReviewMode() {
   isStoryReviewMode = false;
   storyReviewIndex = 0;
+  storyReviewEntries = [];
+  storyReviewGroups = [];
   const bar = document.getElementById("chapter-start-bar");
   const actionBody = document.getElementById("play-log-body-action");
   if (bar) bar.style.display = "";
   if (actionBody) actionBody.style.display = playLogSectionCollapsed.action ? "none" : "block";
   const endingBox = document.getElementById("ending-box");
   if (endingBox) endingBox.style.display = "block";
+  const nextBtn = document.getElementById("next-line-btn");
+  if (nextBtn) nextBtn.style.display = "";
   renderScene();
 }
 
@@ -8841,14 +9026,7 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
     if (curIdx >= 0 && curIdx + 1 < chList.length) {
       const nextChapFirst = getFirstSceneOfChapter(chList[curIdx + 1].id);
       if (nextChapFirst) {
-        autoRouteTriggeredInCycle.clear();
-        currentSceneId = nextChapFirst.id;
-        storyLineState.sceneId = nextChapFirst.id;
-        storyLineState.lineIndex = 0;
-        storyLineState.choicesRevealed = false;
-        saveStoryProgressForChara(charaData.id);
-        renderScene();
-        alert(`${getChapterById(currentSceneObj.chapterId).title} を完了しました！振り返り欄に記録されました。`);
+        showChapterStartNotice(nextChapFirst);
         return;
       }
     }
@@ -8861,6 +9039,10 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
   const resolvedId = resolveTargetSceneId(rawTarget);
   const nextSc = currentScenario.scenes.find(s => s.id === resolvedId);
   if (nextSc) {
+    if (String(nextSc.chapterId || "") !== String(currentSceneObj.chapterId || "")) {
+      showChapterStartNotice(nextSc);
+      return;
+    }
     autoRouteTriggeredInCycle.clear();
     currentSceneId = nextSc.id;
     storyLineState.sceneId = nextSc.id;
@@ -8875,7 +9057,8 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
 
 function nextStoryLine() {
   if (isStoryReviewMode) {
-    if (storyReviewIndex < storyTextLogs.length - 1) {
+    if (!storyReviewEntries.length) return;
+    if (storyReviewIndex < storyReviewEntries.length - 1) {
       storyReviewIndex += 1;
       renderStoryReviewEntry();
     } else {
@@ -8930,14 +9113,7 @@ function nextStoryLine() {
   if (curIdx >= 0 && curIdx + 1 < chList.length) {
     const nextChapFirst = getFirstSceneOfChapter(chList[curIdx + 1].id);
     if (nextChapFirst) {
-      autoRouteTriggeredInCycle.clear();
-      currentSceneId = nextChapFirst.id;
-      storyLineState.sceneId = nextChapFirst.id;
-      storyLineState.lineIndex = 0;
-      storyLineState.choicesRevealed = false;
-      saveStoryProgressForChara(charaData.id);
-      renderScene();
-      alert(`${getChapterById(scene.chapterId).title} を完了しました！振り返り欄に記録されました。`);
+      showChapterStartNotice(nextChapFirst);
       return;
     }
   }
@@ -8986,6 +9162,33 @@ function renderChoiceButtonsInto(container, choicesList, isInline) {
 
 // ==================== 選択肢判定（役職条件 → 能力判定の順） ====================
 function selectChoice(choiceIdx, isInline = false) {
+  if (isStoryReviewMode) return;
+  const scene = currentScenario.scenes.find(s => s.id === currentSceneId);
+  if (!scene) return;
+  const list = isInline ? ((scene.lines || [])[storyLineState.lineIndex] || {}).choices : scene.choices;
+  if (!Array.isArray(list) || !list[choiceIdx]) return;
+  const label = normalizeChoiceItem(list[choiceIdx], (getStatItems()[0] && getStatItems()[0].key) || "str").label || "この選択肢";
+  showChoiceConfirmNotice(label, () => executeChoiceSelection(choiceIdx, isInline));
+}
+
+function showChoiceConfirmNotice(choiceLabel, onConfirm) {
+  const existing = document.getElementById("branch-choice-confirm-overlay");
+  if (existing) existing.remove();
+  const overlay = document.createElement("div");
+  overlay.id = "branch-choice-confirm-overlay";
+  overlay.style.cssText = "position:fixed;inset:0;z-index:100500;background:rgba(10,12,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;";
+  const panel = document.createElement("div");
+  panel.style.cssText = "width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--panel,#24243a);color:var(--text,#fff);border:1px solid var(--border,#686080);border-radius:16px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.4);text-align:center;";
+  panel.innerHTML = `<div style="font-size:1.08rem;font-weight:700;margin-bottom:12px;">選択内容の確認</div><div style="font-weight:600;margin-bottom:12px;">「${escapeHTML(formatText(choiceLabel))}」</div><p style="line-height:1.7;margin:0 0 20px;">この選択を決定すると、選んだ分岐に沿ってストーリーが進行します。<br>決定後は元の選択に戻せない場合があります。</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="branch-choice-confirm-cancel" class="btn btn-sub">選び直す</button><button type="button" id="branch-choice-confirm-ok" class="btn btn-primary">この選択で進む</button></div>`;
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+  const close = () => overlay.remove();
+  overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+  panel.querySelector("#branch-choice-confirm-cancel").addEventListener("click", close);
+  panel.querySelector("#branch-choice-confirm-ok").addEventListener("click", () => { close(); onConfirm(); });
+}
+
+function executeChoiceSelection(choiceIdx, isInline = false) {
   if (isStoryReviewMode) return;
   const scene = currentScenario.scenes.find(s => s.id === currentSceneId);
   if (!scene) return;
@@ -9608,7 +9811,7 @@ function togglePersonalEventForm(forceShow = null) {
 function uploadPersonalEventFormImage(event) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 640, 0.85, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     pendingPersonalEventImage = dataUrl;
     const prev = document.getElementById("pe-image-preview");
     if (prev) {
@@ -10297,7 +10500,7 @@ function togglePresetUseStats(checked) {
 function uploadDetailImage(event) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 900, 0.86, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     currentScenario.detailImage = dataUrl;
     const prev = document.getElementById("ed-detail-image-preview");
     if (prev) prev.src = dataUrl;
@@ -10317,7 +10520,7 @@ function clearDetailImage() {
 function uploadTitleLogoImage(event) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.88, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     currentScenario.titleLogo = dataUrl;
     const prev = document.getElementById("ed-logo-preview");
     if (prev) prev.src = dataUrl;
@@ -10968,7 +11171,7 @@ function removeEditorNPCExpression(npcIdx, exprIdx) {
 function uploadEditorNPCFullbody(event, npcIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.86, (dataUrl) => {
+  resizeImageFile(file, 1200, 0.86, (dataUrl) => {
     if (currentScenario.npcs[npcIdx]) {
       currentScenario.npcs[npcIdx].fullbodyImage = dataUrl;
       renderEditorNPCs();
@@ -10981,7 +11184,7 @@ function uploadEditorNPCFullbody(event, npcIdx) {
 function uploadEditorNPCExprImage(event, npcIdx, exprIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 260, 0.85, (dataUrl) => {
+  resizeImageFile(file, 512, 0.86, (dataUrl) => {
     const npc = currentScenario.npcs[npcIdx];
     if (npc && npc.expressions && npc.expressions[exprIdx]) {
       npc.expressions[exprIdx].img = dataUrl;
@@ -11127,7 +11330,7 @@ function renderEditorMapSpots() {
 function uploadMapSpotImage(event, spotIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.85, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     if (currentScenario.mapSpots[spotIdx]) {
       currentScenario.mapSpots[spotIdx].image = dataUrl;
       renderEditorMapSpots();
@@ -12803,7 +13006,7 @@ function changeSceneChapter(idx, chId) {
 function uploadSceneImage(event, sceneIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.85, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     if (currentScenario.scenes[sceneIdx]) {
       currentScenario.scenes[sceneIdx].image = dataUrl;
       renderEditorScenes();
@@ -12825,7 +13028,7 @@ function uploadLineImage(event, sceneIdx, lineIdx) {
   if (!file) return;
   const ln = currentScenario.scenes[sceneIdx] && currentScenario.scenes[sceneIdx].lines && currentScenario.scenes[sceneIdx].lines[lineIdx];
   if (!ln) return;
-  resizeImageFile(file, 720, 0.85, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     ln.image = dataUrl;
     renderEditorScenes();
     renderScene();
@@ -13229,7 +13432,7 @@ function removeEditorEvent(idx) {
 function uploadEventImage(event, evIdx) {
   const file = event.target.files[0];
   if (!file) return;
-  resizeImageFile(file, 720, 0.85, (dataUrl) => {
+  resizeImageFile(file, 1600, 0.86, (dataUrl) => {
     if (currentScenario.events[evIdx]) {
       currentScenario.events[evIdx].image = dataUrl;
       renderEditorEvents();
