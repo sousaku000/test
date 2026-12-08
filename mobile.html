@@ -3151,6 +3151,32 @@
   .editor-accordion.is-open > .editor-accordion-content { display: block; }
   .editor-accordion .editor-accordion-content > :first-child { margin-top: 0; }
 
+  /* ビジュアル編集専用：PC比率の2行プレビューボックス＋枠外の1行要約。プレイ画面には適用しない */
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-speaker-meta { display:none !important; }
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-bubble-wrap {
+    left:0; right:0; bottom:0; width:100%; max-height:none; box-sizing:border-box;
+    padding:clamp(10px,1.8vw,18px); overflow:hidden;
+  }
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .chat-bubble {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+    overflow:hidden; font-size:clamp(1rem,2vw,1.35rem); line-height:1.7;
+  }
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .inline-choice-prompt-box {
+    left:0; right:0; width:100%; max-height:calc(2.8em + 28px); overflow:hidden;
+    padding:clamp(10px,1.8vw,16px); font-size:clamp(1rem,2vw,1.35rem); line-height:1.4;
+  }
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .scene-visual-choice-list,
+  #edpanel-story .scene-visual-editor-block .scene-visual-stage .scene-visual-choice-preview .scene-visual-choice-list { display:none !important; }
+  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary {
+    display:flex; align-items:baseline; gap:4px; width:100%; min-width:0; margin-top:6px;
+    padding:5px 8px; box-sizing:border-box; border-radius:6px; background:var(--panel-light);
+    font-size:.78rem; line-height:1.35; white-space:nowrap; overflow:hidden;
+  }
+  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary strong { flex:0 0 auto; font-weight:800; }
+  #edpanel-story .scene-visual-editor-block .scene-visual-line-summary span {
+    display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+
   /* スマホ版：シナリオ編集のビジュアルプレビューはPC版と同じ16:9を維持し、画面幅に合わせて縮小する。
      プレイ画面の .novel-stage や編集パネル全体のレイアウトには影響させない。 */
   @media (max-width: 600px), (pointer: coarse) {
@@ -3161,41 +3187,47 @@
       max-height: none;
       aspect-ratio: 16 / 9;
     }
+    #edpanel-story .scene-visual-stage {
+      min-height: 320px;
+      max-height: min(68vw, 620px);
+    }
 
-    /* スマホ版ビジュアル編集：PC版プレビューに近い控えめな比率で文字枠を表示 */
+    /* ビジュアル編集プレビュー内は、ボックス・話者名・本文をPC版と同じCSS寸法に統一 */
     #edpanel-story .scene-visual-stage .chat-bubble-wrap {
-      left: 4%;
-      right: 4%;
-      bottom: 1%;
-      width: 92%;
-      max-height: 42%;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-height: none;
       box-sizing: border-box;
-      overflow-y: auto;
-      padding: 8px 10px;
+      overflow: hidden;
+      padding: 18px;
     }
     #edpanel-story .scene-visual-stage .chat-speaker-meta {
-      display: inline-block;
-      max-width: 100%;
+      display: table;
+      max-width: none;
       box-sizing: border-box;
-      margin: 0 0 5px;
-      padding: 4px 9px;
+      margin: -30px 0 8px;
+      padding: 5px 14px;
       white-space: normal;
-      overflow-wrap: anywhere;
-      font-size: .68rem;
-      line-height: 1.35;
-      vertical-align: top;
+      overflow-wrap: normal;
+      font-size: 1rem;
+      line-height: normal;
+      vertical-align: baseline;
     }
     #edpanel-story .scene-visual-stage .chat-bubble {
-      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-size: 1.35rem;
       line-height: 1.7;
     }
     #edpanel-story .scene-visual-stage .inline-choice-prompt-box {
-      width: 92%;
-      max-height: 42%;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-height: none;
       box-sizing: border-box;
-      overflow-y: auto;
-      padding: 7px 9px;
-      font-size: .76rem;
+      overflow: visible;
+      padding: 16px;
+      font-size: 1.35rem;
       line-height: 1.4;
     }
   }
@@ -12166,7 +12198,10 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
             buildNarrationDialogueHTML(`<span id="scene-visual-dialogue-text" class="scene-visual-dialogue-text">${escapeHTML(dialogueText)}</span>${ln ? buildLineImageHTML(ln, `${formatText(sc.location)}（${lineIdx + 1}行目）`) : ""}`))}
         </div>
       </div>
-      <div class="hint" style="margin-top:6px;">選択中の行に専用背景画像があれば画面全体に表示し、未設定ならシーン背景を使用します。</div>
+      <div class="scene-visual-line-summary" aria-label="選択中の行のテキスト">
+        <strong>${escapeHTML(npc ? npc.name : isChoice ? "分岐" : isHPLine ? "HP変動" : isStatLine ? "ステータス" : "地文")}：</strong>
+        <span>「${escapeHTML(String(dialogueText || "").replace(/\s+/g, " "))}」</span>
+      </div>
       <div class="scene-visual-tabs" role="tablist" aria-label="ビジュアル編集項目">
         <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "background" ? "active" : ""}" onclick="setEditorVisualTab('background')">背景</button>
         <button type="button" class="scene-visual-tab ${focusedEditorVisualTab === "placement" ? "active" : ""}" onclick="setEditorVisualTab('placement')">配置</button>
