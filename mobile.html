@@ -4478,6 +4478,7 @@ let editorVisualLineListOpen = false;
 let branchMapZoom = 1;
 let branchMapWorldSize = { width: 1200, height: 700 };
 
+let testPlaySnapshot = null;
 let activeTabName = "home";
 let activePlayStage = "entry";
 let activePlaySubtab = "story";
@@ -4992,6 +4993,7 @@ function closeMobileTopNav() {
   syncMobileTopNavToggle();
 }
 function switchTab(tabName) {
+  if (testPlaySnapshot && tabName !== "play") finishEditorTestPlay();
   // 章のシーン編集画面を離れた場合は、上部余白用の状態を解除する。
   if (tabName !== "editor") document.body.classList.remove("mobile-editor-chapter-selected");
   closeMobileTopNav();
@@ -5130,6 +5132,7 @@ function createNewScenario() {
 
 
 function setPlayStage(stageName) {
+  if (testPlaySnapshot && stageName !== "game") { switchTab("editor"); return; }
   activePlayStage = stageName;
   document.body.classList.toggle("mobile-show-play-log", stageName === "game" && activeTabName === "play" && activePlaySubtab === "story");
   if (stageName !== "game") { document.body.classList.remove("mobile-story-fullscreen"); document.body.classList.remove("mobile-explorer-drawer-open"); }
@@ -5164,6 +5167,7 @@ function setPlayStage(stageName) {
 }
 
 function switchPlaySubtab(subName) {
+  if (testPlaySnapshot && subName !== "story") { alert("テストプレイ中はメインストーリーのみ確認できます。編集に戻ると通常プレイに復帰します。"); return; }
   closeMobileTopNav();
   activePlaySubtab = subName;
   document.body.classList.toggle("mobile-show-play-log", activeTabName === "play" && activePlayStage === "game" && subName === "story");
@@ -6494,7 +6498,7 @@ function renderScenarioDetailTab() {
 }
 
 // ==================== プレイ進行＆シーン突入時の役職自動ルート分岐 ====================
-function startScenario(scenarioObj, goToPlay = true, preserveProgress = false) {
+function startScenario(scenarioObj, goToPlay = true, preserveProgress = false, testStartId = null) {
   isStoryReviewMode = false;
   storyReviewIndex = 0;
   currentScenario = normalizeScenario(scenarioObj);
@@ -6520,7 +6524,7 @@ function startScenario(scenarioObj, goToPlay = true, preserveProgress = false) {
 
   const restored = preserveProgress ? loadStoryProgressForChara(charaData.id) : false;
   if (!restored) {
-    currentSceneId = currentScenario.startScene;
+    currentSceneId = testStartId || currentScenario.startScene;
     playHistory = [];
     if (!preserveProgress) {
       playerActionLogs = {};
@@ -6530,6 +6534,13 @@ function startScenario(scenarioObj, goToPlay = true, preserveProgress = false) {
   storyLineState.sceneId = currentSceneId;
   storyLineState.lineIndex = 0;
   storyLineState.choicesRevealed = false;
+  if (testStartId) {
+    storyLineState.hpZeroPending = false;
+    pendingChapterStartSceneId = "";
+    charaData.currentHP = getInitialHP();
+    charaData.hpAppliedEvents = [];
+    charaData.hpScenarioKey = String(currentScenario.title || "default");
+  }
 
   activeGlossaryGenre = "__ALL__";
   glossarySearchQuery = "";
@@ -11291,14 +11302,56 @@ function collectScenarioFromForm() {
   return normalizeScenario(currentScenario);
 }
 
+function finishEditorTestPlay() {
+  const snap = testPlaySnapshot;
+  if (!snap) return;
+  currentScenario = snap.scenario;
+  charaData = snap.chara; savedCharacters = snap.slots;
+  currentSceneId = snap.scene; playHistory = snap.history;
+  playerActionLogs = snap.actions; storyTextLogs = snap.text; adventureRecords = snap.records;
+  Object.assign(storyLineState, snap.line);
+  mainStoryLogs.splice(0, mainStoryLogs.length, ...snap.main);
+  completedChapterIds.clear(); snap.completed.forEach(id => completedChapterIds.add(id));
+  recommendedNextChapterId = snap.next; pendingChapterStartSceneId = snap.pending;
+  isStoryReviewMode = snap.review; storyReviewIndex = snap.reviewIndex;
+  storyReviewEntries = snap.reviewEntries; storyReviewGroups = snap.reviewGroups;
+  activePlayStage = snap.stage; activePlaySubtab = snap.subtab;
+  for (const [map, entries] of snap.maps) { map.clear(); entries.forEach(([k,v]) => map.set(k,v)); }
+  autoRouteTriggeredInCycle.clear(); snap.auto.forEach(k => autoRouteTriggeredInCycle.add(k));
+  for (const id of ["scene-move-overlay", "branch-choice-confirm-overlay", "chapter-start-notice-overlay", "test-play-banner"]) document.getElementById(id)?.remove();
+  clearTimeout(adventureToastTimer); const toast = document.getElementById("adventure-toast"); if (toast) toast.hidden = true;
+  testPlaySnapshot = null;
+  updateHUD(); updateHomeSummary();
+}
+
 function applyEditorToPlay() {
+  if (testPlaySnapshot) return;
   const built = collectScenarioFromForm();
+  const focused = Number.isInteger(focusedEditorSceneIdx) ? built.scenes[focusedEditorSceneIdx] : null;
+  const chapterList = document.getElementById("editor-chapter-list-view");
+  const chapterSelected = activeEditorSubtab === "story" && (!chapterList || chapterList.style.display === "none");
+  const target = (chapterSelected && focused && focused.chapterId === activeEditorChapterId ? focused : null)
+    || (chapterSelected ? built.scenes.find(s => s.chapterId === activeEditorChapterId) : null)
+    || built.scenes.find(s => s.id === built.startScene) || built.scenes[0];
+  if (!target) { alert("テストプレイできるシーンがありません。"); return; }
   saveEditorDraftNow();
-  startScenario(built, true, true);
-  activePlayStage = "game";
-  switchTab("play");
-  switchPlaySubtab("story");
-  alert("シナリオを反映しました！");
+  const clone = value => JSON.parse(JSON.stringify(value));
+  testPlaySnapshot = { scenario: currentScenario, chara: charaData, slots: savedCharacters,
+    scene: currentSceneId, history: playHistory, actions: playerActionLogs, text: storyTextLogs, records: adventureRecords,
+    line: {...storyLineState}, main: [...mainStoryLogs], completed: [...completedChapterIds], next: recommendedNextChapterId,
+    pending: pendingChapterStartSceneId, review: isStoryReviewMode, reviewIndex: storyReviewIndex,
+    reviewEntries: storyReviewEntries, reviewGroups: storyReviewGroups, stage: activePlayStage, subtab: activePlaySubtab,
+    maps: [guestAssignedSpotMap,npcAssignedSpotMap,mapDrawnLineMap].map(m => [m,[...m]]), auto: [...autoRouteTriggeredInCycle] };
+  charaData = clone(charaData); savedCharacters = clone(savedCharacters);
+  activePlaySubtab = "story";
+  try {
+    startScenario(clone(built), true, false, target.id);
+    const banner = document.createElement("div"); banner.id = "test-play-banner";
+    banner.style.cssText = "position:fixed;bottom:12px;right:12px;z-index:10000;background:#34304c;color:white;padding:8px 12px;border-radius:10px;display:flex;gap:8px;align-items:center";
+    const label = document.createElement("span"); label.textContent = "テストプレイ中（保存なし）";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-sub"; btn.textContent = "編集に戻る"; btn.onclick = () => switchTab("editor");
+    banner.append(label,btn); document.body.appendChild(banner);
+  } catch (err) { finishEditorTestPlay(); switchTab("editor"); console.error(err); alert("テストプレイを開始できませんでした。"); }
 }
 
 function exportScenarioJSON(exportMode = "normal") {

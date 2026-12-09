@@ -899,6 +899,7 @@ function redoEditorChange() {
 }
 
 function queueAuxiliaryImageSave(storageKey, value) {
+  if (typeof testPlaySnapshot !== "undefined" && testPlaySnapshot) return true;
   return auxiliaryImageManager.queueSave(storageKey, value);
 }
 
@@ -926,6 +927,7 @@ async function prepareScenarioImagesForActivation(scenarioObj) {
 }
 
 function saveEditorDraftNow() {
+  if (typeof testPlaySnapshot !== "undefined" && testPlaySnapshot) return true;
   const scenarioSnapshot = JSON.parse(JSON.stringify(currentScenario || {}));
   const workspaceId = String(scenarioSnapshot.workspaceId || "default");
   const saveTask = async () => {
@@ -1776,6 +1778,7 @@ function getCharaProgressKey(charaId) {
 }
 
 function saveStoryProgressForChara(charaId) {
+  if (typeof testPlaySnapshot !== "undefined" && testPlaySnapshot) return true;
   return safeStorageSetItem(getCharaProgressKey(charaId || charaData.id), JSON.stringify({
     sceneId: currentSceneId,
     history: playHistory,
