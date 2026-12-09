@@ -3626,7 +3626,7 @@
                 <div class="play-log-section-heading"><strong>冒険の記録（Xシェア用ログ・タグ自動付与）</strong><button type="button" class="btn btn-sub" style="padding:3px 7px;font-size:.72rem;" onclick="togglePlayLogSection('adventure')" id="play-log-toggle-adventure">非表示にする</button></div>
                 <div class="play-log-section-body" id="play-log-body-adventure">
                   <div id="ending-box" style="display:block;margin-top:0;">
-                    <div class="result-log" id="result-log-text">章を完了するか結末に到達すると、冒険の記録がここに表示されます。</div>
+                    <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><select id="adventure-kind" aria-label="記録の種類" onchange="renderAdventureRecords(true)"><option value="scene">シーン</option><option value="chapter">章</option></select><select id="adventure-select" aria-label="過去の記録" onchange="renderAdventureRecords()" style="max-width:100%"></select></div><div class="result-log" id="result-log-text">章を完了するか結末に到達すると、冒険の記録がここに表示されます。</div>
                     <button type="button" class="btn btn-block" style="margin-top:8px;" onclick="copyResultLog()">ログをコピーする</button>
                   </div>
                 </div>
@@ -4387,6 +4387,58 @@ const storyLineState = {
 };
 const mainStoryLogs = [];
 let storyTextLogs = [];
+let adventureRecords = [];
+let adventureToastTimer;
+function adventureTags(record) {
+  const tags = [getFormattedXTags()];
+  if (includeSpoilerChapterTag) tags.push(`#${sanitizeHashtagPart(currentScenario.title || "シナリオ")}_${sanitizeHashtagPart(record.chapterTitle || "章")}`);
+  return tags.filter(Boolean).join(" ");
+}
+function storeAdventureRecord(scene, chapterDone = false, notify = true) {
+  if (!scene || isStoryReviewMode) return;
+  const chapter = getChapterById(scene.chapterId);
+  const chapterTitle = chapter ? chapter.title : "章未設定";
+  const put = (kind, id, label, scenes) => {
+    const notes = scenes.flatMap(sc => getSceneActionList(sc.id).filter(x => String(x.text || "").trim()).map(x => `【${formatText(sc.location || sc.id)}】${x.text}`));
+    const body = [`【${currentScenario.title}】`, `探索者：${charaData.name}`, `${chapterTitle} / ${label}`, isStatsEnabled() ? `能力値：${formatStatsSummary(charaData.stats)}` : "", isHPEnabled() ? `現在HP：${Number(charaData.currentHP) || 0}` : "", "", "＜自分の行動・セリフ＞", ... (notes.length ? notes : ["（記録なし）"])].filter((x,i) => x || i === 5).join("\n");
+    const key = kind + ':' + id;
+    const rec = {key, kind, chapterTitle, label: chapterTitle + ' / ' + label, body, sceneId: scene.id};
+    const idx = adventureRecords.findIndex(r => r.key === key);
+    if (idx >= 0) adventureRecords.splice(idx,1);
+    adventureRecords.push(rec);
+  };
+  put('scene',scene.id,formatText(scene.location || scene.id),[scene]);
+  if (chapterDone) put('chapter',scene.chapterId,scene.endingTitle || '章完了',currentScenario.scenes.filter(sc => sc.chapterId === scene.chapterId));
+  const mode = document.getElementById('adventure-kind');
+  if (mode) mode.value = chapterDone ? 'chapter' : 'scene';
+  renderAdventureRecords(true);
+  const saved = saveStoryProgressForChara(charaData.id);
+  if (notify) showAdventureToast(saved ? (chapterDone ? '章の冒険の記録を更新しました！' : '冒険の記録を更新しました！') : '記録を保存できませんでした。JSONで保存してください。');
+}
+function renderAdventureRecords(latest = false) {
+  const mode = document.getElementById('adventure-kind'), select = document.getElementById('adventure-select'), out = document.getElementById('result-log-text');
+  if (!mode || !select || !out) return;
+  const old = select.value;
+  const records = adventureRecords.filter(r => r && r.kind === mode.value).slice().reverse();
+  select.replaceChildren();
+  records.forEach(r => { const option = document.createElement('option'); option.value = r.key; option.textContent = r.label; select.appendChild(option); });
+  if (!latest && records.some(r => r.key === old)) select.value = old;
+  const rec = records.find(r => r.key === select.value);
+  out.textContent = rec ? rec.body + (adventureTags(rec) ? '\n\n' + adventureTags(rec) : '') : 'シーンや章を完了すると、冒険の記録がここに表示されます。';
+}
+function showAdventureToast(message) {
+  let el = document.getElementById('adventure-toast');
+  if (!el) { el = document.createElement('div'); el.id = 'adventure-toast'; el.setAttribute('role','status'); el.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:100600;max-width:90vw;width:max-content;background:#34304c;color:white;padding:12px 18px;border-radius:10px;box-shadow:0 4px 18px #0006;pointer-events:none;text-align:center;white-space:pre-line'; document.body.appendChild(el); }
+  el.textContent = message + (message.includes('更新') ? '\n「記録」タブから確認できます。' : ''); el.hidden = false;
+  clearTimeout(adventureToastTimer); adventureToastTimer = setTimeout(() => { el.hidden = true; },3000);
+}
+function confirmSceneMove(onConfirm) {
+  if (document.getElementById('scene-move-overlay')) return;
+  const overlay = document.createElement('div'); overlay.id = 'scene-move-overlay'; overlay.style.cssText = 'position:fixed;inset:0;z-index:100500;background:#0009;display:flex;align-items:center;justify-content:center;padding:18px';
+  overlay.innerHTML = `<div class="chapter-start-notice-card" role="dialog" aria-modal="true" aria-label="シーン移動確認"><h2>次のシーンへ進みますか？</h2><p>シーンを移動する前に、このシーンでの自分の行動やセリフを記録しておきましょう。</p><div class="chapter-start-notice-actions"><button type="button" class="btn btn-primary">次のシーンへ進む</button><button type="button" class="btn btn-sub">まだ進まない</button></div></div>`;
+  document.body.appendChild(overlay); const buttons = overlay.querySelectorAll('button'); buttons[0].onclick = () => {overlay.remove();onConfirm();}; buttons[1].onclick = () => overlay.remove(); buttons[1].focus();
+}
+
 let isStoryReviewMode = false;
 let storyReviewIndex = 0;
 let storyReviewEntries = [];
@@ -4559,6 +4611,7 @@ function goToHPZeroScene(sourceScene = null) {
   if (!nextSc) return false;
   const fromScene = sceneForRule || currentScenario.scenes.find(s => s.id === currentSceneId);
   playHistory.push(`${formatText((fromScene || {}).location || "現在のシーン" )}：HPが0になったため「${formatText(nextSc.location || nextSc.id)}」へ移動`);
+  if (fromScene && fromScene.id !== nextSc.id) storeAdventureRecord(fromScene, fromScene.chapterId !== nextSc.chapterId);
   autoRouteTriggeredInCycle.clear();
   currentSceneId = nextSc.id;
   storyLineState.sceneId = nextSc.id;
@@ -5049,6 +5102,7 @@ function createNewScenario() {
   playerActionLogs = {};
   mainStoryLogs.length = 0;
   storyTextLogs = [];
+  adventureRecords = [];
   completedChapterIds.clear();
   currentSceneId = currentScenario.startScene;
   activeEditorChapterId = currentScenario.chapters[0].id;
@@ -5338,6 +5392,7 @@ function confirmNewCharacterAndStart() {
   storyLineState.hpZeroPending = false;
   mainStoryLogs.length = 0;
   storyTextLogs = [];
+  adventureRecords = [];
   completedChapterIds.clear();
   recommendedNextChapterId = null;
   autoRouteTriggeredInCycle.clear();
@@ -5979,7 +6034,7 @@ function exportPlayDataJSON() {
         sceneId: currentSceneId,
         history: playHistory,
         actionLogs: playerActionLogs,
-        storyTextLogs
+        storyTextLogs, adventureRecords
       }
     };
 
@@ -6056,6 +6111,7 @@ function importPlayDataJSON(event) {
         playHistory = Array.isArray(data.progress.history) ? data.progress.history : [];
         playerActionLogs = (data.progress.actionLogs && typeof data.progress.actionLogs === "object") ? data.progress.actionLogs : {};
         storyTextLogs = Array.isArray(data.progress.storyTextLogs) ? data.progress.storyTextLogs : [];
+        adventureRecords = Array.isArray(data.progress.adventureRecords) ? data.progress.adventureRecords : [];
         autoRouteTriggeredInCycle.clear();
         storyLineState.sceneId = currentSceneId;
         storyLineState.lineIndex = 0;
@@ -6455,6 +6511,7 @@ function startScenario(scenarioObj, goToPlay = true, preserveProgress = false) {
   if (!preserveProgress) {
     mainStoryLogs.length = 0;
   storyTextLogs = [];
+  adventureRecords = [];
     completedChapterIds.clear();
     recommendedNextChapterId = null;
   }
@@ -6518,7 +6575,7 @@ function showChapterStartNotice(nextScene) {
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.id = "chapter-start-notice-overlay";
-    overlay.innerHTML = `<div class="chapter-start-notice-card" role="dialog" aria-modal="true" aria-labelledby="chapter-start-notice-title"><div class="chapter-start-notice-heading">章の切り替え</div><h2 id="chapter-start-notice-title"></h2><p>次の章を開始しますか？</p><div class="chapter-start-notice-actions"><button type="button" class="btn btn-primary" id="chapter-start-notice-confirm">次の章を開始する</button><button type="button" class="btn btn-sub" id="chapter-start-notice-later">あとで開始する</button></div></div>`;
+    overlay.innerHTML = `<div class="chapter-start-notice-card" role="dialog" aria-modal="true" aria-labelledby="chapter-start-notice-title"><div class="chapter-start-notice-heading">章の切り替え</div><h2 id="chapter-start-notice-title"></h2><p>次の章を開始しますか？<br>移動する前に、このシーンでの自分の行動やセリフを記録しておきましょう。</p><div class="chapter-start-notice-actions"><button type="button" class="btn btn-primary" id="chapter-start-notice-confirm">次の章を開始する</button><button type="button" class="btn btn-sub" id="chapter-start-notice-later">あとで開始する</button></div></div>`;
     document.body.appendChild(overlay);
     const confirmButton = overlay.querySelector("#chapter-start-notice-confirm");
     if (confirmButton) confirmButton.addEventListener("click", confirmChapterStartNotice);
@@ -6547,6 +6604,8 @@ function confirmChapterStartNotice() {
     ? currentScenario.scenes.find(scene => String(scene.id) === String(sceneId)) || null
     : null;
   if (!nextScene) return;
+  const previous = currentScenario.scenes.find(s => s.id === currentSceneId);
+  if (previous && previous.id !== nextScene.id) storeAdventureRecord(previous, true, false);
   autoRouteTriggeredInCycle.clear();
   currentSceneId = nextScene.id;
   storyLineState.sceneId = currentSceneId;
@@ -6855,6 +6914,7 @@ function buildNovelStageHTML(scene, contentHTML, activeLine) {
 }
 
 function renderScene() {
+  renderAdventureRecords();
   if (isStoryReviewMode) { renderStoryReviewEntry(); return; }
   const scene = currentScenario.scenes.find(s => s.id === currentSceneId);
   if (!scene) return;
@@ -6885,6 +6945,7 @@ function renderScene() {
       if (nextSc && nextSc.id !== scene.id) {
         const nextLoc = formatText(nextSc.location || nextSc.id);
         playHistory.push(`${locLabel}：[自動分岐 ${condSummary}] → ${nextLoc}`);
+        storeAdventureRecord(scene, scene.chapterId !== nextSc.chapterId);
         currentSceneId = nextSc.id;
         storyLineState.sceneId = nextSc.id;
         storyLineState.lineIndex = 0;
@@ -7095,6 +7156,7 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
     }
     const nextInChap = getNextSceneInCurrentChapter(currentSceneObj);
     if (nextInChap) {
+      storeAdventureRecord(currentSceneObj);
       autoRouteTriggeredInCycle.clear();
       currentSceneId = nextInChap.id;
       storyLineState.sceneId = nextInChap.id;
@@ -7119,7 +7181,6 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
     }
     saveStoryProgressForChara(charaData.id);
     renderScene();
-    alert(`${getChapterById(currentSceneObj.chapterId).title} を完了しました！振り返り欄に記録されました。`);
     return;
   }
 
@@ -7134,6 +7195,7 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
       showChapterStartNotice(nextSc);
       return;
     }
+    if (nextSc.id !== currentSceneObj.id) storeAdventureRecord(currentSceneObj);
     autoRouteTriggeredInCycle.clear();
     currentSceneId = nextSc.id;
     storyLineState.sceneId = nextSc.id;
@@ -7188,6 +7250,8 @@ function nextStoryLine() {
 
   const nextInChap = getNextSceneInCurrentChapter(scene);
   if (nextInChap) {
+    confirmSceneMove(() => {
+    storeAdventureRecord(scene);
     autoRouteTriggeredInCycle.clear();
     currentSceneId = nextInChap.id;
     storyLineState.sceneId = nextInChap.id;
@@ -7195,6 +7259,7 @@ function nextStoryLine() {
     storyLineState.choicesRevealed = false;
     saveStoryProgressForChara(charaData.id);
     renderScene();
+    });
     return;
   }
 
@@ -7214,7 +7279,6 @@ function nextStoryLine() {
 
   saveStoryProgressForChara(charaData.id);
   renderScene();
-  alert(`${getChapterById(scene.chapterId).title} を完了しました！振り返り欄に記録されました。`);
 }
 
 
@@ -7257,7 +7321,7 @@ function showChoiceConfirmNotice(choiceLabel, onConfirm) {
   overlay.style.cssText = "position:fixed;inset:0;z-index:100500;background:rgba(10,12,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;";
   const panel = document.createElement("div");
   panel.style.cssText = "width:min(440px,100%);max-height:85vh;overflow:auto;background:var(--panel,#24243a);color:var(--text,#fff);border:1px solid var(--border,#686080);border-radius:16px;padding:22px;box-shadow:0 16px 48px rgba(0,0,0,.4);text-align:center;";
-  panel.innerHTML = `<div style="font-size:1.08rem;font-weight:700;margin-bottom:12px;">選択内容の確認</div><div style="font-weight:600;margin-bottom:12px;">「${escapeHTML(formatText(choiceLabel))}」</div><p style="line-height:1.7;margin:0 0 20px;">この選択を決定すると、選んだ分岐に沿ってストーリーが進行します。<br>決定後は元の選択に戻せない場合があります。</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="branch-choice-confirm-cancel" class="btn btn-sub">選び直す</button><button type="button" id="branch-choice-confirm-ok" class="btn btn-primary">この選択で進む</button></div>`;
+  panel.innerHTML = `<div style="font-size:1.08rem;font-weight:700;margin-bottom:12px;">選択内容の確認</div><div style="font-weight:600;margin-bottom:12px;">「${escapeHTML(formatText(choiceLabel))}」</div><p style="line-height:1.7;margin:0 0 20px;">この選択を決定すると、選んだ分岐に沿ってストーリーが進行します。<br>決定後は元の選択に戻せない場合があります。<br>シーンを移動する場合は、先に自分の行動やセリフを記録しておきましょう。</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" id="branch-choice-confirm-cancel" class="btn btn-sub">選び直す</button><button type="button" id="branch-choice-confirm-ok" class="btn btn-primary">この選択で進む</button></div>`;
   overlay.appendChild(panel);
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
@@ -7326,51 +7390,16 @@ function executeChoiceSelection(choiceIdx, isInline = false) {
 
   playHistory.push(`${formatText(scene.location)}：「${formatText(choice.label)}」${resultNote}`);
 
-  if (isInline) {
-    advanceAfterLineChoice(chosenTarget, scene);
-    return;
-  }
-
-  const resolvedId = resolveTargetSceneId(chosenTarget);
-  const nextSc = currentScenario.scenes.find(s => s.id === resolvedId);
-  if (nextSc) {
-    autoRouteTriggeredInCycle.clear();
-    currentSceneId = nextSc.id;
-    storyLineState.sceneId = nextSc.id;
-    storyLineState.lineIndex = 0;
-    storyLineState.choicesRevealed = false;
-    saveStoryProgressForChara(charaData.id);
-    renderScene();
-  } else {
-    alert(`遷移先「${chosenTarget}」が見つかりません。シナリオ作成画面で遷移先を確認してください。`);
-  }
+  advanceAfterLineChoice(chosenTarget, scene);
 }
 
 
-
-function showEndingBox(scene) {
-  const box = document.getElementById("ending-box");
-  const logEl = document.getElementById("result-log-text");
-  box.style.display = "block";
-  logEl.textContent = appendTagsToLogText(buildEndingLogRawText(scene));
-}
-
-function refreshEndingLogIfVisible() {
-  const box = document.getElementById("ending-box");
-  const logEl = document.getElementById("result-log-text");
-  if (!box || !logEl || box.style.display === "none") return;
-  const scene = currentScenario.scenes.find(s => s.id === currentSceneId);
-  if (scene) {
-    logEl.textContent = appendTagsToLogText(buildEndingLogRawText(scene));
-  }
-}
-
+function showEndingBox(scene) { storeAdventureRecord(scene, true); }
+function refreshEndingLogIfVisible() { renderAdventureRecords(); }
 function copyResultLog() {
-  const raw = document.getElementById("result-log-text").textContent;
-  const textToCopy = appendTagsToLogText(raw);
-  navigator.clipboard.writeText(textToCopy).then(() => {
-    alert("X投稿用タグ付きのログをクリップボードにコピーしました！");
-  });
+  const select = document.getElementById('adventure-select');
+  if (!select || !select.value) return;
+  navigator.clipboard.writeText(document.getElementById('result-log-text').textContent).then(() => alert('X投稿用ログをコピーしました！')).catch(() => alert('コピーできませんでした。文章を選択してコピーしてください。'));
 }
 
 // ==================== 探索者の行動・セリフ記入＆ログ化 ====================
