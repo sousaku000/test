@@ -9011,59 +9011,65 @@ function renderBranchMap() {
     return;
   }
 
+  // Map-only sequential edges, including chapter boundaries and terminal NEXT_LINE choices.
   const allEdges = collectBranchMapEdges(allScenes);
+  const chapters = getChapterListWithScenes();
+  allScenes.forEach(scene => {
+    const lines = Array.isArray(scene.lines) ? scene.lines : [];
+    const trailing = !scene.isEnding && scene.hasChoices && Array.isArray(scene.choices) && scene.choices.length;
+    const last = lines[lines.length - 1];
+    const terminalChoices = trailing ? scene.choices : last && last.type === "choice" ? last.choices : null;
+    const nextLine = Array.isArray(terminalChoices) && terminalChoices.some(c => isNextLineTarget(normalizeChoiceItem(c).nextScene));
+    const canContinue = !scene.isEnding && !trailing && (!last || last.type !== "choice") && lines.every(line => line.type !== "choice" || (line.choices || []).some(c => isNextLineTarget(normalizeChoiceItem(c).nextScene)));
+    if (!canContinue && !nextLine) return;
+    let next = getNextSceneInCurrentChapter(scene);
+    if (!next) {
+      const i = chapters.findIndex(c => c.id === scene.chapterId);
+      if (i >= 0 && i + 1 < chapters.length) next = getFirstSceneOfChapter(chapters[i + 1].id);
+    }
+    if (!next) return;
+    const from = String(scene.id), to = String(next.id);
+    const existing = allEdges.find(e => e.from === from && e.to === to && e.label === "次のシーン");
+    if (existing) { existing.kind = "role"; existing.sequential = true; }
+    else allEdges.push({from, to, label: nextLine ? "次の行へ（シーン終了）" : "次のシーン", kind: "role", sequential: true});
+  });
   const visibleIds = new Set(scenes.map(sc => String(sc.id)));
   const edges = allEdges.filter(e => visibleIds.has(e.from) && visibleIds.has(e.to));
   const external = allEdges.filter(e => visibleIds.has(e.from) && !visibleIds.has(e.to));
-  const sceneById = new Map(scenes.map(scene => [String(scene.id), scene]));
   const outgoing = new Map();
-  edges.forEach(edge => {
-    if (!outgoing.has(edge.from)) outgoing.set(edge.from, []);
-    outgoing.get(edge.from).push(edge.to);
-  });
-
-  const startId = sceneById.has(String(currentScenario.startScene)) ? String(currentScenario.startScene) : String(scenes[0].id);
-  const depth = new Map([[startId, 0]]);
-  const queue = [startId];
-  while (queue.length) {
-    const id = queue.shift();
-    const nextDepth = depth.get(id) + 1;
-    (outgoing.get(id) || []).forEach(targetId => {
-      if (!depth.has(targetId)) { depth.set(targetId, nextDepth); queue.push(targetId); }
-    });
-  }
-  const maxDepth = Math.max(0, ...Array.from(depth.values()));
-  const chapterOrder = new Map((currentScenario.chapters || []).map((chapter, index) => [String(chapter.id), index]));
-  scenes.forEach((scene, index) => {
-    if (!depth.has(String(scene.id))) {
-      const chOrder = chapterOrder.has(String(scene.chapterId)) ? chapterOrder.get(String(scene.chapterId)) : 0;
-      depth.set(String(scene.id), maxDepth + 1 + chOrder);
+  edges.forEach(e => { if (!outgoing.has(e.from)) outgoing.set(e.from, []); outgoing.get(e.from).push(e); });
+  const ordered = id => (outgoing.get(id) || []).slice().sort((a,b) => priority(a)-priority(b));
+  const priority = e => e.sequential ? 0 : e.kind === "normal" ? 1 : e.kind === "role" ? 2 : 3;
+  const startId = visibleIds.has(String(currentScenario.startScene)) ? String(currentScenario.startScene) : String(scenes[0].id);
+  const nodeW = 210, nodeH = 110, gapX = 85, gapY = 100, marginX = 45, marginY = 45;
+  const slots = new Map(), tails = new Map(), pending = [];
+  let maxLane = 0, maxRank = 0;
+  function placeChain(start, lane, rank) {
+    let id = start;
+    rank = Math.max(rank, (tails.get(lane) ?? -1) + 1);
+    while (id && !slots.has(id)) {
+      slots.set(id, {lane, rank}); tails.set(lane, rank);
+      maxLane = Math.max(maxLane, lane); maxRank = Math.max(maxRank, rank);
+      const options = ordered(id).filter(e => e.to !== id);
+      const main = options.find(e => e.kind !== "fail");
+      options.forEach(e => { if (e !== main && (!main || e.to !== main.to)) pending.push({edge:e,lane,rank}); });
+      id = main && main.to; rank++;
     }
-  });
-
-  const layers = new Map();
-  scenes.forEach((scene, originalIndex) => {
-    const rank = depth.get(String(scene.id)) || 0;
-    if (!layers.has(rank)) layers.set(rank, []);
-    layers.get(rank).push({ scene, originalIndex });
-  });
-  const ranks = Array.from(layers.keys()).sort((a, b) => a - b);
-  ranks.forEach(rank => layers.get(rank).sort((a, b) => a.originalIndex - b.originalIndex));
-
-  const nodeW = 210, nodeH = 110, gapX = 55, gapY = 100, marginX = 45, marginY = 45;
-  const positions = new Map();
-  let maxLayerCount = 1;
-  ranks.forEach(rank => {
-    const layer = layers.get(rank);
-    maxLayerCount = Math.max(maxLayerCount, layer.length);
-    layer.forEach((entry, index) => positions.set(String(entry.scene.id), {
-      x: marginX + index * (nodeW + gapX), y: marginY + rank * (nodeH + gapY)
-    }));
-  });
-  const maxRank = Math.max(...ranks);
-  const worldW = marginX * 2 + maxLayerCount * nodeW + (maxLayerCount - 1) * gapX;
-  const worldH = marginY * 2 + (maxRank + 1) * nodeH + maxRank * gapY;
-  branchMapWorldSize = { width: Math.max(300, worldW), height: Math.max(360, worldH) };
+  }
+  placeChain(startId, 0, 0);
+  function drain() {
+    for (let i=0; i<pending.length; i++) {
+      const p = pending[i];
+      if (!slots.has(p.edge.to)) placeChain(p.edge.to, ++maxLane, p.rank+1);
+    }
+    pending.length = 0;
+  }
+  drain();
+  scenes.forEach(sc => { const id=String(sc.id); if (!slots.has(id)) { placeChain(id, 0, maxRank+1); drain(); } });
+  const positions = new Map(Array.from(slots, ([id,p]) => [id,{x:marginX+p.lane*(nodeW+gapX),y:marginY+p.rank*(nodeH+gapY)}]));
+  const worldW = marginX*2+(maxLane+1)*nodeW+maxLane*gapX;
+  const worldH = marginY*2+(maxRank+1)*nodeH+maxRank*gapY;
+  branchMapWorldSize = {width:Math.max(300,worldW),height:Math.max(360,worldH)};
 
   const svgEdges = edges.map(edge => {
     const from = positions.get(edge.from), to = positions.get(edge.to);
