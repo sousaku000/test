@@ -3626,7 +3626,7 @@
                 <div class="play-log-section-heading"><strong>冒険の記録（Xシェア用ログ・タグ自動付与）</strong><button type="button" class="btn btn-sub" style="padding:3px 7px;font-size:.72rem;" onclick="togglePlayLogSection('adventure')" id="play-log-toggle-adventure">非表示にする</button></div>
                 <div class="play-log-section-body" id="play-log-body-adventure">
                   <div id="ending-box" style="display:block;margin-top:0;">
-                    <div class="result-log" id="result-log-text">結末に到達すると、冒険の記録がここに表示されます。</div>
+                    <div class="result-log" id="result-log-text">章を完了するか結末に到達すると、冒険の記録がここに表示されます。</div>
                     <button type="button" class="btn btn-block" style="margin-top:8px;" onclick="copyResultLog()">ログをコピーする</button>
                   </div>
                 </div>
@@ -7105,6 +7105,9 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
       return;
     }
     recordMainStoryCompletion(currentSceneObj);
+    showEndingBox(currentSceneObj);
+    renderReviewSection();
+    saveStoryProgressForChara(charaData.id);
     const chList = getChapterListWithScenes();
     const curIdx = chList.findIndex(c => c.id === currentSceneObj.chapterId);
     if (curIdx >= 0 && curIdx + 1 < chList.length) {
@@ -7124,6 +7127,10 @@ function advanceAfterLineChoice(rawTarget, currentSceneObj) {
   const nextSc = currentScenario.scenes.find(s => s.id === resolvedId);
   if (nextSc) {
     if (String(nextSc.chapterId || "") !== String(currentSceneObj.chapterId || "")) {
+      recordMainStoryCompletion(currentSceneObj);
+      showEndingBox(currentSceneObj);
+      renderReviewSection();
+      saveStoryProgressForChara(charaData.id);
       showChapterStartNotice(nextSc);
       return;
     }
@@ -7192,6 +7199,9 @@ function nextStoryLine() {
   }
 
   recordMainStoryCompletion(scene);
+  showEndingBox(scene);
+  renderReviewSection();
+  saveStoryProgressForChara(charaData.id);
   const chList = getChapterListWithScenes();
   const curIdx = chList.findIndex(c => c.id === scene.chapterId);
   if (curIdx >= 0 && curIdx + 1 < chList.length) {
