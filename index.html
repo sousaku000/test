@@ -7544,13 +7544,19 @@ function renderEditorChaptersSelect() {
   }
 }
 
-function addEditorChapter() {
+async function addEditorChapter() {
+  if (isDistributionLocked()) return;
+  const scenario = currentScenario;
+  const position = await chooseChapterInsertionPosition(scenario.chapters);
+  if (!position || currentScenario !== scenario || isDistributionLocked()) return;
+  const insertIdx = getChapterInsertionIndex(scenario.chapters, position);
+  if (insertIdx < 0) return;
   const inp = document.getElementById("new-chapter-title");
   const rawTitle = inp ? inp.value.trim() : "";
   const nextNum = (currentScenario.chapters.length || 0) + 1;
   const title = rawTitle || `第${nextNum}章`;
   const id = "ch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-  currentScenario.chapters.push({ id, title });
+  currentScenario.chapters.splice(insertIdx, 0, { id, title });
   activeEditorChapterId = id;
   focusedEditorSceneIdx = null;
   if (inp) inp.value = "";
@@ -7580,7 +7586,14 @@ function renameEditorChapter(chId, newTitle) {
   scheduleEditorDraftSave();
 }
 
-function duplicateEditorChapter(chId) {
+async function duplicateEditorChapter(chId) {
+  if (isDistributionLocked()) return;
+  const scenario = currentScenario;
+  const position = await chooseChapterInsertionPosition(scenario.chapters, chId);
+  if (!position || currentScenario !== scenario || isDistributionLocked()) return;
+  const insertIdx = getChapterInsertionIndex(scenario.chapters, position);
+  if (insertIdx < 0) return;
+  const sceneInsertIdx = getChapterSceneInsertionIndex(scenario.chapters, scenario.scenes, insertIdx);
   const srcCh = currentScenario.chapters.find(c => c.id === chId);
   if (!srcCh) return;
 
@@ -7588,8 +7601,6 @@ function duplicateEditorChapter(chId) {
   const newChTitle = srcCh.title + "（コピー）";
   const newCh = { id: newChId, title: newChTitle };
 
-  const srcIdx = currentScenario.chapters.findIndex(c => c.id === chId);
-  currentScenario.chapters.splice(srcIdx + 1, 0, newCh);
 
   const sourceScenes = currentScenario.scenes.filter(s => s.chapterId === chId);
   const reservedIds = new Set(currentScenario.scenes.map(s => s.id));
@@ -7606,6 +7617,7 @@ function duplicateEditorChapter(chId) {
   });
 
   clonedScenes.forEach(cl => {
+    if (cl.hpZeroSceneId && idMap.has(cl.hpZeroSceneId)) cl.hpZeroSceneId = idMap.get(cl.hpZeroSceneId);
     if (Array.isArray(cl.choices)) {
       cl.choices.forEach(ch => {
         if (ch.nextScene && idMap.has(ch.nextScene)) ch.nextScene = idMap.get(ch.nextScene);
@@ -7631,12 +7643,8 @@ function duplicateEditorChapter(chId) {
     }
   });
 
-  const lastSrcIdx = currentScenario.scenes.reduce((acc, s, i) => (s.chapterId === chId ? i : acc), -1);
-  if (lastSrcIdx >= 0) {
-    currentScenario.scenes.splice(lastSrcIdx + 1, 0, ...clonedScenes);
-  } else {
-    currentScenario.scenes.push(...clonedScenes);
-  }
+  currentScenario.chapters.splice(insertIdx, 0, newCh);
+  currentScenario.scenes.splice(sceneInsertIdx, 0, ...clonedScenes);
 
   activeEditorChapterId = newChId;
   focusedEditorSceneIdx = null;

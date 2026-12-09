@@ -2759,3 +2759,66 @@ function initExchangeFeature(){
   safeStorageSetItem(sampleMarker,"1");
  }
 }
+
+
+// 章の挿入位置選択（PC・スマホ共通）。確定するまでデータを変更しない。
+function chooseChapterInsertionPosition(chapters, sourceId = null) {
+  return new Promise(resolve => {
+    const dialog = document.createElement("dialog");
+    dialog.style.cssText = "width:min(420px,92vw);max-height:85vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:18px;";
+    const heading = document.createElement("h3");
+    heading.textContent = "章の挿入位置";
+    heading.style.marginTop = "0";
+    dialog.append(heading);
+    const mode = document.createElement("select");
+    const target = document.createElement("select");
+    mode.setAttribute("aria-label", "挿入位置");
+    target.setAttribute("aria-label", "基準となる章");
+    for (const [value, label] of [["first","一番最初"],["before","指定した章の直前"],["after","指定した章の直後"],["last","一番最後"]]) {
+      mode.add(new Option(label, value));
+    }
+    for (const chapter of chapters) target.add(new Option(chapter.title, chapter.id));
+    mode.value = sourceId ? "after" : "last";
+    if (sourceId) target.value = sourceId;
+    target.style.marginTop = "8px";
+    const refresh = () => { target.hidden = !["before","after"].includes(mode.value); target.style.display = target.hidden ? "none" : ""; };
+    mode.addEventListener("change", refresh);
+    refresh();
+    dialog.append(mode, target);
+    const actions = document.createElement("div");
+    actions.className = "row";
+    actions.style.cssText = "justify-content:flex-end;margin-top:16px;";
+    const cancel = document.createElement("button");
+    cancel.type = "button"; cancel.className = "btn btn-sub"; cancel.textContent = "キャンセル";
+    const ok = document.createElement("button");
+    ok.type = "button"; ok.className = "btn btn-plaza"; ok.textContent = sourceId ? "複製する" : "作成する";
+    actions.append(cancel, ok); dialog.append(actions);
+    let result = null;
+    cancel.addEventListener("click", () => dialog.close());
+    ok.addEventListener("click", () => {
+      result = { mode: mode.value, targetId: target.value };
+      dialog.close();
+    });
+    dialog.addEventListener("close", () => { dialog.remove(); resolve(result); }, { once: true });
+    document.body.append(dialog);
+    try { dialog.showModal(); } catch (err) { dialog.remove(); resolve(null); }
+  });
+}
+
+function getChapterInsertionIndex(chapters, position) {
+  if (!position) return -1;
+  if (position.mode === "first") return 0;
+  if (position.mode === "last") return chapters.length;
+  const index = chapters.findIndex(ch => ch.id === position.targetId);
+  if (index < 0) return -1;
+  return position.mode === "after" ? index + 1 : index;
+}
+
+// 既存シーンの相対順序を変えず、挿入先以降の最初の章の手前にコピーを置く。
+function getChapterSceneInsertionIndex(chapters, scenes, chapterIndex) {
+  for (const chapter of chapters.slice(chapterIndex)) {
+    const index = scenes.findIndex(scene => scene.chapterId === chapter.id);
+    if (index >= 0) return index;
+  }
+  return scenes.length;
+}
