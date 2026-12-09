@@ -1811,6 +1811,10 @@
   .branch-map-edge.fail { stroke:#e47b8b; stroke-dasharray:6 4; }
   .branch-map-edge-label { font-size:11px; fill:#e4e9f8; paint-order:stroke; stroke:#111827; stroke-width:4px; stroke-linejoin:round; text-anchor:middle; }
   .branch-map-node { position:absolute; width:210px; min-height:82px; box-sizing:border-box; padding:10px 12px; border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:10px; background:linear-gradient(145deg,#242c40,#171d2b); color:#f4f6ff; box-shadow:0 5px 16px rgba(0,0,0,.28); text-align:left; cursor:pointer; transition:border-color .15s,transform .15s,box-shadow .15s; }
+  .branch-map-node { height:110px; overflow:hidden; }
+  .branch-map-node-title { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .branch-map-node.is-current { border:2px solid #e2b95e; box-shadow:0 0 0 2px rgba(226,185,94,.25); }
+  .branch-map-current-label, .branch-map-external { display:block; font-size:.68rem; color:#f0d58c; }
   .branch-map-node:hover { border-color:var(--accent); transform:translateY(-2px); box-shadow:0 8px 22px rgba(0,0,0,.4); }
   .branch-map-node.is-start { border-left-color:#54c993; }
   .branch-map-node.is-ending { border-left-color:#e2b95e; }
@@ -1824,7 +1828,7 @@
   .branch-map-legend i { display:inline-block; width:18px; height:3px; border-radius:3px; background:#8497c7; }
   .branch-map-legend i.role { background:#52c5a5; }
   .branch-map-legend i.fail { background:#e47b8b; }
-  @media(max-width:650px) { .branch-map-header { padding:9px 10px; } .branch-map-viewport { padding:10px; } .branch-map-node { width:185px; } }
+  @media(max-width:650px) { .branch-map-header { padding:9px 10px; } .branch-map-viewport { padding:10px; } .branch-map-node { width:210px; } }
 
   /* シナリオ編集モード切替・ビジュアル編集 */
   .scene-edit-mode-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin:10px 0; padding:10px; background:var(--panel-light); border:1px solid var(--border); border-radius:10px; }
@@ -8916,6 +8920,7 @@ function openBranchMap() {
     <div class="branch-map-header">
       <div class="branch-map-header-title"><strong>◇ ストーリー分岐マップ</strong><div class="hint">シーンを選ぶと編集画面へ移動します</div></div>
       <div class="branch-map-controls">
+        <select id="branch-map-scope" aria-label="表示する章" style="max-width:100%;width:auto;"></select>
         <button type="button" class="btn btn-sub" onclick="changeBranchMapZoom(-0.15)">－</button>
         <span id="branch-map-zoom-label" class="hint" style="min-width:46px;text-align:center;">100%</span>
         <button type="button" class="btn btn-sub" onclick="changeBranchMapZoom(0.15)">＋</button>
@@ -8930,8 +8935,27 @@ function openBranchMap() {
   `;
   overlay.addEventListener("click", event => { if (event.target === overlay) closeBranchMap(); });
   document.body.appendChild(overlay);
+  const scope = document.getElementById("branch-map-scope");
+  scope.add(new Option("シナリオ全体", ""));
+  (currentScenario.chapters || []).forEach(ch => scope.add(new Option(ch.title || "名称未設定", String(ch.id))));
+  scope.value = Array.from(scope.options).some(o => o.value === String(activeEditorChapterId)) ? String(activeEditorChapterId) : "";
+  scope.addEventListener("change", () => { renderBranchMap(); centerBranchMapScene(); });
   renderBranchMap();
-  fitBranchMap();
+  centerBranchMapScene();
+}
+
+function centerBranchMapScene() {
+  const viewport = document.getElementById("branch-map-viewport");
+  if (!viewport) return;
+  branchMapZoom = Math.max(.35, Math.min(1, (viewport.clientWidth - 32) / 250));
+  updateBranchMapScale();
+  const node = viewport.querySelector(".branch-map-node.is-current") || viewport.querySelector(".branch-map-node");
+  viewport.scrollLeft = 0; viewport.scrollTop = 0;
+  if (node) {
+    const r = node.getBoundingClientRect(), v = viewport.getBoundingClientRect();
+    viewport.scrollLeft = Math.max(0, r.left - v.left + r.width / 2 - v.width / 2);
+    viewport.scrollTop = Math.max(0, r.top - v.top + r.height / 2 - v.height / 2);
+  }
 }
 
 function closeBranchMap() {
@@ -8975,15 +8999,22 @@ function focusBranchMapScene(sceneId) {
 function renderBranchMap() {
   const world = document.getElementById("branch-map-world");
   if (!world) return;
-  const scenes = Array.isArray(currentScenario.scenes) ? currentScenario.scenes : [];
+  const allScenes = Array.isArray(currentScenario.scenes) ? currentScenario.scenes : [];
+  const scope = document.getElementById("branch-map-scope").value;
+  const scenes = scope ? allScenes.filter(sc => String(sc.chapterId) === scope) : allScenes;
+  const currentId = typeof focusedEditorSceneIdx === "number" ? String(allScenes[focusedEditorSceneIdx]?.id ?? "") : "";
   if (!scenes.length) {
     branchMapWorldSize = { width: 600, height: 360 };
+    world.style.width = "600px"; world.style.height = "360px";
     world.innerHTML = `<div class="branch-map-empty">シーンがまだありません。シーンを追加すると、ここに分岐マップが表示されます。</div>`;
     updateBranchMapScale();
     return;
   }
 
-  const edges = collectBranchMapEdges(scenes);
+  const allEdges = collectBranchMapEdges(allScenes);
+  const visibleIds = new Set(scenes.map(sc => String(sc.id)));
+  const edges = allEdges.filter(e => visibleIds.has(e.from) && visibleIds.has(e.to));
+  const external = allEdges.filter(e => visibleIds.has(e.from) && !visibleIds.has(e.to));
   const sceneById = new Map(scenes.map(scene => [String(scene.id), scene]));
   const outgoing = new Map();
   edges.forEach(edge => {
@@ -9019,32 +9050,32 @@ function renderBranchMap() {
   const ranks = Array.from(layers.keys()).sort((a, b) => a - b);
   ranks.forEach(rank => layers.get(rank).sort((a, b) => a.originalIndex - b.originalIndex));
 
-  const nodeW = 210, nodeH = 88, gapX = 105, gapY = 42, marginX = 45, marginY = 45;
+  const nodeW = 210, nodeH = 110, gapX = 55, gapY = 100, marginX = 45, marginY = 45;
   const positions = new Map();
   let maxLayerCount = 1;
   ranks.forEach(rank => {
     const layer = layers.get(rank);
     maxLayerCount = Math.max(maxLayerCount, layer.length);
     layer.forEach((entry, index) => positions.set(String(entry.scene.id), {
-      x: marginX + rank * (nodeW + gapX), y: marginY + index * (nodeH + gapY)
+      x: marginX + index * (nodeW + gapX), y: marginY + rank * (nodeH + gapY)
     }));
   });
   const maxRank = Math.max(...ranks);
-  const worldW = marginX * 2 + (maxRank + 1) * nodeW + maxRank * gapX;
-  const worldH = marginY * 2 + maxLayerCount * nodeH + Math.max(0, maxLayerCount - 1) * gapY;
-  branchMapWorldSize = { width: Math.max(600, worldW), height: Math.max(360, worldH) };
+  const worldW = marginX * 2 + maxLayerCount * nodeW + (maxLayerCount - 1) * gapX;
+  const worldH = marginY * 2 + (maxRank + 1) * nodeH + maxRank * gapY;
+  branchMapWorldSize = { width: Math.max(300, worldW), height: Math.max(360, worldH) };
 
   const svgEdges = edges.map(edge => {
     const from = positions.get(edge.from), to = positions.get(edge.to);
     if (!from || !to) return "";
-    const forward = to.x >= from.x;
-    const sx = forward ? from.x + nodeW : from.x;
-    const tx = forward ? to.x : to.x + nodeW;
-    const sy = from.y + nodeH / 2, ty = to.y + nodeH / 2;
-    const curve = Math.max(42, Math.abs(tx - sx) * 0.42);
-    const c1 = sx + (forward ? curve : -curve), c2 = tx - (forward ? curve : -curve);
-    const path = `M ${sx} ${sy} C ${c1} ${sy}, ${c2} ${ty}, ${tx} ${ty}`;
-    const midX = (sx + tx) / 2, midY = (sy + ty) / 2 - 8;
+    const forward = to.y > from.y;
+    const sx = from.x + nodeW / 2, tx = to.x + nodeW / 2;
+    const sy = forward ? from.y + nodeH : from.y;
+    const ty = forward ? to.y : to.y + nodeH;
+    const curve = Math.max(42, Math.abs(ty - sy) * .42);
+    const path = edge.from === edge.to ? `M ${from.x + nodeW} ${from.y + 25} C ${from.x + nodeW + 40} ${from.y - 25}, ${from.x + nodeW + 40} ${from.y + nodeH + 25}, ${from.x + nodeW} ${from.y + nodeH - 25}` : `M ${sx} ${sy} C ${sx} ${sy + (forward ? curve : -curve)}, ${tx} ${ty - (forward ? curve : -curve)}, ${tx} ${ty}`;
+    const midX = edge.from === edge.to ? from.x + nodeW + 20 : (sx + tx) / 2;
+    const midY = (sy + ty) / 2 - 8;
     const label = edge.label.length > 24 ? edge.label.slice(0, 23) + "…" : edge.label;
     const cls = edge.kind === "role" ? "role" : edge.kind === "fail" ? "fail" : "";
     const marker = edge.kind === "role" ? "url(#branch-arrow-role)" : edge.kind === "fail" ? "url(#branch-arrow-fail)" : "url(#branch-arrow)";
@@ -9054,10 +9085,11 @@ function renderBranchMap() {
   const nodes = scenes.map(scene => {
     const pos = positions.get(String(scene.id));
     const chapter = (currentScenario.chapters || []).find(ch => ch.id === scene.chapterId);
-    const isStart = String(scene.id) === startId;
+    const isStart = String(scene.id) === String(currentScenario.startScene);
+    const isCurrent = String(scene.id) === currentId;
     const isEnding = !!scene.isEnding;
     const badges = `${isStart ? `<span class="branch-map-pill">開始地点</span>` : ""}${isEnding ? `<span class="branch-map-pill" style="background:rgba(226,185,94,.18);color:#f0d58c;">結末</span>` : ""}`;
-    return `<button type="button" class="branch-map-node ${isStart ? "is-start" : ""} ${isEnding ? "is-ending" : ""}" style="left:${pos.x}px;top:${pos.y}px;" onclick="focusBranchMapScene('${escapeAttr(scene.id)}')"><span class="branch-map-node-id"><span>${escapeHTML(scene.id)}</span>${badges}</span><span class="branch-map-node-title">${escapeHTML(scene.location || "名称未設定")}</span><span class="branch-map-node-chapter">${escapeHTML(chapter ? chapter.title : "章未設定")}</span></button>`;
+    return `<button type="button" class="branch-map-node ${isStart ? "is-start" : ""} ${isEnding ? "is-ending" : ""} ${isCurrent ? "is-current" : ""}" style="left:${pos.x}px;top:${pos.y}px;" data-scene-id="${escapeAttr(scene.id)}"><span class="branch-map-node-id"><span>${escapeHTML(scene.id)}</span>${badges}</span><span class="branch-map-node-title">${escapeHTML(scene.location || "名称未設定")}</span><span class="branch-map-node-chapter">${escapeHTML(chapter ? chapter.title : "章未設定")}</span>${isCurrent ? `<span class="branch-map-current-label">編集中</span>` : ""}${external.some(e => e.from === String(scene.id)) ? `<span class="branch-map-external">別章への分岐あり</span>` : ""}</button>`;
   }).join("");
 
   world.style.width = `${branchMapWorldSize.width}px`;
@@ -9071,6 +9103,7 @@ function renderBranchMap() {
       </defs>${svgEdges}
     </svg>${nodes}
   `;
+  world.querySelectorAll("[data-scene-id]").forEach(node => node.addEventListener("click", () => focusBranchMapScene(node.dataset.sceneId)));
   updateBranchMapScale();
 }
 
