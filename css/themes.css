@@ -230,3 +230,73 @@ body[data-ui-theme]:not([data-ui-theme="default"]) main { color:var(--text); }
 [data-ui-theme="monochrome"] { --accent-ink:#171717; }
 [data-ui-theme="starry"] { --accent-ink:#211f48; }
 [data-ui-theme="natural"] { --accent-ink:#ffffff; }
+
+
+/* v3 会話枠の視認性と装飾階層を調整。レイアウト寸法・画像表示は変更しない。 */
+#play-content-wrapper[data-ui-theme="dark-gothic"],
+.scene-visual-stage[data-ui-theme="dark-gothic"],
+.ui-theme-preview-surface[data-ui-theme="dark-gothic"] { --dialogue-bg:#211923; --dialogue-border:#b18aa5; --speaker-bg:#493247; }
+#play-content-wrapper[data-ui-theme="cyber"],
+.scene-visual-stage[data-ui-theme="cyber"],
+.ui-theme-preview-surface[data-ui-theme="cyber"] { --dialogue-bg:#0b202b; --dialogue-border:#61d9e5; --speaker-bg:#17404c; }
+#play-content-wrapper[data-ui-theme="antique"],
+.scene-visual-stage[data-ui-theme="antique"],
+.ui-theme-preview-surface[data-ui-theme="antique"] { --dialogue-bg:#f3e6ce; --dialogue-border:#94714e; --speaker-bg:#e7d4b5; }
+#play-content-wrapper[data-ui-theme="pop"],
+.scene-visual-stage[data-ui-theme="pop"],
+.ui-theme-preview-surface[data-ui-theme="pop"] { --dialogue-bg:#fff0f5; --dialogue-border:#c97598; --speaker-bg:#f7dce7; }
+#play-content-wrapper[data-ui-theme="japanese"],
+.scene-visual-stage[data-ui-theme="japanese"],
+.ui-theme-preview-surface[data-ui-theme="japanese"] { --dialogue-bg:#f0ecdf; --dialogue-border:#718b79; --speaker-bg:#e3e7d9; }
+#play-content-wrapper[data-ui-theme="monochrome"],
+.scene-visual-stage[data-ui-theme="monochrome"],
+.ui-theme-preview-surface[data-ui-theme="monochrome"] { --dialogue-bg:#242424; --dialogue-border:#bcbcbc; --speaker-bg:#3b3b3b; }
+#play-content-wrapper[data-ui-theme="starry"],
+.scene-visual-stage[data-ui-theme="starry"],
+.ui-theme-preview-surface[data-ui-theme="starry"] { --dialogue-bg:#1b2342; --dialogue-border:#aaa9e4; --speaker-bg:#303b65; }
+#play-content-wrapper[data-ui-theme="natural"],
+.scene-visual-stage[data-ui-theme="natural"],
+.ui-theme-preview-surface[data-ui-theme="natural"] { --dialogue-bg:#edf2e5; --dialogue-border:#78936d; --speaker-bg:#dfe8d6; }
+
+/* 会話枠を周囲のパネルから一段分離し、枠線・名前欄に視覚的な優先順位をつける。 */
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-stage .chat-bubble-wrap,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-dialogue-outside .chat-bubble-wrap {
+  background-color:var(--dialogue-bg,var(--panel)) !important;
+  border:2px solid var(--dialogue-border,var(--accent)) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.055), 0 5px 15px rgba(0,0,0,.16) !important;
+  backdrop-filter:none;
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-stage .chat-speaker-meta,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-dialogue-outside .chat-speaker-meta {
+  background:var(--speaker-bg,var(--panel-light)) !important;
+  border:1px solid var(--dialogue-border,var(--accent)) !important;
+  box-shadow:0 2px 5px rgba(0,0,0,.12);
+}
+#play-content-wrapper[data-ui-theme="dark-gothic"] .novel-stage .chat-bubble-wrap,
+#play-content-wrapper[data-ui-theme="dark-gothic"] .novel-dialogue-outside .chat-bubble-wrap {
+  outline:1px solid rgba(177,138,165,.58); outline-offset:-6px;
+}
+#play-content-wrapper[data-ui-theme="antique"] .novel-stage .chat-bubble-wrap,
+#play-content-wrapper[data-ui-theme="antique"] .novel-dialogue-outside .chat-bubble-wrap {
+  outline:1px solid rgba(148,113,78,.48); outline-offset:-6px;
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-stage .chat-bubble,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .novel-dialogue-outside .chat-bubble {
+  color:var(--text) !important; text-shadow:none;
+}
+
+/* ビジュアル編集・テーマ簡易プレビューも同じ会話面と名前欄の階層に揃える。 */
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-dialogue,
+.ui-theme-preview-surface[data-ui-theme]:not([data-ui-theme="default"]) .ui-theme-preview-panel {
+  background:var(--dialogue-bg,var(--panel)) !important;
+  border:2px solid var(--dialogue-border,var(--accent)) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.055), var(--theme-shadow) !important;
+}
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-speaker {
+  display:inline-block; padding:3px 9px; margin-bottom:5px;
+  background:var(--speaker-bg,var(--panel-light)); color:var(--text) !important;
+  border:1px solid var(--dialogue-border,var(--accent)); border-radius:var(--theme-radius);
+}
+.scene-visual-stage[data-ui-theme="dark-gothic"] .scene-visual-dialogue {
+  outline:1px solid rgba(177,138,165,.58); outline-offset:-6px;
+}
