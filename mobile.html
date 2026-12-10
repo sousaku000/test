@@ -6948,7 +6948,7 @@ function buildNovelStageHTML(scene, contentHTML, activeLine) {
   const dialogueHTML = bubble ? bubble.outerHTML : parsed.innerHTML;
 
   return `<div class="novel-stage-shell">
-    <div class="novel-stage" style="${bg}">
+    <div class="novel-stage" data-ui-theme="${escapeAttr((currentScenario && currentScenario.uiTheme) || "default")}" style="${bg}">
       <div class="novel-stage-shade"></div>
       <div class="novel-stage-content"><div class="novel-stage-characters">${avatarHTML}</div></div>
     </div>
@@ -8463,11 +8463,16 @@ function applyScenarioUITheme() {
   const characterView = document.getElementById("view-chara");
   if (characterView) characterView.setAttribute("data-ui-theme", theme);
   const topBar = document.getElementById("top-global-bar");
+  const isThemedPlayView = typeof activeTabName !== "undefined" && (activeTabName === "play" || activeTabName === "chara");
   if (topBar) {
-    if (typeof activeTabName !== "undefined" && (activeTabName === "play" || activeTabName === "chara")) topBar.setAttribute("data-ui-theme", theme);
+    if (isThemedPlayView) topBar.setAttribute("data-ui-theme", theme);
     else topBar.removeAttribute("data-ui-theme");
   }
-  document.querySelectorAll(".scene-visual-stage").forEach(el => el.setAttribute("data-ui-theme", theme));
+  // 画面外側の背景はプレイ／キャラ画面だけテーマ化し、編集画面には持ち込まない。
+  if (isThemedPlayView) document.body.setAttribute("data-ui-theme", theme);
+  else document.body.removeAttribute("data-ui-theme");
+  // 本編のノベルステージと、編集側のビジュアルプレビューの両方にテーマIDを付与する。
+  document.querySelectorAll(".novel-stage, .novel-dialogue-outside, .scene-visual-stage").forEach(el => el.setAttribute("data-ui-theme", theme));
   const preview = document.getElementById("ui-theme-preview");
   if (preview) preview.setAttribute("data-ui-theme", theme);
   const select = document.getElementById("ed-ui-theme");
