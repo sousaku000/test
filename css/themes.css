@@ -1,0 +1,127 @@
+/* シナリオごとのプレイ画面テーマ。デフォルトは既存CSSをそのまま使用する。 */
+#play-content-wrapper[data-ui-theme="dark-gothic"],
+#view-chara[data-ui-theme="dark-gothic"],
+#top-global-bar[data-ui-theme="dark-gothic"],
+.scene-visual-stage[data-ui-theme="dark-gothic"],
+.ui-theme-preview-surface[data-ui-theme="dark-gothic"] {
+  --bg:#19131d; --panel:#302333; --panel-light:#3d2c40; --text:#f2e4ed; --subtext:#c0a9ba;
+  --accent:#ad829e; --accent-hover:#95677f; --border:#684b61; --plaza:#80536e; --plaza-hover:#6d435c;
+  --theme-radius:2px; --theme-shadow:0 4px 16px rgba(0,0,0,.28);
+}
+#play-content-wrapper[data-ui-theme="cyber"],
+#view-chara[data-ui-theme="cyber"],
+#top-global-bar[data-ui-theme="cyber"],
+.scene-visual-stage[data-ui-theme="cyber"],
+.ui-theme-preview-surface[data-ui-theme="cyber"] {
+  --bg:#0d1c26; --panel:#172e3b; --panel-light:#204252; --text:#d6f6fa; --subtext:#91c4ce;
+  --accent:#61d9e5; --accent-hover:#39b8c8; --border:#286071; --plaza:#247f8b; --plaza-hover:#1b6974;
+  --theme-radius:0px; --theme-shadow:0 0 12px rgba(77,213,230,.12);
+}
+#play-content-wrapper[data-ui-theme="antique"],
+#view-chara[data-ui-theme="antique"],
+#top-global-bar[data-ui-theme="antique"],
+.scene-visual-stage[data-ui-theme="antique"],
+.ui-theme-preview-surface[data-ui-theme="antique"] {
+  --bg:#ded0b5; --panel:#fff4df; --panel-light:#f0e3ca; --text:#503c2b; --subtext:#806c55;
+  --accent:#876544; --accent-hover:#705034; --border:#b69a78; --plaza:#8b7555; --plaza-hover:#725d43;
+  --theme-radius:2px; --theme-shadow:0 3px 10px rgba(78,55,30,.13);
+}
+#play-content-wrapper[data-ui-theme="pop"],
+#view-chara[data-ui-theme="pop"],
+#top-global-bar[data-ui-theme="pop"],
+.scene-visual-stage[data-ui-theme="pop"],
+.ui-theme-preview-surface[data-ui-theme="pop"] {
+  --bg:#f4dce6; --panel:#fff8fa; --panel-light:#fbeaf0; --text:#49313e; --subtext:#896979;
+  --accent:#d985a7; --accent-hover:#c56c91; --border:#e5a9c0; --plaza:#bd7896; --plaza-hover:#a96180;
+  --theme-radius:13px; --theme-shadow:0 3px 12px rgba(151,83,112,.12);
+}
+#play-content-wrapper[data-ui-theme="japanese"],
+#view-chara[data-ui-theme="japanese"],
+#top-global-bar[data-ui-theme="japanese"],
+.scene-visual-stage[data-ui-theme="japanese"],
+.ui-theme-preview-surface[data-ui-theme="japanese"] {
+  --bg:#e5e1d3; --panel:#faf6eb; --panel-light:#eee9d9; --text:#34483c; --subtext:#718174;
+  --accent:#637e70; --accent-hover:#4d695b; --border:#b8c0a9; --plaza:#71866a; --plaza-hover:#5c7155;
+  --theme-radius:2px; --theme-shadow:0 3px 10px rgba(62,77,58,.1);
+}
+#play-content-wrapper[data-ui-theme="monochrome"],
+#view-chara[data-ui-theme="monochrome"],
+#top-global-bar[data-ui-theme="monochrome"],
+.scene-visual-stage[data-ui-theme="monochrome"],
+.ui-theme-preview-surface[data-ui-theme="monochrome"] {
+  --bg:#1b1b1b; --panel:#303030; --panel-light:#414141; --text:#f5f5f5; --subtext:#b8b8b8;
+  --accent:#d1d1d1; --accent-hover:#eeeeee; --border:#777777; --plaza:#777777; --plaza-hover:#666666;
+  --theme-radius:0px; --theme-shadow:none;
+}
+#play-content-wrapper[data-ui-theme="starry"],
+#view-chara[data-ui-theme="starry"],
+#top-global-bar[data-ui-theme="starry"],
+.scene-visual-stage[data-ui-theme="starry"],
+.ui-theme-preview-surface[data-ui-theme="starry"] {
+  --bg:#141a35; --panel:#252e50; --panel-light:#303b65; --text:#f0efff; --subtext:#b6b7df;
+  --accent:#aaa9e4; --accent-hover:#8988d0; --border:#535a91; --plaza:#777ab8; --plaza-hover:#62649e;
+  --theme-radius:7px; --theme-shadow:0 4px 16px rgba(4,7,25,.3);
+  background-image:radial-gradient(circle at 12% 18%,rgba(255,255,255,.10) 0 1px,transparent 1.6px),radial-gradient(circle at 82% 34%,rgba(255,255,255,.08) 0 1px,transparent 1.6px);
+  background-size:47px 43px,61px 57px;
+}
+#play-content-wrapper[data-ui-theme="natural"],
+#view-chara[data-ui-theme="natural"],
+#top-global-bar[data-ui-theme="natural"],
+.scene-visual-stage[data-ui-theme="natural"],
+.ui-theme-preview-surface[data-ui-theme="natural"] {
+  --bg:#e2e8d9; --panel:#f8faf2; --panel-light:#edf2e5; --text:#344b30; --subtext:#71816b;
+  --accent:#78936d; --accent-hover:#607d55; --border:#bdcbb2; --plaza:#7c9870; --plaza-hover:#66815b;
+  --theme-radius:10px; --theme-shadow:0 3px 12px rgba(65,91,57,.10);
+}
+
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .card,
+#view-chara[data-ui-theme]:not([data-ui-theme="default"]) .card,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .dialogue-box,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .play-panel,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .exchange-list,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .exchange-editor,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .play-log-panel {
+  background-color:var(--panel) !important; color:var(--text) !important; border-color:var(--border) !important;
+  border-radius:var(--theme-radius); box-shadow:var(--theme-shadow);
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .btn,
+#view-chara[data-ui-theme]:not([data-ui-theme="default"]) .btn,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .mode-tab-btn,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .subtab-btn,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .choice-btn,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .map-spot-btn {
+  border-radius:var(--theme-radius); border-color:var(--border);
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .btn:not(.btn-sub):not(.btn-danger),
+#view-chara[data-ui-theme]:not([data-ui-theme="default"]) .btn:not(.btn-sub):not(.btn-danger),
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .mode-tab-btn.active,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .subtab-btn.active {
+  background:var(--accent) !important; color:var(--bg) !important; border-color:var(--accent) !important;
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .btn-sub,
+#view-chara[data-ui-theme]:not([data-ui-theme="default"]) .btn-sub,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .mode-tab-btn,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .subtab-btn {
+  background:var(--panel-light) !important; color:var(--text) !important;
+}
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .dialogue-box,
+#play-content-wrapper[data-ui-theme]:not([data-ui-theme="default"]) .inline-choice-prompt-box {
+  border:2px solid var(--accent); background-color:var(--panel); color:var(--text);
+}
+#play-content-wrapper[data-ui-theme="dark-gothic"] .dialogue-box,
+#play-content-wrapper[data-ui-theme="antique"] .dialogue-box { outline:1px solid var(--border); outline-offset:-6px; }
+#play-content-wrapper[data-ui-theme="cyber"] .dialogue-box { box-shadow:inset 3px 0 0 var(--accent),0 0 18px rgba(77,213,230,.12); }
+#play-content-wrapper[data-ui-theme="pop"] .dialogue-box { border-width:3px; }
+#play-content-wrapper[data-ui-theme="starry"] .dialogue-box { background-image:linear-gradient(135deg,rgba(170,169,228,.09),transparent 55%); }
+#top-global-bar[data-ui-theme]:not([data-ui-theme="default"]) { background:var(--panel) !important; color:var(--text); border-color:var(--border); }
+#top-global-bar[data-ui-theme]:not([data-ui-theme="default"]) .mode-tab-btn { background:var(--panel-light) !important; color:var(--text) !important; border-color:var(--border); }
+#top-global-bar[data-ui-theme]:not([data-ui-theme="default"]) .mode-tab-btn.active { background:var(--accent); color:var(--bg); }
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-dialogue,
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-choice-preview {
+  background:var(--panel) !important; color:var(--text) !important; border:2px solid var(--accent); border-radius:var(--theme-radius); box-shadow:var(--theme-shadow);
+}
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-speaker { color:var(--accent); }
+.scene-visual-stage[data-ui-theme]:not([data-ui-theme="default"]) .scene-visual-choice { background:var(--panel-light) !important; color:var(--text) !important; border-color:var(--accent); border-radius:var(--theme-radius); }
+.ui-theme-preview-surface { color:var(--text); background-color:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; }
+.ui-theme-preview-surface .ui-theme-preview-panel { background:var(--panel) !important; color:var(--text) !important; border:2px solid var(--accent); border-radius:var(--theme-radius); padding:12px; box-shadow:var(--theme-shadow); }
+.ui-theme-preview-surface .ui-theme-preview-button { display:inline-block; margin-top:8px; padding:6px 16px; border-radius:var(--theme-radius); background:var(--accent); color:var(--bg); font-weight:bold; }

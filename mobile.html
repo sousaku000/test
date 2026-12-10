@@ -26,6 +26,7 @@
   }
 })();
 </script>
+<link rel="stylesheet" href="./css/themes.css">
 <title>創作リアタイ風・非同期シナリオプレイヤー（スマホ版 試作）</title>
 <style>
   :root {
@@ -4148,6 +4149,28 @@
             <div id="editor-custom-fields"></div>
             <button type="button" class="btn btn-sub" style="padding:6px 10px; font-size:0.8rem; margin-top:6px;" onclick="addEditorCustomField()">＋ カスタム項目を追加（例：役職）</button>
           </div>
+          <div class="scene-editor-block" style="margin-top:14px; border-color:var(--accent);">
+            <strong>UIデザイン設定</strong>
+            <div class="hint" style="margin-top:4px;">プレイ画面全体の配色・装飾を変更します。編集画面のデザインや操作配置は変わりません。</div>
+            <label for="ed-ui-theme">デザインテーマ</label>
+            <select id="ed-ui-theme" onchange="setScenarioUITheme(this.value)">
+              <option value="default">デフォルト（現行）</option>
+              <option value="dark-gothic">ダークゴシック</option>
+              <option value="cyber">サイバー・SF</option>
+              <option value="antique">アンティーク</option>
+              <option value="pop">ポップ</option>
+              <option value="japanese">和風</option>
+              <option value="monochrome">モノクロ</option>
+              <option value="starry">星空</option>
+              <option value="natural">ナチュラル</option>
+            </select>
+            <div class="hint" style="margin-top:8px;">簡易プレビュー（会話枠・名前欄・ボタン）</div>
+            <div id="ui-theme-preview" class="ui-theme-preview-surface" data-ui-theme="default" style="margin-top:6px;">
+              <div style="font-size:.78rem;opacity:.8;margin-bottom:6px;">案内人</div>
+              <div class="ui-theme-preview-panel">「この先に、古びた扉があります。」<div class="ui-theme-preview-button">すすむ　›</div></div>
+            </div>
+            <div class="hint" style="margin-top:6px;">選択すると自動保存され、プレイ画面とビジュアル編集プレビューに反映されます。</div>
+          </div>
         </div>
 
         <div id="edpanel-npc" class="ed-panel">
@@ -5007,6 +5030,7 @@ function switchTab(tabName) {
     return;
   }
   activeTabName = tabName;
+  applyScenarioUITheme();
   document.body.classList.toggle("mobile-show-play-log", tabName === "play" && activePlayStage === "game" && activePlaySubtab === "story");
   const topBar = document.getElementById("top-global-bar");
   const playSubnav = document.getElementById("play-top-subnav");
@@ -5094,6 +5118,7 @@ function createNewScenario() {
   fresh.distributionLocked = false;
 
   currentScenario = normalizeScenario(fresh);
+  applyScenarioUITheme();
   charaData = {
     id: "chara_" + Date.now(), name: "", gender: "男性", age: "", height: "",
     firstPerson: "私", secondPerson: "あなた", thirdPerson: "あの人", profile: "",
@@ -6506,6 +6531,7 @@ function startScenario(scenarioObj, goToPlay = true, preserveProgress = false, t
   isStoryReviewMode = false;
   storyReviewIndex = 0;
   currentScenario = normalizeScenario(scenarioObj);
+  applyScenarioUITheme();
   applyScenarioCharaPreset(currentScenario, preserveProgress);
   const nextStatScenarioKey = String(currentScenario.title || "default");
   if (!Array.isArray(charaData.statAppliedEvents) || charaData.statScenarioKey !== nextStatScenarioKey || !preserveProgress) {
@@ -8430,11 +8456,37 @@ function updateEditorStoryLayoutWidth() {
   document.body.classList.toggle("editor-story-wide", isStoryEditorActive);
 }
 
+function applyScenarioUITheme() {
+  const theme = (currentScenario && currentScenario.uiTheme) || "default";
+  const playWrapper = document.getElementById("play-content-wrapper");
+  if (playWrapper) playWrapper.setAttribute("data-ui-theme", theme);
+  const characterView = document.getElementById("view-chara");
+  if (characterView) characterView.setAttribute("data-ui-theme", theme);
+  const topBar = document.getElementById("top-global-bar");
+  if (topBar) {
+    if (typeof activeTabName !== "undefined" && (activeTabName === "play" || activeTabName === "chara")) topBar.setAttribute("data-ui-theme", theme);
+    else topBar.removeAttribute("data-ui-theme");
+  }
+  document.querySelectorAll(".scene-visual-stage").forEach(el => el.setAttribute("data-ui-theme", theme));
+  const preview = document.getElementById("ui-theme-preview");
+  if (preview) preview.setAttribute("data-ui-theme", theme);
+  const select = document.getElementById("ed-ui-theme");
+  if (select && select.value !== theme) select.value = theme;
+}
+
+function setScenarioUITheme(themeId) {
+  const valid = SCENARIO_UI_THEME_DEFS.some(theme => theme.id === themeId);
+  currentScenario.uiTheme = valid ? themeId : "default";
+  applyScenarioUITheme();
+  scheduleEditorDraftSave();
+}
+
 function renderEditor() {
   document.getElementById("ed-title").value = currentScenario.title;
   document.getElementById("ed-author").value = currentScenario.author;
   document.getElementById("ed-tags").value = currentScenario.tags || "";
   document.getElementById("ed-description").value = currentScenario.description || "";
+  applyScenarioUITheme();
 
   const detailImgPrev = document.getElementById("ed-detail-image-preview");
   if (detailImgPrev) {
@@ -10294,7 +10346,7 @@ function renderSingleSceneVisualBlockHTML(sc, globalIdx) {
         <strong>${lines.length ? `${lineIdx + 1} / ${lines.length} 行目` : "行なし"}</strong>
         <button type="button" class="btn btn-sub" onclick="moveEditorVisualCursor(1)" ${lineIdx >= lines.length - 1 ? "disabled" : ""}>次の行へ →</button>
       </div>
-      <div class="novel-stage scene-visual-stage" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
+      <div class="novel-stage scene-visual-stage" data-ui-theme="${escapeAttr((currentScenario && currentScenario.uiTheme) || "default")}" style="${stageImage ? `background-image:url('${escapeAttr(stageImage)}');` : ""}">
         <div class="novel-stage-shade"></div>
         <div class="novel-stage-content scene-visual-stage-inner">
           ${isChoice ? `

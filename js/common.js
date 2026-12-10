@@ -1496,6 +1496,19 @@ function normalizeNPC(raw, idx) {
   };
 }
 
+const SCENARIO_UI_THEME_DEFS = [
+  { id: "default", label: "デフォルト（現行）" },
+  { id: "dark-gothic", label: "ダークゴシック" },
+  { id: "cyber", label: "サイバー・SF" },
+  { id: "antique", label: "アンティーク" },
+  { id: "pop", label: "ポップ" },
+  { id: "japanese", label: "和風" },
+  { id: "monochrome", label: "モノクロ" },
+  { id: "starry", label: "星空" },
+  { id: "natural", label: "ナチュラル" }
+];
+const SCENARIO_UI_THEME_IDS = new Set(SCENARIO_UI_THEME_DEFS.map(theme => theme.id));
+
 function normalizeScenario(raw) {
   const copy = JSON.parse(JSON.stringify(raw || {}));
   copy.workspaceId = String(copy.workspaceId || ("ws_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8)));
@@ -1508,6 +1521,7 @@ function normalizeScenario(raw) {
   // シナリオ単位の作業メモ。JSONに含めて読み込み後も保持する。
   copy.editorMemo = String(copy.editorMemo || "");
   copy.editorMemoCollapsed = !!copy.editorMemoCollapsed;
+  copy.uiTheme = SCENARIO_UI_THEME_IDS.has(String(copy.uiTheme || "default")) ? String(copy.uiTheme || "default") : "default";
 
   copy.lock = normalizeLockObj(copy.lock);
   copy.qaLock = normalizeLockObj(copy.qaLock);
